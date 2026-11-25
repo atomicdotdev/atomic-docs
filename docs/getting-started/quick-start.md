@@ -215,33 +215,42 @@ Agent sessions already work this way: each session starts on an isolated draft v
 
 ## 9\. Review and Land Your Changes
 
-Bring changes into a view in two ways: insert all of the current view's changes, or insert a single change by hash.
+Review recorded work before inserting it. A local review is an inspection, not
+an independent approval or a command that changes views:
 
 ```sh
-# Insert the current view's changes to its parent
-atomic insert
+# Inspect one recorded change
+atomic review --change <HASH> --html
 
-# Insert a single change into a specific view
-atomic insert <HASH> --view dev
+# Compare the shared baseline (before) with the draft candidate (after)
+atomic review --from feature-login --to dev --html
+
+# The same complete finding set for tools
+atomic review --from feature-login --to dev --json
 ```
 
-Before inserting, run **triage** — Atomic's promotion gate. It projects the candidate change set a feature view would land into a target view and renders a verdict (`blocked`, `stale`, or `ready`) with findings: dependency closure, intent coverage, and whether an independent review intent exists.
+The HTML opens on **Summary**. Anti-slop, Conformance, and Blast radius then
+focus on selected findings and source. Conformance lists intents scoped to the
+**From/source** view, with criteria grouped under their titles; a view assignment or an
+author's `met` claim is not independent acceptance proof. Local review uses the
+semantic/audit engines without a model, provider credentials, or test execution.
 
 ```sh
-# Candidate set + verdict for the current view against its parent
-atomic triage review
+# Preview the actual insertion set and dependency closure separately
+atomic insert preview feature-login --to dev
 
-# A specific feature view and target
-atomic triage review feature-login --into dev
-
-# Guided reading order: candidates grouped into semantic layers
-atomic triage review feature-login --into dev --walkthrough
-
-# Full machine-readable worklist
-atomic triage review feature-login --into dev --json
+# After review and your team's required checks, land draft -> shared
+atomic view switch dev
+atomic insert view feature-login --to dev
+atomic conflicts --short
+atomic status --short
 ```
 
-Triage checks linkage and evidence structure — the reviewer still judges the code itself. See [Atomic Vault](./atomic-vault#step-6-review-before-promoting) for the full review workflow and the [triage command reference](/commands/triage) for every option (`--html` browser report, `--attest` signed export).
+Both review and insertion use **draft/source → shared/destination**. Measurements
+remain **target before / source after**. A comparison is not a simulated merge; inspect the
+preview and any dependency additions. For a complete worked example, follow
+[Review the shape, not the diff](/guides/review-the-shape-not-the-diff). See the
+[`review` reference](/commands/review) for every selector, format, and input option.
 
 **Provenance** is the recorded chain of AI work: session, turns, changes, and views. Each change carries its provenance, which you can inspect directly:
 
@@ -254,18 +263,23 @@ atomic diff -c <HASH> --word-diff
 atomic provenance trace <HASH>
 ```
 
-Promotion into a shared view requires an **independent review intent**, signed by a different identity than the work's author. The reviewer does not edit your intent; they create a new one:
+To attest an explicit evaluation of this review, including any accepted
+degradation, use native publication rather than adding `--attest` to local review:
 
 ```sh
-atomic intent new "Review the login flow" \
-  --review urn:atomic:intent:<WORK_UID>
-
-atomic vault sync
-atomic intent update <REVIEW_ID> --status done
-atomic vault sync
-atomic intent validate <REVIEW_ID>
-atomic intent attest <REVIEW_ID> --identity reviewer
+atomic review publish --from feature-login --to dev --dry-run --json
 ```
+
+Evaluate all three passes and every outstanding issue in the emitted template,
+then supply it with `--evaluation FILE` and an existing trusted `--identity`.
+`--yes` only confirms an explicit evaluation. Unready evidence stays unready even
+when the signer accepts risk; original integrity checks are not waived. No agent,
+LLM, provider, or new credentials are involved, and publication does not insert or
+push or claim independent approval. Applicable decisions are checked at insertion.
+See [publication options](/commands/review#publication) and
+[Atomic Vault](./atomic-vault#step-6-review-before-promoting).
+For a complete evaluation file walkthrough, retained artifact structure, and
+stale-decision recovery, see [Evaluate and publish a review](/guides/publish-evaluated-review).
 
 ## 10\. Push Everything
 
@@ -343,6 +357,9 @@ atomic log
 atomic agent enable --agent <opencode|claude-code|codex|copilot>
 atomic agent status --verbose   # expect: ✓ <Agent> — hooks installed
 
+# Draft first, so the intent is assigned to the work's view
+atomic view create feature-login --draft --parent dev --switch
+
 # Intent: prompt -> criterion -> task -> file
 atomic intent list
 atomic vault context --files src/
@@ -357,22 +374,20 @@ atomic intent update <ID> --status in_progress
 atomic vault sync
 atomic intent update <ID> --status done
 atomic vault sync
-atomic intent validate <ID> && atomic intent attest <ID> && atomic intent verify <ID>
-
-# Views
-atomic view create feature-login --draft --switch
+atomic intent attest <ID>
+atomic intent validate <ID>
+atomic intent verify <ID>
 
 # Review & land
-atomic triage review --into dev --walkthrough
+atomic review --from feature-login --to dev --html
 atomic change <HASH> && atomic diff -c <HASH> --word-diff
 atomic provenance trace <HASH>
-atomic intent new "Review the login flow" --review urn:atomic:intent:<WORK_UID>
-atomic vault sync
-atomic intent update <REVIEW_ID> --status done
-atomic vault sync
-atomic intent validate <REVIEW_ID> && atomic intent attest <REVIEW_ID> --identity reviewer
+# Complete the team's independent review/publication policy when required
 atomic insert preview feature-login --to dev
-atomic insert
+atomic view switch dev
+atomic insert view feature-login --to dev
+atomic conflicts --short
+atomic status --short
 
 # Git shim (optional)
 atomic git import
@@ -392,4 +407,3 @@ atomic push
 - [AI Agent Workflows](./ai-agent-workflows): provenance, session isolation, attestation details, and `atomic agent explain`  
 - [Migrating from Git](./migrating-from-git) and [Git Shim](./git-shim): the two-way Git workflow  
 - [Command Reference](/commands/overview): full documentation for every command
-

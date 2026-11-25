@@ -194,6 +194,36 @@ atomic insert preview feature --to dev
 atomic insert preview release --up-to-tag v1.0.0
 ```
 
+## Review decisions at shared insertion
+
+Review and insertion use the same direction: **draft/source → shared/destination**.
+The review measurements remain target-before/source-after:
+
+```bash
+atomic review --from feature-auth --to dev --html
+atomic insert preview feature-auth --to dev
+```
+
+If an applicable native review decision has been published, shared insertion
+revalidates its exact source/target state, membership and change closure, current
+intent context, signature/trust, and all issue dispositions before mutation.
+A valid `accepted_degradation` disposition can permit knowingly risky code while
+the attested evidence remains `not_ready`. The outcome surfaces the accepted debt,
+and insertion operation evidence retains the decision hash. An explicitly
+`not_ready`, stale, tampered, untrusted, or incomplete decision refuses insertion.
+
+Hash/tag/cherry-pick forms are not a way around a known decision. With no
+applicable native decision, existing provenance policy remains in force; native
+publication does not retroactively claim all historical code was reviewed.
+`preview`/`--dry-run` show the planned changes, not proof that authority or
+working-copy checks will pass. Original provenance, dependency and conflict rules
+still apply, and report exports should stay outside the working copy.
+
+Publication never inserts automatically. Follow
+[Evaluate and publish a review](/guides/publish-evaluated-review) for the separate
+inspect → evaluate → attest → insert workflow; `--yes` on publication only
+confirms an explicit evaluation, not a blanket waiver.
+
 ## Examples
 
 ### Land a draft / session view
@@ -266,6 +296,7 @@ Because Atomic uses a single canonical GRAPH with view filters, inserting a chan
 
 - [Shell Completions](./completions.md) — tab-complete view names and change hashes
 - [`atomic record`](./record.md) — Record new changes
+- [`atomic review`](./review.md) — Inspect recorded source and attest an explicitly evaluated insertion decision
 - [`atomic view`](./view.md) — Manage views (create, switch, list, delete)
 - [`atomic view split`](./view.md#view-split--split-changes-into-a-new-draft-view) — Split changes out of a view into a new draft (the inverse of insert)
 - [`atomic pull`](./pull.md) — Pull and insert changes from remotes

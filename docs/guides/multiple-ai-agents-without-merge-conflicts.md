@@ -95,11 +95,18 @@ Atomic can merge independent graph operations, but it must surface genuinely inc
 Run `atomic status --short` inside each sandbox to confirm its working state. From the canonical checkout, compute exactly what the sandbox's draft view would contribute:
 
 ```bash
-atomic triage candidates <FEATURE> --into <TARGET>
-atomic triage review <FEATURE> --into <TARGET> --walkthrough
+atomic insert preview <FEATURE> --to <TARGET>
+atomic review --from <FEATURE> --to <TARGET> --html
 ```
 
-Review each candidate's code, provenance, intent coverage, tests, and dependency closure. Do not batch-promote several agent views simply because they started from the same parent.
+Review each candidate's code, provenance, intent coverage, tests, and dependency closure.
+From is the draft/source and To is the shared/destination, matching insertion;
+measurements are target-before/source-after. Local review does not call a model
+or confer signed approval. Native publication can attest explicit evaluation and
+accepted degradation without any agent/LLM; preserve independent review separately
+where your policy requires it. Do not batch-promote several agent
+views simply because they started from the same parent. See [Review the shape,
+not the diff](/guides/review-the-shape-not-the-diff).
 
 ## How do you integrate agent views safely?
 
@@ -148,7 +155,7 @@ This guide makes no claim that current Atomic has demonstrated 100-agent or 1,00
 - [ ] Every concurrent file-writing agent has a separate Atomic sandbox.
 - [ ] Files, entities, contracts, and generated outputs have clear owners.
 - [ ] Dependencies between agent tasks are explicit.
-- [ ] Every source view passes triage independently.
+- [ ] Every source view has its own current local review and required independent approval.
 - [ ] Every insert is previewed against the current target state.
 - [ ] Agent views are integrated one at a time in dependency order.
 - [ ] Conflicts and target status are checked after every insert.

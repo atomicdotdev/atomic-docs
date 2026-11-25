@@ -55,7 +55,7 @@ Vault gives different project facts different durable types:
 | **Memory** | Durable knowledge learned from work: a decision, lesson, constraint, preference, or context. | `atomic memory` |
 | **Attestation** | A signed canonical snapshot proving which identity asserted an intent or memory and whether it has changed. | `atomic intent attest` / `atomic memory attest` |
 | **Review intent** | An independent, signed judgment about whether another intent's changes genuinely satisfy their criteria. | `atomic intent new --review` |
-| **Triage report** | A reproducible projection of candidate changes, intent coverage, evidence, provenance, and promotion findings. | `atomic triage review` |
+| **Review report / decision** | Recorded-source findings and criteria; an optional signed evaluation retains explicitly accepted degradation for an exact source-to-target insertion. | `atomic review`, `atomic review publish` |
 
 The Vault complements the change graph rather than replacing it. Source changes still live in Atomic's content-addressed graph. Vault gives those changes typed reasons, proof obligations, durable learning, and review authority.
 
@@ -102,7 +102,7 @@ Atomic lifts the Markdown into canonical JSON-LD. Stable `@id` values identify i
 
 ### 3. Read-time projections
 
-`atomic intent show`, `atomic memory show`, graph queries, triage JSON, and the triage HTML report are projections of canonical facts. A projection can be regenerated; the signed facts and content-addressed changes are the durable record.
+`atomic intent show`, `atomic memory show`, graph queries, review JSON, and the review HTML report are projections of canonical facts. A projection can be regenerated; signed facts, attested review decisions, and content-addressed changes are the durable record.
 
 ## The Vault workflow
 
@@ -118,7 +118,7 @@ flowchart TD
     F --> G[Mark criteria met and tasks done]
     G --> H[Grant done, validate, and attest]
     H --> I[Record durable memories]
-    I --> J[Run triage]
+    I --> J[Review and evaluate]
     J --> K[Independent review intent]
     K --> L[Promote or remediate]
 ```
@@ -234,7 +234,7 @@ The `::file-ref` path must be the exact repository-relative path. Triage joins a
 :::warning Use exact repository-relative paths
 **Symptom:** `ORPHAN_CHANGE` says no intent covers a modified file.
 
-**Fix:** make `::file-ref{path=...}` exactly match the repository-relative path reported by triage, including case.
+**Fix:** make `::file-ref{path=...}` exactly match the repository-relative path reported by review, including case.
 :::
 
 Then synchronize and move the intent into progress:
@@ -411,53 +411,45 @@ The gate can require a reason, evidence record, or review edge. It does not clai
 
 In Atomic, code already exists in the canonical graph while it is being reviewed. Review decides which change references may be inserted from a draft view into a target view and whether the intents behind those changes are genuinely satisfied.
 
-Triage is therefore not a pull request that applies a diff. It is a projection and promotion gate over existing graph state.
+Review does not apply a diff. It inspects existing recorded state; publication
+attests the responsible user's evaluation without executing an agent or LLM.
 
 **1. Compute the candidate set:**
 
 ```bash
-atomic triage candidates feature-auth --into dev
+atomic insert preview feature-auth --to dev
 ```
 
 This reports changes present in the feature view but absent from the target, plus any dependency-closure additions that would travel with them.
 
-**2. Build the triage report:**
+**2. Inspect the native review report:**
 
 ```bash
-atomic triage review feature-auth --into dev
+atomic review --from feature-auth --to dev
 ```
 
 Useful renderings include:
 
 ```bash
 # Complete machine-readable report
-atomic triage review feature-auth --into dev --json
-
-# Ordered semantic layers with inspect commands
-atomic triage review feature-auth --into dev --walkthrough
+atomic review --from feature-auth --to dev --json
 
 # Self-contained interactive report
-atomic triage review feature-auth --into dev --html
+atomic review --from feature-auth --to dev --html
 
 # Write HTML without opening a browser
-atomic triage review feature-auth --into dev \
-  --html --output triage.html --no-open
-
-# Portable signed report export
-atomic triage review feature-auth --into dev \
-  --attest --identity reviewer
+atomic review --from feature-auth --to dev \
+  --html --output /path/outside/repository/review.html --no-open
 ```
 
-The report pins the facts it reviews:
-
-- Feature and target view names.
-- The feature view's Merkle state.
-- Candidate change hashes.
-- Dependency-closure additions.
-- Each reached intent's reviewable substance hash.
-- A content-addressed triage reference: `urn:atomic:triage:<blake3>`.
-
-Its verdict is `blocked`, `stale`, or `ready`. Blocking findings win; without blockers, substance drift produces `stale`; otherwise the report is `ready`.
+From is the draft/source, To is the shared/destination, like a pull request.
+Measurements compare target-before with source-after. The report pins both
+effective recorded states and memberships, inspects complete endpoint corpora,
+and exposes anti-slop, conformance, and blast-radius/risk evidence. Conformance
+groups the source view's explicitly assigned intents and criteria, including
+unlinked intents and intents without criteria. Assignment is not proof of
+change governance or independent acceptance. Unknowns and coverage gaps are not
+passing checks. Review does not execute your tests or a model.
 
 **3. Investigate the actual changes:**
 
@@ -466,12 +458,42 @@ A conforming intent is not proof that the code is good. Inspect each candidate a
 ```bash
 atomic change <HASH>
 atomic diff -c <HASH> --word-diff
-atomic query neighbors change:<HASH> --depth 2
+atomic vault query search <HASH>
 ```
 
 Review correctness, security, error handling, concurrency, tests, performance, scope, and the intent's constraints. The report checks linkage and evidence structure; the reviewer judges content.
 
-**4. Author a separate review intent:**
+**4. Retain an explicit evaluation and accepted risks:**
+
+```bash
+REPORT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/atomic-review.XXXXXX")
+atomic review publish --from feature-auth --to dev \
+  --dry-run --json > "$REPORT_DIR/review-plan.json"
+```
+
+Inspect its full `report` and `issues`. Fill `evaluation_template`: evaluate all
+three passes with rationales; use `ready` only without outstanding evidence,
+`accepted_degradation` with every exact issue ID and its rationale, or `not_ready`
+to record refusal. Do not change digests, hide findings, or accept risk merely to
+satisfy a command. `--yes` alone cannot supply an evaluation.
+
+```bash
+# Only after a responsible user has filled the evaluation:
+atomic review publish --from feature-auth --to dev \
+  --evaluation "$REPORT_DIR/review-plan.json" --identity reviewer --yes --json \
+  > "$REPORT_DIR/attested-review.json"
+atomic review publish inspect
+```
+
+Use an existing local signing identity trusted by repository policy. No new key,
+agent, runner, delegation, or provider configuration is required. The decision is
+retained immutably in the vault database without dirtying the working copy.
+Evidence readiness remains `not_ready` if shortcomings exist, even when the user
+accepts insertion risk. Integrity/provenance failures are not waivable code debt.
+See [publication](/commands/review#publication) for evaluation fields, attested
+HTML exports, and explicit supersession.
+
+**5. Preserve independent review separately when required:**
 
 The reviewer does not edit the work author's intent. The reviewer creates and signs a new review intent under a different identity:
 
@@ -481,7 +503,7 @@ atomic intent new "Review expired refresh-token rejection" \
 ```
 
 :::warning Use the canonical URN in `reviews`
-**Symptom:** a review exists, but triage still emits `UNREVIEWED_CHANGE`.
+**Symptom:** a review intent exists, but its `reviews` link does not reach the work intent.
 
 **Fix:** target the canonical URN `urn:atomic:intent:<UID>`; a bare UID is not the same graph identity. Then synchronize, re-grant `done` if reviewable substance changed, and re-attest.
 :::
@@ -493,13 +515,14 @@ A review intent has `kind: review` and a canonical `reviews` edge:
 :::
 ```
 
-Its acceptance criteria form the review checklist. Record passing or failing verification records against the Merkle from `triage.inputs.view_merkle`:
+Its acceptance criteria form the review checklist. Record passing or failing
+verification against the actual source Merkle in `view_comparison.after.state`:
 
 ```text
 :::acceptance-criterion{#<REVIEW_UID>-ac-1 status=met requiredKinds=integration}
 Expired refresh tokens produce no session side effect.
 ::verification{kind=integration outcome=pass scope=ac
-  observedAtMerkle=<TRIAGE_VIEW_MERKLE>
+  observedAtMerkle=<REVIEWED_SOURCE_MERKLE>
   observation="The integration test returned 401 and the session count was unchanged"}
 :::
 ```
@@ -515,41 +538,36 @@ atomic intent attest <REVIEW_INTENT> --identity reviewer
 atomic intent verify <REVIEW_INTENT> --identity reviewer
 ```
 
-For promotion into a shared view, triage requires an independent, completed review: the review intent must be `done`, and its `attributedTo` identity must differ from the work intent's author. Reviews of reviews are not required.
+Independent review intents and native accepted-risk decisions are different
+claims. Native publication never fabricates reviewer independence or original
+session capture. Advanced retrospective `review publish prepare/sign/record`
+retains its separate review-intent and authority requirements. If you update
+intent context after publication, regenerate and evaluate the native review again.
 
-**5. Re-run triage:**
+**6. Recheck the exact pair and insert separately:**
 
 ```bash
-atomic triage review feature-auth --into dev
+atomic review --from feature-auth --to dev --json
+atomic insert preview feature-auth --to dev
+atomic view switch dev
+atomic insert view feature-auth --to dev
 ```
 
-Only recommend promotion when the candidate set is current, required reviews are complete, and no blocking finding remains.
-
-#### Triage finding reference
-
-Triage findings use a closed code vocabulary so agents, CLI output, JSON consumers, and HTML reports agree on their meaning.
-
-| Finding | Default effect | Meaning and response |
-|---|---|---|
-| `VIEW_VERIFY_FAIL` | Block | A latest view-scoped verification failed. Fix the regression and record a passing view baseline. |
-| `GATE_VIOLATION` | Block | An intent does not conform. Run `atomic intent validate`, correct it, and re-attest. |
-| `SCOPE_OUT_BREACH` | Block | A candidate modifies a file explicitly marked out of scope. Split the edit or deliberately revise scope. |
-| `ORPHAN_CHANGE` | Block | A candidate change reaches no intent through task/file coverage. Add the exact modified path as a task `::file-ref`, or question why the change is promoting. |
-| `MET_AC_NO_EVIDENCE` | Block | A criterion says `met` but has no verifier, evidence, or verification record. Attach evidence or demote it. |
-| `UNMET_AC_WITH_CANDIDATE` | Warn | Candidate changes claim to satisfy a criterion still marked unmet. Judge the code and record the result. |
-| `BAGGAGE_DEP` | Warn | Dependency closure would bring a change not covered by an intent. Confirm or cover the baggage. |
-| `BLAST_UNREVIEWED` | Warn | A caller of modified code is outside the candidate set. Review compatibility or include the affected caller. |
-| `STALE_TRIAGE` | Stale verdict | A done intent's acceptance text or required verification kinds changed after its done pin. Re-grant `done` at the current substance or revert the definition change. |
-| `OPEN_REMEDIATION` | Info | Already-promoted work has a remediation intent in flight. Track it; it does not block promotion. |
-| `UNREVIEWED_CHANGE` | Block into shared; warn into draft | A work intent lacks a completed review signed by a different identity. Create and attest a canonical review intent. |
-
-The JSON report includes each finding's focus node, message, and (when available) a suggested query and concrete remedy.
+Matching insertion revalidates the retained decision's scope, full evaluation,
+signer trust, and current intent context under the evidence boundary.
+Stale/tampered/untrusted or explicitly not-ready decisions refuse insertion;
+valid accepted degradation is surfaced and linked in insertion operation evidence.
+Original provenance, dependency, conflict, and working-copy rules still apply.
 
 #### Pre-promotion flaws and post-promotion remediation
 
 Where a flaw is found determines how it should be represented:
 
-**Before insertion:** the code is still in a draft view. Leave the relevant review criterion unmet, make a fix in the same work line, rerun the checks, and regenerate triage. No separate remediation intent is needed because the work has not been promoted.
+**Before insertion:** leave the relevant review criterion unmet, fix the draft,
+rerun the checks, and regenerate review. If a user knowingly accepts a remaining
+shortcoming, retain its exact issue and rationale as accepted degradation instead
+of marking the criterion met. No separate remediation intent is required merely
+because the work has not yet been promoted.
 
 **After insertion:** the change is already part of shared history. Create a new remediation intent that points to the original:
 
@@ -558,7 +576,8 @@ Where a flaw is found determines how it should be represented:
 :::
 ```
 
-Give the remediation a new acceptance criterion containing the check that would have caught the flaw. Triage surfaces the in-flight relationship as `OPEN_REMEDIATION` until the follow-up is complete.
+Give the remediation a new acceptance criterion containing the check that would
+have caught the flaw, and link it from the relevant review follow-up evidence.
 
 ### Step 7: Capture durable memory
 
@@ -665,7 +684,8 @@ The critical code-to-intent join is:
 task ──TOUCHES──→ file:src/auth/refresh.rs ←──MODIFIES── change
 ```
 
-This is how triage determines that a candidate change is covered by an intent. No issue number in a message is required.
+This is how recorded task/file relationships establish intent coverage. A view
+assignment alone is separate context. No issue number in a message is required.
 
 See [Querying the Knowledge Graph](./querying-the-graph.md) for code search, entity extraction, callers, graph visualization, and structured query plans.
 
@@ -689,7 +709,7 @@ See [Provenance Graphs](/agents/provenance) for the model and the [`atomic prove
 
 - **Editing `.vault/` without synchronizing**: `show`, `validate`, or `attest` shows an earlier version. Fix: run `atomic vault sync` (Step 2).
 - **Attesting before the final definition edit**: `atomic intent verify` reports a stale attestation. Fix: finish edits, synchronize, grant the final status, and attest again (Step 5).
-- **Using the wrong intent identity in `reviews`**: the review exists but triage still emits `UNREVIEWED_CHANGE`. Fix: target `urn:atomic:intent:<UID>`, then synchronize, re-grant `done` if needed, and re-attest (Step 6).
+- **Using the wrong intent identity in `reviews`**: the link does not reach the work intent. Target `urn:atomic:intent:<UID>`, then synchronize and re-attest; regenerate any affected native publication evaluation (Step 6).
 - **Using a partial file path**: `ORPHAN_CHANGE` says no intent covers a modified file. Fix: make `::file-ref{path=...}` exactly match the repository-relative path, including case (Step 2).
 - **Treating gate conformance as code approval**: every field is present, but nobody has judged the evidence. Fix: use an independent review intent; the gate checks structure, reviewers judge meaning (Step 5).
 - **Recording a vague memory**: context retrieval returns a restatement of the task. Fix: record a self-contained decision, lesson, constraint, preference, or context linked to the most specific criterion or task (Step 7).

@@ -47,6 +47,8 @@ const sidebars: SidebarsConfig = {
     "guides/reduce-ai-agent-rework",
     "guides/version-control-for-ai-agents",
     "guides/track-ai-agent-changes-and-reasoning",
+    "guides/review-the-shape-not-the-diff",
+    "guides/publish-evaluated-review",
     "guides/review-large-ai-generated-pull-request",
     "guides/audit-trail-for-ai-generated-code",
     "guides/root-cause-ai-agent-bug",
@@ -203,7 +205,13 @@ const sidebars: SidebarsConfig = {
       type: "category",
       label: "Views & Tags",
       collapsed: true,
-      items: ["commands/view", "commands/stash", "commands/tag", "commands/triage"],
+      items: ["commands/view", "commands/stash", "commands/tag"],
+    },
+    {
+      type: "category",
+      label: "Review & Publication",
+      collapsed: false,
+      items: ["commands/review"],
     },
     {
       type: "category",

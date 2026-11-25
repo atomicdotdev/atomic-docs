@@ -60,7 +60,7 @@ Every command listed here corresponds to a real subcommand in the `atomic` CLI b
 | [`provenance`](provenance.md) | W3C PROV projections for changes |
 | [`unrecord`](unrecord.md) | Remove the last change from the current view |
 | [`update`](update.md) | Check for available CLI updates |
-| [`triage`](triage.md) | Review a feature view's candidate changes against a target |
+| [`review`](review.md) | Local audit, intent context, and blast radius for recorded changes or views; explicit signed publication |
 | [`completions`](completions.md) | Generate a shell completion script |
 
 ## Command Categories
@@ -137,7 +137,23 @@ atomic view delete old-feature    # Delete a view
 
 - **[`view`](view.md)** — Create, switch, list, and delete views
 - **[`stash`](stash.md)** — Temporarily save uncommitted changes to an orphan view
-- **[`triage`](triage.md)** — Project a feature view's candidate change set against a target for review
+
+### Review & Publication
+
+Inspect recorded work, evaluate remaining risks, and attest the decision before
+inserting separately. These native commands do not launch an agent or LLM:
+
+```bash
+atomic review --from feature-auth --to dev --html
+atomic review publish --from feature-auth --to dev --dry-run --json
+# After evaluating the generated template and every outstanding issue:
+atomic review publish --from feature-auth --to dev --evaluation <FILE> --identity reviewer
+atomic review publish inspect
+```
+
+- **[`review`](review.md)** — Change, turn, intent, snapshot, and paired-view inspection. Summary holds report-wide context; Anti-slop, Conformance, and Blast radius focus on evidence.
+- **[`review publish`](review.md#publication)** — An existing trusted identity attests all three pass evaluations and explicitly named accepted degradation. Evidence readiness stays separate from insertion disposition; no automatic insert or push.
+- **[Evaluate and publish a review](/guides/publish-evaluated-review)** — Full workflow, artifact structure, stale scope, and supersession.
 
 ### Remote Operations and Atomic Storage
 

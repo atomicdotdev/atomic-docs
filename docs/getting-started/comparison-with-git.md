@@ -23,7 +23,7 @@ Git is good enough to store and review AI-generated code, especially when a team
 | A trace from a change to observed prompts, tools, edits, and checks | Not a native object | Content-addressed provenance graph |
 | Session model, token, and cost attribution | Not a native object | Session attestation when the integration supplies the data |
 | Isolated units of agent work | Branches and separate worktrees | Draft views; separate working directories are still needed for simultaneous file writers |
-| Promotion based on intent, evidence, and dependency closure | Usually implemented in CI and PR conventions | Native triage and change insertion |
+| Review intent, consumers, evidence, and dependency closure | Usually implemented in CI and PR conventions | Native local review, explicit publication, and insertion preview |
 
 The practical choice is not always "Git or Atomic." Teams can develop and record work in Atomic, then publish a Git shadow for existing forge and pull-request workflows.
 
@@ -61,7 +61,8 @@ Atomic records several connected objects rather than treating the final diff as 
 | **Change** | What graph and semantic operations were recorded? |
 | **Provenance graph** | Which observed goal, tools, edits, and verification preceded the change? |
 | **Session attestation** | Which agent/model attribution was reported for the session, and what usage data was captured? |
-| **Review intent / triage report** | Was the exact candidate state independently reviewed and ready to promote? |
+| **Native review decision** | Who evaluated the exact source/target evidence and explicitly accepted which remaining risks? This is not independent or clean-code approval. |
+| **Independent review intent / retrospective artifact** | Was the exact subject independently reviewed under the separately required authority? Local HTML and native risk acceptance alone do not establish this. |
 | **Memory** | What lesson or constraint should affect future work? |
 
 See [How Atomic Records What Your AI Coding Agent Did](/agents/overview) for the recording lifecycle.
@@ -101,7 +102,7 @@ atomic view create feature-auth --draft --parent dev --switch
 atomic insert preview feature-auth --to dev
 
 # Review the candidate set and evidence
-atomic triage review feature-auth --into dev --walkthrough
+atomic review --from feature-auth --to dev --html
 
 # Insert the reviewed view
 atomic insert view feature-auth --to dev
@@ -179,7 +180,13 @@ This lets teams keep pull requests, CI, releases, and existing permissions while
 
 ### Does Atomic replace pull requests?
 
-Atomic's native review operation is [triage](/getting-started/atomic-vault#step-6-review-before-promoting): review the candidate changes, dependency closure, intent coverage, evidence, and exact view state before insertion. Teams can also publish the reviewed state to a conventional Git pull request.
+Atomic's local [`review`](/commands/review) inspects recorded source, intent context,
+audits, metrics, and static blast radius before insertion. Use insertion preview
+for the actual promotion set. Explicit native `review publish` attests an existing
+identity's evaluation and named accepted degradation, not independent or clean-code
+approval. It requires no agent/model/provider configuration; independent review
+policy remains separate. Neither local HTML nor a signature proves correctness.
+Teams can also publish the reviewed state to a conventional Git pull request.
 
 ### Does Atomic require a specific coding agent?
 

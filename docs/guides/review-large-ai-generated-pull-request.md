@@ -1,10 +1,10 @@
 ---
 title: "How to Review a Large AI-Generated Pull Request"
-description: "A practical workflow for reviewing large AI-generated changes with GitHub or GitLab pull requests and Atomic-native triage."
+description: "Review large AI-generated changes with native semantic evidence, explicit risk evaluation, and attested accepted degradation."
 keywords:
   - AI-generated pull request
   - AI code review
-  - Atomic triage
+  - Atomic review
   - GitHub pull request
   - GitLab merge request
 sidebar_position: 5
@@ -12,7 +12,13 @@ sidebar_position: 5
 
 # How to Review a Large AI-Generated Pull Request
 
-Review a large AI-generated pull request as a bounded set of candidate changes, not as one monolithic diff. Keep GitHub or GitLab for discussion and CI when that is your collaboration surface, and use Atomic-native triage to identify what would land, inspect each change and its provenance, verify acceptance evidence, and sign the review before promotion.
+Review a large AI-generated pull request as a bounded set of changes, not one
+monolithic diff. Keep GitHub or GitLab for discussion and CI when that is your
+collaboration surface. Use native review to inspect intent, contracts, consumers,
+and coverage, then explicitly attest any accepted degradation. Neither review
+nor publication executes an agent or LLM or requires a particular provider.
+See [Review the shape, not the diff](/guides/review-the-shape-not-the-diff) for a
+draft-to-shared walkthrough.
 
 ## Is this a GitHub/GitLab review or an Atomic-native review?
 
@@ -21,7 +27,7 @@ They are related workflows, but they answer different questions.
 | Review surface | Primary job | Source of truth |
 |---|---|---|
 | GitHub pull request or GitLab merge request | Conversation, line comments, approvals, and hosted CI | The hosting platform's branch diff and checks |
-| Atomic triage | Candidate-set calculation, dependency closure, intent coverage, provenance, evidence, and promotion readiness | Content-addressed Atomic changes and view state |
+| Atomic native review | Anti-slop, conformance, blast radius/risk, complete endpoint evidence, and optional attested insertion evaluation | Recorded changes/view states and signed review decisions |
 
 If Git remains the team's collaboration platform, continue the hosted review and use Atomic as the provenance and verification sidecar. See [Git Shim](/getting-started/git-shim) for the supported GitHub/GitLab workflow.
 
@@ -30,7 +36,7 @@ If Git remains the team's collaboration platform, continue the hosted review and
 Start with the candidate set instead of reading every changed file in arbitrary order:
 
 ```bash
-atomic triage candidates <FEATURE> --into <TARGET>
+atomic insert preview <FEATURE> --to <TARGET>
 ```
 
 This separates changes present only in the feature view from changes already visible in the target and exposes dependency-closure additions. Treat every candidate hash and every added dependency as review scope.
@@ -42,23 +48,30 @@ This separates changes present only in the feature view from changes already vis
 - [ ] The target view is the intended integration point.
 - [ ] The feature view did not move after review began.
 
-## Which triage format should you use?
+## Which review scope and format should you use?
 
 Use the format that matches the reviewer or tool:
 
 ```bash
-atomic triage review <FEATURE> --into <TARGET> --walkthrough
-atomic triage review <FEATURE> --into <TARGET> --json
-atomic triage review <FEATURE> --into <TARGET> --html
+atomic review --from <FEATURE> --to <TARGET>
+atomic review --from <FEATURE> --to <TARGET> --json
+atomic review --from <FEATURE> --to <TARGET> --html
+# Investigate an individual record separately:
+atomic review --change <HASH> --details
 ```
 
 | Format | Best use |
 |---|---|
-| `--walkthrough` | Human review in a deliberate order |
-| `--json` | Automation, policy checks, and LLM extraction |
+| Default terminal / change `--details` | Compact local evidence, or detail for a selected change |
+| `--json` | Complete machine-readable evidence, including finding 101 and beyond |
 | `--html` | Shareable visual inspection |
 
-Triage checks linkage and evidence structure; it does not prove that the implementation is correct. A conforming intent can still describe bad code, so inspect the actual changes.
+From is the draft/source; To is the shared/destination. Measurements compare
+target-before/source-after. Summary holds report-wide coverage and risk; detail
+tabs focus on selected source or criteria. Conformance groups source-view intents
+and criteria, including unlinked intents. Assignment and author declarations are
+not independent acceptance. Unsupported/unavailable checks remain explicit;
+review does not run tests or prove correctness. Inspect the actual changes.
 
 ## How should you inspect each AI-generated change?
 
@@ -121,14 +134,33 @@ For the full intent and review model, see [Atomic Vault](/getting-started/atomic
 
 ## When is the review ready to sign?
 
-Sign the triage report only after inspecting every candidate, resolving blockers, and rerunning required checks:
+Inspect every candidate and rerun required checks. Obtain the same native report
+with an evaluation template, keeping exports outside the working copy:
 
 ```bash
-atomic triage review <FEATURE> --into <TARGET> \
-  --attest --identity <IDENTITY> > triage-review.signed.json
+atomic review publish --from <FEATURE> --to <TARGET> --dry-run --json \
+  > /path/outside/repository/review-plan.json
+# Evaluate report/issues and fill evaluation_template before signing:
+atomic review publish --from <FEATURE> --to <TARGET> \
+  --evaluation /path/outside/repository/review-plan.json --identity <IDENTITY> \
+  --yes --json > /path/outside/repository/attested-review.json
 ```
 
-A signed report binds the reviewed candidate set and view state. `--attest` emits the signed export to standard output, so retain the redirected file under your review policy. If the feature view changes, regenerate and reassess the report; an earlier signature is not approval of new changes. Current local signing keys are unencrypted development keys; see [How to Build an Audit Trail for AI-Generated Code](/guides/audit-trail-for-ai-generated-code) for the trust limitation.
+Every pass requires `evaluated: true`, a rationale, and `ready`,
+`accepted_degradation`, or `not_ready`. Accepted degradation requires every exact
+issue ID and a nonempty rationale; `--yes` only confirms a supplied evaluation.
+Findings, unmet/unknown criteria, elevated risk, and coverage gaps stay linked to
+the complete signed report. Evidence readiness remains `not_ready` when issues
+exist, even if the signer knowingly permits insertion. A `not_ready` disposition
+records rejection and blocks insertion. Integrity/provenance failures cannot be
+waived as code debt.
+
+Publication uses an existing trusted local identity, not a new agent or credential.
+It retains the attestation in the vault database without dirtying the working copy.
+If either endpoint or intent context changes, regenerate and evaluate again;
+supersede a current decision explicitly rather than overwriting it.
+See [publication options](/commands/review#publication) and
+[the audit guide](/guides/audit-trail-for-ai-generated-code) for trust limitations.
 
 ## How do you promote the reviewed changes?
 
@@ -142,7 +174,12 @@ atomic conflicts --short
 atomic status --short
 ```
 
-Run the post-insert checks with the target view current, as shown above. Do not insert merely because the hosted PR has an approval or triage reports no structural blocker. Promotion should require both code-level judgment and current evidence. See [`atomic insert`](/commands/insert) for promotion mechanics and [Merging and Conflicts](/concepts/merging-and-conflicts) for conflict behavior.
+Run post-insert checks with the target current. Matching insertion revalidates the
+applicable native decision, surfaces accepted degradation, and retains its hash in
+operation evidence; original provenance and working-copy rules still apply.
+Do not insert merely because a hosted PR has approval or a local check has no
+finding. See [`atomic insert`](/commands/insert) and
+[Merging and Conflicts](/concepts/merging-and-conflicts).
 
 ## Final review checklist
 
@@ -152,6 +189,6 @@ Run the post-insert checks with the target view current, as shown above. Do not 
 - [ ] Provenance was traced without treating it as proof of correctness.
 - [ ] Intent, evidence, and signatures are current.
 - [ ] Hosted CI and required local checks passed.
-- [ ] Triage was rerun and signed at the final feature state.
+- [ ] All three native passes were evaluated at the final source/target state; every accepted issue has a signed rationale without hiding unready evidence.
 - [ ] Insert preview matched the reviewed candidate set.
 - [ ] Post-insert status and conflicts are clean.

@@ -366,43 +366,41 @@ genuine Atomic loop: state the *why*, do the work, review, then promote.
 
 ```bash
 # Create project
-cargo new myapp
+cargo new myapp --vcs none
 cd myapp
 
 # Initialize Atomic repository
-atomic init
+atomic init --view main
 
-# 1. State the why as an intent
-atomic intent new "Add hello message"
-#    → edit the generated directive file in .vault/intents/, then persist it:
-atomic vault sync
-
-# 2. Track and record the initial state
+# 1. Track and record the initial state
 atomic add Cargo.toml src/
 atomic record -m "Initial Rust project structure"
 
-# 3. Do the work on a draft view
-atomic view create feature-hello --draft --switch
-echo 'println!("Hello from Atomic!");' >> src/main.rs
+# 2. Do the work and author its intent on a draft view
+atomic view create feature-hello --draft --parent main --switch
+atomic intent new "Add hello message"
+# Fill the generated intent's why, criterion, task/file, scope, and constraints
+atomic vault sync
+echo 'fn main() { println!("Hello from Atomic!"); }' > src/main.rs
 atomic status
 atomic record -m "Add hello message"
 
-# 4. Review before promoting
-atomic triage candidates feature-hello --into main
-atomic triage review feature-hello --into main --walkthrough
+# 3. Review draft/source -> shared/target (target-before/source-after metrics)
+atomic review --from feature-hello --to main --html
+atomic insert preview feature-hello --to main
 
-# 5. Promote the reviewed work
+# 4. After required checks and approval, promote draft -> shared
 atomic view switch main
 atomic insert view feature-hello --to main
 
-# 6. View history
+# 5. View history
 atomic log
 ```
 
 :::tip
 The full intent lifecycle (criteria, verification, attestation, and durable
-memories) is covered in [Atomic Vault](./atomic-vault). Triage and review are
-covered in depth there too; this is the short version.
+memories) is covered in [Atomic Vault](./atomic-vault). For a full single-change
+and draft-to-shared review walkthrough, see [Review the shape, not the diff](/guides/review-the-shape-not-the-diff).
 :::
 
 ## Understanding Changes vs Commits

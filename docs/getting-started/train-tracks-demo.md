@@ -788,42 +788,37 @@ honestly (in this tour, with no keys configured):
 Set one of those variables and retry if you want the prose answers.
 :::
 
-## 10. The view lifecycle: triage, insert, switch, delete
+## 10. The view lifecycle: review, insert, switch, delete
 
 Everything so far was read-only. This final section modifies the repository, so
-run it only on a copy you are comfortable changing. (Everything below was
-actually executed in the tour repository.)
+run it only on a copy you are comfortable changing. The insertion transcript
+below is from the original tour; the review commands use the current native CLI.
 
-**Triage** computes the candidate set a draft view would promote into its
-parent, and narrates what the promotion contains:
+**Preview and review** separate the actual insertion set from native code/intent
+inspection. Review uses source-to-target direction, like a pull request:
 
 ```bash
-$ atomic view switch hint-flag
-✓ Switched to view: hint-flag (1 files updated)
-
-$ atomic triage candidates
-Triage candidates: hint-flag → dev
-  only in hint-flag: 1
-    YRB6GECEWBZ3WIOZ24PN3OVOY5LZUGMHIMLC2XBBDCR5SLIJL3DQ
-  closure additions: 0
-  baggage: 0
-
-$ atomic triage review --walkthrough
-walkthrough hint-flag → dev   BLOCKED   (1 layer, 1 change)
-
-1. src
-   1 file(s) in src modified by 1 change(s). No intent task touches this layer's files.
-   files: src/solver.ts
-   YRB6GECEWBZ3  atomic change YRB6GECEWBZ3WIOZ24PN3OVOY5LZUGMHIMLC2XBBDCR5SLIJL3DQ --show-hunks
-
-ref urn:atomic:triage:2bef24cc2548048cd13bef27549d3843b7f116f56dd3f05881fac9a04f16b3ff
+atomic view switch hint-flag
+atomic insert preview hint-flag --to dev
+atomic review --from hint-flag --to dev --html
+atomic review --from hint-flag --to dev --json
 ```
 
-The walkthrough says **BLOCKED**. That is an honest gate: no intent task
-claims the change being promoted. On a properly linked project, each layer is
-narrated against the intents that explain it, and the walkthrough becomes the
-review record. Either way, in Atomic, *work is not done until something
-explains it*.
+Measurements compare dev-before with hint-flag-after. Summary holds coverage and
+risk; Anti-slop, Conformance, and Blast radius focus on selected evidence. The
+Conformance navigation groups intents assigned to hint-flag with their criteria,
+including unlinked intents and those without criteria. Missing governance or an
+unknown criterion is not an automatic pass. Review uses local semantic/audit
+engines, not a model, and does not run the project tests.
+
+If you need an attested insertion evaluation, start with
+`atomic review publish --from hint-flag --to dev --dry-run --json`, evaluate every
+pass and issue explicitly, then supply `--evaluation FILE` and an existing trusted
+signing identity. Accepted degradation stays linked to the unready evidence;
+publication never creates an agent or silently accepts risk. See
+[the complete walkthrough](/guides/review-the-shape-not-the-diff) and
+[publication reference](/commands/review#publication). Keep exports outside the
+working copy and regenerate after source/target or intent-context drift.
 
 **Insert** promotes a draft view's changes up into its parent. It is not a
 cherry-pick: it adds a change reference plus its full dependency closure, an

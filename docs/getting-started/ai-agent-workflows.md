@@ -56,7 +56,7 @@ Use your agent as you always do. Atomic hooks fire automatically:
 - **Turn end** → runs status → add → record, saves a provenance graph
 - **Session end** → creates an attestation, switches back to your view
 
-### 3. Review What Happened
+### 3. Inspect the recorded session
 
 ```bash
 # See the recorded changes with AI provenance
@@ -71,9 +71,36 @@ atomic agent attest
 # View details for a specific attestation
 atomic agent attest --hash XMJZ3IPF
 
-# Generate AI reasoning summaries
+# Optional AI reasoning summaries (not required for native review)
 atomic agent explain <session-id> --all --save
 ```
+
+### 4. Review, evaluate, and publish the decision
+
+Use the agent's actual draft view name and your shared destination. This workflow
+is the same whether work was recorded with Copilot, OpenCode, or another supported
+integration; review and publication themselves do not execute an agent or LLM.
+
+```bash
+atomic review --from <AGENT_DRAFT> --to dev --html
+atomic insert preview <AGENT_DRAFT> --to dev
+REPORT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/atomic-review.XXXXXX")
+atomic review publish --from <AGENT_DRAFT> --to dev --dry-run --json \
+  > "$REPORT_DIR/review-plan.json"
+# Evaluate all three passes and every outstanding issue in evaluation_template.
+atomic review publish --from <AGENT_DRAFT> --to dev \
+  --evaluation "$REPORT_DIR/review-plan.json" --identity reviewer --yes
+```
+
+The responsible user must supply meaningful pass and per-issue acceptance
+rationales; `--yes` only confirms that explicit evaluation. An existing trusted
+identity signs it without new credentials or provider configuration. Findings,
+unknown criteria, and coverage gaps stay linked to the attested report; accepting
+degradation never labels unready evidence clean or independently approved.
+
+Publication does not insert or push. Follow
+[Evaluate and publish a review](/guides/publish-evaluated-review) for artifact
+structure, actual evaluation fields, exports, and separate insertion.
 
 ## Agent Isolation with Views
 
@@ -96,12 +123,11 @@ The agent view uses the [single GRAPH + view filter model](/concepts/graph-model
 When the session ends, Atomic switches back to your original view. You then decide what to promote:
 
 ```bash
-# Insert specific changes from the agent view into dev
-# (--to-view is the canonical flag; --to is an accepted alias)
-atomic insert change <change-hash> --to-view dev
+# After evaluation and required checks, insert the reviewed agent draft
+atomic insert view <AGENT_DRAFT> --to dev
 
-# Or insert the most recent change
-atomic insert change @~1 --to-view dev
+# Explicit hash selection also remains subject to applicable review decisions
+atomic insert change <change-hash> --to dev
 
 # Delete the agent view — removes VIEW_CHANGES entries, orphaned edges cleaned by GC
 atomic view delete agent-ses_3781fc7a...
@@ -111,15 +137,20 @@ atomic view delete agent-ses_3781fc7a...
 Agent changes live on an isolated view. Review them before inserting into your shared view:
 
 ```bash
-# See what the agent changed
+# Inspect recorded history and the proposed endpoint state
 atomic log --view agent-ses_3781fc...
+atomic review --from agent-ses_3781fc... --to dev --html
+atomic insert preview agent-ses_3781fc... --to dev
 
-# Diff against the parent
-atomic diff --view agent-ses_3781fc...
-
-# Insert only the changes you want
-atomic insert change <hash> --to-view dev
+# Insert the evaluated source view separately
+atomic insert view agent-ses_3781fc... --to dev
 ```
+
+Evaluate applicable publication decisions before insertion. A known decision
+cannot be bypassed by selecting hashes instead of the source view. Keep report
+exports outside the checkout and regenerate after either endpoint or intent
+context moves. Native publication records accountable acceptance, not automatic
+independent review or proof that project tests ran.
 :::
 
 ## What Gets Recorded
