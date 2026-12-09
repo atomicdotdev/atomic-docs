@@ -1,6 +1,15 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// GA4 bootstrap, production-host guard, website handoff, and CTA clicks.
+// The gtag.js and AttriFast tags below stay the only copies of each script.
+const docsAnalytics = readFileSync(
+  join(__dirname, "src/analytics/docs-analytics.js"),
+  "utf8",
+);
 
 const algoliaAppId = process.env.ALGOLIA_APP_ID ?? "WZS81GGIUF";
 const algoliaSearchApiKey =
@@ -48,10 +57,7 @@ const config: Config = {
     {
       tagName: "script",
       attributes: {},
-      innerHTML: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-NWP8LGDP27');`,
+      innerHTML: docsAnalytics,
     },
   ],
 
