@@ -249,16 +249,24 @@ The crawler must target `https://docs.atomic.dev/` and should use Algolia's reco
 
 ## 📊 Analytics
 
-### Google Analytics
+The docs load one GA4 property (`G-NWP8LGDP27`) and one AttriFast site from
+the `scripts` entries in `docusaurus.config.ts`. The GA4 bootstrap that runs
+before them lives in `src/analytics/docs-analytics.js` and is inlined into
+every page's `<head>`. It:
 
-Add to `docusaurus.config.ts`:
+- disables GA4 on any host other than `docs.atomic.dev`, so local servers and
+  previews never report to production (events still appear in
+  `window.dataLayer` and the browser console);
+- reads the two-minute `atomic_docs_handoff` cookie that atomic.dev sets when a
+  visitor who accepted analytics there follows a Docs or Get started CTA, and
+  adds `cta_type`, `placement`, `entry_source`, `entry_medium`,
+  `entry_campaign`, and `entry_page` to that landing `page_view` only;
+- sends `cta_click` (`cta_type: founding_team`, `placement`) for links to
+  `https://atomic.dev/founding/`.
 
-```typescript
-gtag: {
-  trackingID: 'G-XXXXXXXXXX',
-  anonymizeIP: true,
-}
-```
+Link to atomic.dev pages without UTM parameters: they would replace the
+visitor's original campaign on atomic.dev. Run `npm test` after `npm run build`
+to check the bootstrap and the built pages.
 
 ## 🧪 Testing
 
