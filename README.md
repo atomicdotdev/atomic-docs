@@ -166,18 +166,7 @@ vercel
 
 ### Deploy to Netlify
 
-1. Build the site:
-
-```bash
-npm run build
-```
-
-2. Deploy the `build` directory to Netlify:
-
-```bash
-npm install -g netlify-cli
-netlify deploy --prod --dir=build
-```
+Connect `atomicdotdev/atomic-docs` as a separate Netlify site with `release` as the production branch. The root `netlify.toml` sets the Node version, build command, and publish directory. See the [Netlify setup and cutover steps](DEPLOYMENT.md#deploy-to-netlify).
 
 ### Deploy to GitHub Pages
 

@@ -1,8 +1,8 @@
 # Deployment Guide
 
-This guide covers deploying the Atomic VCS documentation site to various platforms.
+This guide covers deploying the Atomic VCS documentation site to various platforms. For the `docs.atomic.dev` migration, follow the [Netlify setup](#deploy-to-netlify).
 
-## 🚀 Quick Deploy to Fly.io (Recommended)
+## 🚀 Deploy to Fly.io
 
 Fly.io is recommended for its simplicity, global CDN, and generous free tier.
 
@@ -124,33 +124,12 @@ vercel --prod
 
 Configure in Vercel dashboard: **Settings → Domains**
 
-## 🌐 Alternative: Deploy to Netlify
+## Deploy to Netlify
 
-Netlify provides continuous deployment from Git.
-
-### Option A: Git-based Deployment
-
-1. Push your code to GitHub
-2. Go to [Netlify](https://app.netlify.com)
-3. Click "Add new site" → "Import an existing project"
-4. Connect your GitHub repository
-5. Configure build settings:
-   - **Build command**: `npm run build`
-   - **Publish directory**: `build`
-6. Click "Deploy site"
-
-### Option B: CLI Deployment
-
-```bash
-# Install Netlify CLI
-npm install -g netlify-cli
-
-# Build the site
-npm run build
-
-# Deploy
-netlify deploy --prod --dir=build
-```
+1. In [Netlify](https://app.netlify.com), import `atomicdotdev/atomic-docs` as a **separate site** from the `atomic.dev` marketing site. Set the production branch to `release` and leave the base directory at the repository root. `netlify.toml` sets Node 22, runs `npm run build`, and publishes `build/`. The build includes the `postbuild` step that generates `llms-full.txt`.
+2. On a Netlify Deploy Preview or the site's `*.netlify.app` URL, open and refresh `/getting-started/installation` directly, verify a nonexistent path returns HTTP 404, and check `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/llms-full.txt`. Docusaurus generates static pages and a `404.html`; do not add a catch-all rewrite to `index.html`. The canonical domain in Docusaurus remains `https://docs.atomic.dev`.
+3. Once the Netlify deploy is verified, add `docs.atomic.dev` as a custom domain on the **docs site** and update only the `docs` DNS record to the target shown in Netlify. Leave the marketing site's DNS unchanged. Confirm HTTPS, direct navigation, and Algolia search on the custom domain.
+4. Keep the existing GitHub Pages workflow enabled through the cutover so the previous deployment remains available for rollback. Once the Netlify site is stable, retire the GitHub Pages workflow separately.
 
 ## 🐙 Alternative: GitHub Pages
 
