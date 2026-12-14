@@ -11,6 +11,11 @@ const docsAnalytics = readFileSync(
   "utf8",
 );
 
+// Links to Atomic's own sites keep the referrer so atomic.dev can tell a visit
+// came from the docs (Docusaurus adds noreferrer to every absolute link).
+// Markdown links get the same rel from src/theme/MDXComponents/A.
+const ownSiteRel = "noopener";
+
 const algoliaAppId = process.env.ALGOLIA_APP_ID ?? "WZS81GGIUF";
 const algoliaSearchApiKey =
   process.env.ALGOLIA_SEARCH_API_KEY ?? "71552cb8da2740b81b8901d5d5ec1b1c";
@@ -122,6 +127,7 @@ const config: Config = {
           href: "https://atomic.dev",
           label: "Platform",
           position: "right",
+          rel: ownSiteRel,
         },
         {
           href: "https://github.com/atomicdotdev/atomic",
@@ -202,14 +208,17 @@ const config: Config = {
             {
               label: "Platform",
               href: "https://atomic.dev",
+              rel: ownSiteRel,
             },
             {
               label: "Careers",
               href: "https://atomic.dev/careers",
+              rel: ownSiteRel,
             },
             {
               label: "About",
               href: "https://atomic.dev/about",
+              rel: ownSiteRel,
             },
           ],
         },

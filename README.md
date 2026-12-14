@@ -265,8 +265,13 @@ every page's `<head>`. It:
   `https://atomic.dev/founding/`.
 
 Link to atomic.dev pages without UTM parameters: they would replace the
-visitor's original campaign on atomic.dev. Run `npm test` after `npm run build`
-to check the bootstrap and the built pages.
+visitor's original campaign on atomic.dev. Links to Atomic's own sites keep the
+referrer instead (`rel="noopener"`, not Docusaurus's default
+`noopener noreferrer`): markdown links through `src/theme/MDXComponents/A`, and
+navbar and footer items through `rel: ownSiteRel` in `docusaurus.config.ts`.
+atomic.dev then records a visit from the docs, but only when the visitor has no
+other source stored. Run `npm test` after `npm run build` to check the bootstrap
+and the built pages.
 
 ## 🧪 Testing
 

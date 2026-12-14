@@ -117,3 +117,24 @@ test("the built docs load GA4 and AttriFast once and link to Founding Teams with
   assert.match(selfHosting, /href="https:\/\/atomic.dev\/founding\/"/);
   assert.doesNotMatch(selfHosting, /atomic\.dev\/founding\/\?utm_/);
 });
+
+test("built links to atomic.dev keep the referrer; links to other sites hide it", async () => {
+  const anchors = (html, href) => (html.match(/<a [^>]*>/g) || []).filter(tag => href.test(tag));
+  const selfHosting = await readFile(new URL("../build/teams/self-hosting.html", import.meta.url), "utf8");
+  const founding = anchors(selfHosting, /href="https:\/\/atomic\.dev\/founding\/"/);
+  assert.equal(founding.length, 3, "markdown links");
+  for (const tag of founding) assert.match(tag, /rel="noopener"/, tag);
+  const outside = anchors(selfHosting, /href="https:\/\/atomic\.storage/);
+  assert.ok(outside.length > 0);
+  for (const tag of outside) assert.match(tag, /rel="noopener noreferrer"/, tag);
+
+  const page = await readFile(new URL("../build/getting-started/installation.html", import.meta.url), "utf8");
+  for (const href of ["https://atomic.dev", "https://atomic.dev/careers", "https://atomic.dev/about"]) {
+    const tags = anchors(page, new RegExp(`href="${href.replace(/[./]/g, "\\$&")}"`));
+    assert.ok(tags.length > 0, href);
+    for (const tag of tags) assert.match(tag, /rel="noopener"/, tag);
+  }
+  for (const tag of anchors(page, /href="https:\/\/(github\.com|x\.com|www\.linkedin\.com)/)) {
+    assert.match(tag, /rel="noopener noreferrer"/, tag);
+  }
+});
