@@ -120,70 +120,12 @@ import TabItem from '@theme/TabItem';
 
 ## 🚢 Deployment
 
-### Deploy to Fly.io
+The docs are moving from GitHub Pages to Netlify. Keep `https://docs.atomic.dev` as the canonical URL and deploy this repository separately from the `atomic.dev` marketing site.
 
-1. Install the Fly.io CLI:
-
-```bash
-curl -L https://fly.io/install.sh | sh
-```
-
-2. Login to Fly.io:
-
-```bash
-fly auth login
-```
-
-3. Launch your app (first time):
-
-```bash
-fly launch
-```
-
-This will:
-- Create a new Fly.io app
-- Set up the configuration
-- Deploy your app
-
-4. Deploy updates:
-
-```bash
-fly deploy
-```
-
-5. Open your deployed site:
-
-```bash
-fly open
-```
-
-### Deploy to Vercel
-
-```bash
-npm install -g vercel
-vercel
-```
-
-### Deploy to Netlify
-
-Connect `atomicdotdev/atomic-docs` as a separate Netlify site with `release` as the production branch. The root `netlify.toml` sets the Node version, build command, and publish directory. See the [Netlify setup and cutover steps](DEPLOYMENT.md#deploy-to-netlify).
-
-### Deploy to GitHub Pages
-
-1. Update `docusaurus.config.ts`:
-
-```typescript
-url: 'https://username.github.io',
-baseUrl: '/repo-name/',
-organizationName: 'username',
-projectName: 'repo-name',
-```
-
-2. Deploy:
-
-```bash
-GIT_USER=<your-username> npm run deploy
-```
+1. Import `atomicdotdev/atomic-docs` into Netlify, use `release` as the production branch, and leave the base directory at the repository root. [`netlify.toml`](netlify.toml) tells Netlify to use Node 22, run `npm run build`, and publish `build/`. The build includes `llms-full.txt`.
+2. Before changing DNS, open `/getting-started/installation` directly on the preview, confirm a missing URL returns HTTP 404 with the branded page, and check `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/llms-full.txt`. Do not add a catch-all rewrite to `index.html`: Docusaurus generates static pages and a `404.html`.
+3. Add `docs.atomic.dev` to the Netlify docs site and update only the `docs` DNS record to the target Netlify provides. Verify HTTPS, direct links, and Algolia search on the custom domain.
+4. Leave the GitHub Pages workflow running through the cutover so the `docs` DNS record can be pointed back to GitHub Pages if needed. Retire that workflow separately once Netlify is stable.
 
 ## 🎨 Customization
 
