@@ -14,6 +14,7 @@ const sidebars: SidebarsConfig = {
     },
     "getting-started/quick-start",
     "getting-started/installation",
+    "getting-started/sherpa-quickstart",
     "getting-started/first-repository",
     "getting-started/ai-agent-workflows",
     {
