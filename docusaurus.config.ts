@@ -1,6 +1,20 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// GA4 bootstrap, production-host guard, website handoff, and CTA clicks.
+// The gtag.js and AttriFast tags below stay the only copies of each script.
+const docsAnalytics = readFileSync(
+  join(__dirname, "src/analytics/docs-analytics.js"),
+  "utf8",
+);
+
+// Links to Atomic's own sites keep the referrer so atomic.dev can tell a visit
+// came from the docs (Docusaurus adds noreferrer to every absolute link).
+// Markdown links get the same rel from src/theme/MDXComponents/A.
+const ownSiteRel = "noopener";
 
 const algoliaAppId = process.env.ALGOLIA_APP_ID ?? "WZS81GGIUF";
 const algoliaSearchApiKey =
@@ -48,10 +62,7 @@ const config: Config = {
     {
       tagName: "script",
       attributes: {},
-      innerHTML: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-NWP8LGDP27');`,
+      innerHTML: docsAnalytics,
     },
   ],
 
@@ -116,6 +127,7 @@ gtag('config', 'G-NWP8LGDP27');`,
           href: "https://atomic.dev",
           label: "Platform",
           position: "right",
+          rel: ownSiteRel,
         },
         {
           href: "https://github.com/atomicdotdev/atomic",
@@ -196,14 +208,17 @@ gtag('config', 'G-NWP8LGDP27');`,
             {
               label: "Platform",
               href: "https://atomic.dev",
+              rel: ownSiteRel,
             },
             {
               label: "Careers",
               href: "https://atomic.dev/careers",
+              rel: ownSiteRel,
             },
             {
               label: "About",
               href: "https://atomic.dev/about",
+              rel: ownSiteRel,
             },
           ],
         },
