@@ -120,12 +120,9 @@ import TabItem from '@theme/TabItem';
 
 ## 🚢 Deployment
 
-The docs are moving from GitHub Pages to Netlify. Keep `https://docs.atomic.dev` as the canonical URL and deploy this repository separately from the `atomic.dev` marketing site.
+[docs.atomic.dev](https://docs.atomic.dev) is hosted on Netlify, separately from the `atomic.dev` marketing site. Netlify deploys the `release` branch from the repository root. [`netlify.toml`](netlify.toml) sets Node 22, runs `npm run build`, and publishes `build/`, including `llms-full.txt`.
 
-1. Import `atomicdotdev/atomic-docs` into Netlify, use `release` as the production branch, and leave the base directory at the repository root. [`netlify.toml`](netlify.toml) tells Netlify to use Node 22, run `npm run build`, and publish `build/`. The build includes `llms-full.txt`.
-2. Before changing DNS, open `/getting-started/installation` directly on the preview, confirm a missing URL returns HTTP 404 with the branded page, and check `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/llms-full.txt`. Do not add a catch-all rewrite to `index.html`: Docusaurus generates static pages and a `404.html`.
-3. Add `docs.atomic.dev` to the Netlify docs site and update only the `docs` DNS record to the target Netlify provides. Verify HTTPS, direct links, and Algolia search on the custom domain.
-4. Leave the GitHub Pages workflow running through the cutover so the `docs` DNS record can be pointed back to GitHub Pages if needed. Retire that workflow separately once Netlify is stable.
+When checking a deploy, open `/getting-started/installation` directly, confirm a missing URL returns HTTP 404 with the branded page, and check `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/llms-full.txt`. Do not add a catch-all rewrite to `index.html`: Docusaurus generates static pages and a `404.html`.
 
 ## 🎨 Customization
 

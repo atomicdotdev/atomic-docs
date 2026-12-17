@@ -9,7 +9,6 @@
     "postbuild": "node scripts/gen-llms-full.mjs",
     "llms": "node scripts/gen-llms-full.mjs",
     "swizzle": "docusaurus swizzle",
-    "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
