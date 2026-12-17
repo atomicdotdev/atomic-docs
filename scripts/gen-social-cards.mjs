@@ -11,7 +11,8 @@ const width = 1200;
 const height = 630;
 const pink = "#ff4ea8";
 const muted = "#bcb5ce";
-const mono = "GT America Mono";
+const sans = "Inter";
+const mono = "IBM Plex Mono";
 
 // Illustrations are 208×208 line icons; the title and summary are unique to
 // the page, while the illustration identifies its section at a glance.
@@ -46,7 +47,7 @@ function card({ title, description, route, section, icon, logo }) {
       width, height, flexDirection: "column", justifyContent: "space-between",
       padding: "58px 68px", color: "#f4eefe", backgroundColor: "#07041a",
       backgroundImage: "radial-gradient(circle at 100% 0%, #291344, #07041a 60%)",
-      fontFamily: "GT America Extended",
+      fontFamily: sans,
     },
     box({ alignItems: "center", justifyContent: "space-between", fontFamily: mono, letterSpacing: 2 },
       box({ alignItems: "center", gap: 16, fontSize: 25 },
@@ -74,13 +75,14 @@ function card({ title, description, route, section, icon, logo }) {
   );
 }
 
+// Satori accepts WOFF, not WOFF2. Load the matching Fontsource files locally.
 const [headingFont, monoFont, logo] = await Promise.all([
-  readFile(new URL("./og-assets/GT-America-Extended-Light.ttf", import.meta.url)),
-  readFile(new URL("./og-assets/GT-America-Mono-Regular.ttf", import.meta.url)),
+  readFile(new URL(import.meta.resolve("@fontsource/inter/files/inter-latin-400-normal.woff"))),
+  readFile(new URL(import.meta.resolve("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff"))),
   readFile("static/img/atomic-logo.png").then((png) => `data:image/png;base64,${png.toString("base64")}`),
 ]);
 const fonts = [
-  { name: "GT America Extended", data: headingFont },
+  { name: sans, data: headingFont },
   { name: mono, data: monoFont },
 ];
 

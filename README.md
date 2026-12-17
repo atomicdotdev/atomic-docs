@@ -128,6 +128,8 @@ When checking a deploy, open `/getting-started/installation` directly, confirm a
 
 ## 🎨 Customization
 
+The docs and social cards use Inter and IBM Plex Mono via Fontsource. Both fonts are licensed under the SIL Open Font License 1.1: [Inter](static/licenses/inter.txt), [IBM Plex Mono](static/licenses/ibm-plex-mono.txt).
+
 ### Theme Configuration
 
 Edit `docusaurus.config.ts` to customize:

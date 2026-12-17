@@ -6,7 +6,7 @@
  *   - Type scale (--text-*) mirrors the design-system Tailwind tokens
  *     (atomic-design-system/packages/ui/tailwind.preset.ts). All font sizes
  *     reference these tokens in `rem` — no hardcoded pixel font sizes.
- *   - GT America / GT America Mono @font-face rules load via ./fonts.css
+ *   - Inter / IBM Plex Mono @font-face rules load via ./fonts.css
  *     (registered in docusaurus.config.ts).
  *
  * The site renders dark only (colorMode.disableSwitch), so there is a single
@@ -66,13 +66,13 @@
     --color-border-subtle: rgba(255, 255, 255, 0.05);
     --color-border-strong: rgba(255, 255, 255, 0.14);
 
-    /* ── Fonts — GT America (brand typeface) ──────────────────────── */
+    /* ── Fonts — Inter and IBM Plex Mono ─────────────────────────── */
     --ifm-font-family-base:
-        "GT America", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+        Inter, "Helvetica Neue", system-ui, -apple-system, sans-serif;
     --ifm-heading-font-family:
-        "GT America", "Helvetica Neue", system-ui, sans-serif;
+        Inter, "Helvetica Neue", system-ui, sans-serif;
     --ifm-font-family-monospace:
-        "GT America Mono", "JetBrains Mono", "SF Mono", ui-monospace, Menlo,
+        "IBM Plex Mono", "JetBrains Mono", "SF Mono", ui-monospace, Menlo,
         monospace;
 
     /* ── Base sizing ──────────────────────────────────────────────── */
@@ -196,7 +196,7 @@ body {
 }
 
 /* ============================================
-   TYPOGRAPHY — GT America, light-weight, tight tracking
+   TYPOGRAPHY — Inter, light-weight, tight tracking
    ============================================ */
 h1,
 h2,
@@ -501,7 +501,7 @@ aside[class*="docSidebarContainer"] {
 }
 
 /* ============================================
-   CODE — GT America Mono, readable
+   CODE — IBM Plex Mono, readable
    ============================================ */
 code {
     font-family: var(--ifm-font-family-monospace);
