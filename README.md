@@ -72,6 +72,8 @@ title: Your Page Title
 Content goes here...
 ```
 
+For a better link preview, add a one- or two-sentence `description` to the frontmatter. The production build uses the page’s title and description to create an Open Graph and X image. If no description is supplied, Docusaurus extracts one from the page. Set a frontmatter `image` only if the page needs its own artwork instead of the generated card.
+
 3. The page will automatically appear in the sidebar based on the directory structure
 
 ### Markdown Features

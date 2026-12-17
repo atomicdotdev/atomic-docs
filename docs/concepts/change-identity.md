@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: Change Identity
+description: Learn how Atomic identifies changes by hashing their patch content and dependencies rather than author, timestamp, or parent commits.
 ---
 
 # Change Identity

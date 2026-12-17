@@ -1,6 +1,7 @@
 ---
 sidebar_position: 100
 title: Virtual Working Copy Innovation
+description: See how Atomic’s virtual working copies track edits in memory instead of creating a working directory for every agent.
 ---
 
 # Virtual Working Copy Innovation: Executive Summary
