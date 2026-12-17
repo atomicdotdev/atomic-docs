@@ -16,7 +16,7 @@ const mono = "GT America Mono";
 // Illustrations are 208×208 line icons; the title and summary are unique to
 // the page, while the illustration identifies its section at a glance.
 const sections = {
-  "getting-started": ["Getting started", "M40 162H78V124H116V86H154V48H182 M160 26L182 48L160 70"],
+  "getting-started": ["Getting started", "M32 162H67V126H102V90H137V54H182 M163 35L182 54L163 73"],
   commands: ["Command reference", "M42 49H166V159H42Z M42 74H166 M65 95L84 112L65 129 M96 129H132"],
   concepts: ["Concepts", "M55 47L153 104L55 160 M55 47V160 M55 47H55.1 M153 104H153.1 M55 160H55.1"],
   agents: ["AI agents", "M76 74H132V130H76Z M91 58V43 M117 58V43 M91 145V160 M117 145V160 M60 89H44 M60 115H44 M148 89H164 M148 115H164 M94 94H114V110H94Z"],
