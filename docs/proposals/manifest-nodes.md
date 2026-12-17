@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: Manifest Nodes - Investigating
+description: A proposal to speed up file and context queries by adding manifest nodes to Atomic’s change graph.
 status: investigating
 ---
 
@@ -397,4 +398,3 @@ atomic manifest apply <manifest-hash>
 - [Sapling SCM](https://github.com/facebook/sapling) - Facebook's scalable source control with manifest system
 - [Hunks: Edit and Replacement Calculations](../concepts/hunks-edit-replacement.md) - Mathematical foundations
 - [Hunks: Edit and Replacement Calculations](../concepts/hunks-edit-replacement.md) - Mathematical foundations of Atomic's patch model
-

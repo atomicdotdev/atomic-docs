@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: Installation
+description: Install the Atomic CLI on macOS, Linux, or WSL2, then make it available to your coding agents. No account required.
 ---
 
 # Installing Atomic

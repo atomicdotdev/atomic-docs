@@ -1,3 +1,7 @@
+---
+description: Walk through code intelligence, agent development, and change provenance in Atomic using the Tokio repository imported from Git.
+---
+
 # Atomic Demo Walkthrough
 
 > **Repo:** tokio — imported from Git  

@@ -2,6 +2,7 @@
 sidebar_position: 1
 slug: /
 title: Introduction
+description: Learn how Atomic’s semantic change graph records what changed, why it changed, and which people or agents contributed.
 ---
 
 # Welcome to Atomic

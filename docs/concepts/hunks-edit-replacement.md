@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: Hunks - Edit and Replacement Calculations
+description: Explore the mathematical properties of edit and replacement hunks in Atomic’s patch graph.
 ---
 
 # Hunks: Mathematical Foundations of Edit and Replacement Operations
