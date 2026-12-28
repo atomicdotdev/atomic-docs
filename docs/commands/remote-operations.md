@@ -1,6 +1,7 @@
 ---
 sidebar_position: 14
 title: Remote Operations
+description: Connect a remote, preview a transfer, and synchronize changes between local views and Atomic Storage.
 ---
 
 import {CommandReference} from '@site/src/components/PatchStory/CommandReference';

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: memory
+description: Record decisions, constraints, and lessons in Atomic Vault so future agents can find and reuse them.
 ---
 
 import {CommandReference} from '@site/src/components/PatchStory/CommandReference';

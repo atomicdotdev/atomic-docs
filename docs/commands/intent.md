@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: intent
+description: Capture why a change is needed, define acceptance criteria, and validate and sign the intent in Atomic Vault.
 ---
 
 import {CommandReference} from '@site/src/components/PatchStory/CommandReference';

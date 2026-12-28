@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: git shim
+description: Keep a Git branch and an Atomic view in sync, verify their contents, and publish a draft for review.
 ---
 
 import {CommandReference} from '@site/src/components/PatchStory/CommandReference';

@@ -1,4 +1,5 @@
 ---
+description: Enable tab completion for Atomic commands, options, and repository data in your shell.
 sidebar_position: 1
 title: Shell Completions
 ---

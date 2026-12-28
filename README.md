@@ -247,6 +247,23 @@ The search-only API key is designed for browser use and is safe to include in th
 
 The crawler must target `https://docs.atomic.dev/` and should use Algolia's recommended Docusaurus v3 crawler configuration. After changing crawler or index settings, trigger a new crawl in the Algolia dashboard.
 
+## Social link previews
+
+`npm run build` renders one 1200 × 630 PNG per doc under `build/assets/og/`.
+Open Graph and X metadata are present in the initial HTML. The generator uses
+the same GT America typography and Atomic mark as the main website. The font
+files in `scripts/og-assets` stay in the build environment.
+
+Set `description` in page front matter for a concise, complete summary. The
+title and description determine the image URL, so revising either creates a
+fresh image. Use `image` in front matter to supply an explicit override.
+After changing the design, bump the version in `src/theme/DocItem/Metadata`.
+
+The default origin is `https://docs.atomic.dev`. For a public staging build,
+set `DOCS_SITE_URL` to its HTTPS origin before building, or pass it as a Docker
+build argument. Preview crawlers need public access to the page and image.
+Use a full build to check cards because the development server skips postbuild.
+
 ## Cross-site navigation in Cloudflare
 
 The docs use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/).

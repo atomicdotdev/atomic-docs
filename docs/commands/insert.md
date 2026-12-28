@@ -1,6 +1,7 @@
 ---
 sidebar_position: 9
 title: insert
+description: Preview what will land in a view, then insert a draft or a single change with its required dependencies.
 ---
 
 import {CommandReference} from '@site/src/components/PatchStory/CommandReference';

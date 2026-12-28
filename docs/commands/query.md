@@ -1,6 +1,7 @@
 ---
 sidebar_position: 24
 title: query
+description: Search the knowledge graph and follow links between files, changes, intents, and agent sessions.
 ---
 
 import {CommandReference} from '@site/src/components/PatchStory/CommandReference';

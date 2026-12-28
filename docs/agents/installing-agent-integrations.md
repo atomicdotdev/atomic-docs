@@ -1,4 +1,5 @@
 ---
+description: Give each agent the same edit in a clean checkout. Verify the draft, recorded change, and session evidence before rolling out the integration.
 sidebar_position: 2
 title: "How do we standardize agent workflows across a team?"
 ---

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 21
 title: git
+description: Import Git history into Atomic, verify the result, and publish changes back to a Git branch.
 ---
 
 import {CommandReference} from '@site/src/components/PatchStory/CommandReference';

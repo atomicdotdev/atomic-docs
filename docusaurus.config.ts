@@ -18,7 +18,7 @@ const config: Config = {
     v4: true,
   },
 
-  url: "https://docs.atomic.dev/",
+  url: process.env.DOCS_SITE_URL || "https://docs.atomic.dev/",
   baseUrl: "/",
 
   organizationName: "atomicdotdev",
@@ -72,7 +72,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: "img/atomic-logo.png",
+    image: "/assets/og/docs.png",
     colorMode: {
       defaultMode: "dark",
       disableSwitch: true,

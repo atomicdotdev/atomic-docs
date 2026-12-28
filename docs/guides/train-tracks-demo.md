@@ -1,4 +1,5 @@
 ---
+description: Build a Train Tracks solver and trace one change through the agent session, intent, review, and insertion.
 sidebar_position: 6
 title: "How do I trace an agent-built feature end to end?"
 ---

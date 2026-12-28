@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Atomic Vault
-description: Follow a prompt through an intent, acceptance criteria, tasks, agent execution, a recorded change, and the knowledge a future agent can reuse.
+description: Follow a prompt from intent to recorded change, then see what the next agent can learn from the graph.
 ---
 
 import {CriterionTrace, ChangeKnowledge} from '@site/src/components/PatchStory/GettingStarted';
