@@ -3,6 +3,8 @@ sidebar_position: 30
 title: git shim
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic git shim
 
 The colocated Git shim: reconcile, verify, and publish between a Git checkout and the current Atomic view. Introduced in Atomic 0.20.0.
@@ -18,6 +20,8 @@ The shim is **opt-in per repository**. Having both `.git/` and `.atomic/` does n
 Linux and macOS. Windows shim support has not been validated.
 
 :::
+
+<CommandReference name="git shim" />
 
 ## Synopsis
 
@@ -68,27 +72,21 @@ Enabling the shim anchors its state in the repository configuration (`[git.shim]
 
 ### 1. Import existing Git history
 
-```bash
-cd /path/to/your/git/repo
-atomic git import
-```
-
-This converts the Git branch's history into Atomic changes, preserving author, timestamp, message, file operations, and the original commit SHA. Branch names become Atomic views. See [git](git.md) for all import flags.
-
-:::note
-
-Import reads what Git stored. Agent attribution and other Atomic-native provenance that Git never captured cannot be recovered from Git history alone.
-
-:::
+Follow [Git Fundamentals and Import](/getting-started/migrating-from-git#git-import) to choose the branch history, import it in a clean checkout, and verify the tip. Git imports preserve available source metadata. Earlier prompts, tool calls, and agent attribution require evidence from the original system.
 
 ### 2. Enable the shim
 
-```bash
-# Create a signing key for the Anchor binding (keep it outside tracked files)
-python3 -c 'import secrets; print(secrets.token_hex(32))' > ~/.atomic/binding.key
+Supply the path to your binding key. The [Git Shim walkthrough](/getting-started/using-git-shim#enable) shows how to create a separate trial key without overwriting an existing one.
 
+```bash
 atomic git shim enable --binding-key-file ~/.atomic/binding.key
+```
+
+After confirming the Anchor and checkpoint, check the mapping and the working copy.
+
+```bash
 atomic git shim reconcile
+atomic git shim status
 atomic git shim verify
 ```
 
@@ -127,20 +125,7 @@ Read-only comparison of Git HEAD against the current Atomic view. Clean output p
 
 ## The development workflow
 
-After enablement and a successful reconcile, day-to-day work looks like this:
-
-```bash
-# Work in Atomic as usual
-atomic view create feature-auth --draft --parent dev
-atomic view switch feature-auth
-atomic record -m "feat: add OAuth2 provider"
-
-# The record is projected into Git; confirm both sides agree
-atomic git shim verify
-git log --oneline -3
-```
-
-Your teammate on GitHub sees ordinary commits and reviews ordinary PRs. You keep Atomic's views, provenance, and conflict-free merging locally.
+Start a draft from the imported view. A record on a draft can leave Git at a detached HEAD. Use [shim publish](#git-shim-publish--publish-a-draft-view-to-a-git-branch) to name a local Git branch for review. Push the named branch separately when ready.
 
 ### Keeping both sides in sync
 
@@ -226,7 +211,7 @@ Each view reports one of: `Synchronized`, `GitAhead`, `AtomicAhead`, `Diverged`,
 atomic git shim publish <VIEW> --branch <BRANCH>
 ```
 
-Explicitly publish a Draft view to a Git branch (RFC §8.1). The view is published as-is on the named branch; publishing is explicit, never implied by a commit. It requires a projection commit — record or reconcile first.
+Publish a draft view to a **local** Git branch. The view remains a draft. Record or reconcile first to create the projection commit. Inspect the branch before [pushing it to your Git host](/getting-started/using-git-shim#publish).
 
 #### Examples
 
@@ -367,7 +352,7 @@ A known limit: a `record` can save its Atomic change and then fail with `git-bri
 
 ## Colocated Mode: `atomic stage` / `atomic unstage`
 
-In colocated mode (after `git shim cutover`), the Git index is projected from Atomic state:
+Use [atomic stage](stage.md) and [atomic unstage](unstage.md) to select Git index content. Atomic must already track the paths.
 
 ```bash
 atomic stage [PATH]...     # Stage worktree content into the Git index (colocated mode)
@@ -423,5 +408,5 @@ Shim events are also appended to `.atomic/bridge/events.jsonl` (capped at 4 MiB)
 - [git](git.md) — `git import`, `git push` (including the conflict-export refusal), and hook management
 - [op](op.md) — the journal where the shim records its metadata, and the `undo`/`restore` recovery path
 - [status](status.md) — `atomic status --git` staging status
-- [migrating-from-git guide](/getting-started/migrating-from-git) — Import walkthrough and going Atomic-only
+- [Git Fundamentals and Import](/getting-started/migrating-from-git) — Import walkthrough and going Atomic-only
 - [AI Agent Workflows](/getting-started/ai-agent-workflows) — provenance tracking with agents

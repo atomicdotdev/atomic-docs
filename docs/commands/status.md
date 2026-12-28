@@ -3,9 +3,13 @@ sidebar_position: 6
 title: status
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic status
 
 Show the status of the working copy.
+
+<CommandReference name="status" />
 
 ## Synopsis
 
@@ -172,12 +176,12 @@ In short format (`-s`), two-character codes are used:
 | `??` | Untracked |
 
 A `C` entry supersedes any `M` for the same file: a conflicted file is never
-reported as merely modified. See [Merging & Conflicts](../concepts/merging-and-conflicts.md)
+reported as merely modified. See [Merging & Conflicts](/concepts/dual-layer-diff#seeing-conflicts)
 for how conflicts are surfaced and resolved.
 
 ## See Also
 
-- [Merging & Conflicts](../concepts/merging-and-conflicts.md) - Understand conflicted (`C`) files
+- [Merging & Conflicts](/concepts/dual-layer-diff#seeing-conflicts) - Understand conflicted (`C`) files
 - [`atomic diff`](./diff.md) - Show detailed content differences
 - [`atomic record`](./record.md) - Record changes after reviewing status
 - [`atomic add`](./add.md) - Add untracked files to tracking

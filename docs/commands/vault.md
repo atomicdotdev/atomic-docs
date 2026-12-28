@@ -3,9 +3,13 @@ sidebar_position: 25
 title: vault
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic vault
 
 Manage the vault (shared project knowledge store).
+
+<CommandReference name="vault" />
 
 ## Synopsis
 
@@ -17,6 +21,8 @@ atomic vault list [-t <TYPE>] [-p <PREFIX>] [--json]
 atomic vault materialize [-p <PATH>]
 atomic vault sync
 atomic vault goal <SUBCOMMAND>
+atomic vault kind <SUBCOMMAND>
+atomic vault new <KIND> [--title <TITLE>]
 atomic vault context [QUERY]... [--intent <INTENT>] [--files <PATH>]
 atomic vault summaries [--goal <GOAL>] [--json]
 atomic vault query   # alias for `atomic query`
@@ -126,6 +132,17 @@ Sync vault markdown files (as materialized on disk) back into the vault database
 atomic vault sync
 ```
 
+### Define and inspect custom kinds
+
+Use `atomic vault kind list` to find declared kinds. For a kind named `decision`, inspect the declaration and existing entries first.
+
+```bash
+atomic vault kind show decision
+atomic vault kind list decision
+```
+
+Use `atomic vault kind init` to scaffold a declaration and `atomic vault kind validate` to check it. Create an instance with `atomic vault new`, supplying the fields required by that declaration. For example, a kind that declares a status field can accept `--set status=accepted`.
+
 ### `vault goal` — Manage Goals
 
 Track a unit of work end-to-end: start it, capture tool-result summaries, stop/resume it.
@@ -144,7 +161,7 @@ atomic vault goal <SUBCOMMAND>
 |--------|-------------|
 | `--name <NAME>` | Override the generated goal name |
 | `--developer <DEVELOPER>` | Developer name |
-| `--intent <INTENT>` | Link to an intent ID (e.g. `PIMO-1` — see `atomic intent list`) |
+| `--intent <INTENT>` | Link to an intent ID (e.g. `SHOP::alice::1` — see `atomic intent list`) |
 | `--model <MODEL>` | AI model being used |
 | `--json` | Output as JSON |
 
@@ -157,7 +174,7 @@ atomic vault goal <SUBCOMMAND>
 **`goal show <GOAL>`** — Show a goal's content (`--json` for JSON).
 
 ```bash
-atomic vault goal start --intent PIMO-1 --model glm-4
+atomic vault goal start --intent SHOP::alice::1 --model glm-4
 atomic vault goal list --status active
 atomic vault goal stop --promote
 ```
@@ -180,7 +197,7 @@ atomic vault context [QUERY]... [OPTIONS]
 
 | Option | Description |
 |--------|-------------|
-| `--intent <INTENT>` | Seed from an intent: uses its title, labels, and body as query terms, plus its graph neighbors as candidates (e.g. `PIMO-1`) |
+| `--intent <INTENT>` | Seed from an intent: uses its title, labels, and body as query terms, plus its graph neighbors as candidates (e.g. `SHOP::alice::1`) |
 | `--files <PATH>` | Seed from a file path; memories referencing it are candidates |
 | `--limit <LIMIT>` | Maximum memories to return (default: 5) |
 | `--budget-chars <BUDGET_CHARS>` | Total character budget across all memory bodies (default: 8000) |
@@ -189,7 +206,7 @@ atomic vault context [QUERY]... [OPTIONS]
 | `--json` | Output as JSON (shorthand for `--format json`) |
 
 ```bash
-atomic vault context --intent PIMO-1
+atomic vault context --intent SHOP::alice::1
 atomic vault context "authentication tokens"
 atomic vault context --files src/auth/login.rs --json
 atomic vault context "authentication" --candidates-only --json

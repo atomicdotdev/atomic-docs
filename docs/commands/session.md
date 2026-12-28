@@ -3,9 +3,13 @@ sidebar_position: 23
 title: session
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic session
 
 Inspect the Atomic-native agent session ledger.
+
+<CommandReference name="session" />
 
 ## Synopsis
 

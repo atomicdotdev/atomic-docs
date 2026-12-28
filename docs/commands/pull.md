@@ -3,9 +3,13 @@ sidebar_position: 12
 title: pull
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic pull
 
 Pull changes from a remote.
+
+<CommandReference name="pull" />
 
 ## Synopsis
 

@@ -3,9 +3,13 @@ sidebar_position: 20
 title: remote
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic remote
 
 Manage named remote repositories.
+
+<CommandReference name="remote" />
 
 ## Synopsis
 
@@ -37,8 +41,8 @@ atomic remote -v
 **Example output:**
 
 ```
-origin    https://api.atomic.dev/acme/platform/core/code
-upstream  https://api.atomic.dev/community/oss/atomic/code
+origin    https://acme.atomic.storage/workspaces/platform/projects/core/code
+upstream  https://community.atomic.storage/workspaces/oss/projects/atomic/code
 ```
 
 **Options:**
@@ -66,10 +70,10 @@ atomic remote add <NAME> <URL>
 
 ```bash
 # Add an origin remote
-atomic remote add origin https://api.atomic.dev/acme/platform/core/code
+atomic remote add origin https://acme.atomic.storage/workspaces/platform/projects/core/code
 
 # Add an upstream remote
-atomic remote add upstream https://api.atomic.dev/community/oss/atomic/code
+atomic remote add upstream https://community.atomic.storage/workspaces/oss/projects/atomic/code
 ```
 
 ### `remove`
@@ -111,7 +115,7 @@ atomic remote set-url <NAME> <URL>
 **Examples:**
 
 ```bash
-atomic remote set-url origin https://new-api.atomic.dev/acme/platform/core/code
+atomic remote set-url origin https://acme.atomic.storage/workspaces/platform/projects/api/code
 ```
 
 ### `rename`
@@ -169,10 +173,10 @@ Remotes are stored in `.atomic/config.toml` under the `[remotes]` section:
 default = "origin"
 
 [remotes.origin]
-url = "https://api.atomic.dev/acme/platform/core/code"
+url = "https://acme.atomic.storage/workspaces/platform/projects/core/code"
 
 [remotes.upstream]
-url = "https://api.atomic.dev/community/oss/atomic/code"
+url = "https://community.atomic.storage/workspaces/oss/projects/atomic/code"
 ```
 
 ## Examples
@@ -182,7 +186,7 @@ url = "https://api.atomic.dev/community/oss/atomic/code"
 ```bash
 atomic init myproject
 cd myproject
-atomic remote add origin https://api.atomic.dev/acme/platform/myproject/code
+atomic remote add origin https://acme.atomic.storage/workspaces/platform/projects/myproject/code
 atomic remote default origin
 ```
 
@@ -190,8 +194,8 @@ atomic remote default origin
 
 ```bash
 # Add both origin and upstream
-atomic remote add origin https://api.atomic.dev/acme/platform/core/code
-atomic remote add upstream https://api.atomic.dev/community/oss/atomic/code
+atomic remote add origin https://acme.atomic.storage/workspaces/platform/projects/core/code
+atomic remote add upstream https://community.atomic.storage/workspaces/oss/projects/atomic/code
 
 # Push to origin (default)
 atomic push
@@ -207,7 +211,7 @@ atomic pull upstream
 atomic remote -v
 
 # Update the URL
-atomic remote set-url origin https://new-endpoint.atomic.dev/acme/platform/core/code
+atomic remote set-url origin https://acme.atomic.storage/workspaces/platform/projects/api/code
 
 # Verify
 atomic remote -v

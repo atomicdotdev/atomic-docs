@@ -3,11 +3,15 @@ sidebar_position: 1
 title: Commands Overview
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # Command Reference
 
-Atomic provides a focused set of commands for managing repositories, recording changes, collaborating with remotes, and integrating with AI coding agents.
+Find a command by name, task, or option. For a question like “How do I undo an agent’s edit?”, start with [Scenarios](/scenarios).
 
-Every command listed here corresponds to a real subcommand in the `atomic` CLI binary. Run `atomic <command> --help` for full usage details.
+Run `atomic --version` to compare your installation with this reference. The examples use `dev` as the shared view and `origin` as the remote.
+
+<CommandReference name="overview" />
 
 ## Quick Reference
 
@@ -29,8 +33,8 @@ Every command listed here corresponds to a real subcommand in the `atomic` CLI b
 | [`compact`](compact.md) | Reclaim unused space in the repository database |
 | [`insert`](insert.md) | Insert changes into a view |
 | [`restore`](restore.md) | Restore working copy to last recorded state |
-| [`stage`](git-shim.md#colocated-mode-atomic-stage--atomic-unstage) | Stage worktree content into the Git index (colocated mode) |
-| [`unstage`](git-shim.md#colocated-mode-atomic-stage--atomic-unstage) | Move Git index entries back to the baseline (colocated mode) |
+| [`stage`](stage.md) | Stage worktree content into the Git index (colocated mode) |
+| [`unstage`](unstage.md) | Move Git index entries back to the baseline (colocated mode) |
 | [`split`](split.md) | Create a new view from an existing one |
 | [`view`](view.md) | Manage views (create, switch, list, delete) |
 | [`stash`](stash.md) | Temporarily save uncommitted changes |
@@ -40,7 +44,7 @@ Every command listed here corresponds to a real subcommand in the `atomic` CLI b
 | [`clone`](clone.md) | Clone a remote repository |
 | [`remote`](remote.md) | Manage named remote repositories |
 | [`server`](server.md) | Manage server profiles (staging, production, etc.) |
-| `repo` | Inspect local repository identity and metadata (no dedicated page yet) |
+| [`repo`](repo.md) | Inspect, adopt, or fork a project identity |
 | [`org`](org.md) | Manage Atomic Storage organizations and members |
 | [`workspace`](workspace.md) | Manage hosted workspaces [alias: `ws`] |
 | [`project`](project.md) | Manage hosted projects and project remotes [alias: `proj`] |
@@ -48,7 +52,7 @@ Every command listed here corresponds to a real subcommand in the `atomic` CLI b
 | [`identity`](identity.md) | Manage user identities and signing keys |
 | [`agent`](agent.md) | Manage AI agent integration |
 | [`doctor`](doctor.md) | Verify working-copy consistency and repair indexes |
-| `diagnostics` | Print a read-only support report (no dedicated page yet) |
+| [`diagnostics`](diagnostics.md) | Collect a read-only support report |
 | [`git`](git.md) | Git interoperability (import, push, hooks) |
 | [`git shim`](git-shim.md) | Colocated Git shim (reconcile, verify, publish, bindings) |
 | [`sandbox`](sandbox.md) | Provision concurrent agent sandboxes (copy-on-write working trees) |
@@ -60,12 +64,13 @@ Every command listed here corresponds to a real subcommand in the `atomic` CLI b
 | [`provenance`](provenance.md) | W3C PROV projections for changes |
 | [`unrecord`](unrecord.md) | Remove the last change from the current view |
 | [`update`](update.md) | Check for available CLI updates |
+| [`triage`](triage.md) | Compare candidate changes and dependencies with a target |
 | [`review`](review.md) | Local audit, intent context, and blast radius for recorded changes or views; explicit signed publication |
 | [`completions`](completions.md) | Generate a shell completion script |
 
 ## Command Categories
 
-### Working with Changes
+### [Working with Changes](/commands/working-with-changes)
 
 The core workflow — track files, record changes, review diffs:
 
@@ -92,14 +97,15 @@ atomic log                        # View history
 - **[`op`](op.md)** — Inspect the immutable repository operation journal (`op log`/`show`/`undo`/`restore`)
 - **[`compact`](compact.md)** — Reclaim unused space in the repository database
 
-### Repository Management
+### [Repository Management](/commands/repository-management)
 
 Create, clone, and restore repositories:
 
 ```bash
 atomic init myproject             # Create a new repo
-atomic clone https://...          # Clone from remote
-atomic restore --force            # Discard uncommitted changes
+atomic clone VCS_URL shop         # Use the VCS URL from your project
+cd shop
+atomic restore --dry-run README.md  # Preview file restoration
 ```
 
 - **[`init`](init.md)** — Initialize a new Atomic repository
@@ -108,7 +114,7 @@ atomic restore --force            # Discard uncommitted changes
 - **[`split`](split.md)** — Create a new view from an existing one
 - **[`git`](git.md)** — Import Git repositories into Atomic and sync back to Git
 - **[`git shim`](git-shim.md)** — Colocated Git shim: reconcile, verify, switch, publish, and bind Git HEAD ↔ Atomic view state (0.20.0+)
-- **[`stage`](git-shim.md#colocated-mode-atomic-stage--atomic-unstage)** / **[`unstage`](git-shim.md#colocated-mode-atomic-stage--atomic-unstage)** — Project the Git index from Atomic state in colocated mode
+- **[`stage`](stage.md)** / **[`unstage`](unstage.md)** — Project the Git index from Atomic state in colocated mode
 
 ### Knowledge Graph & Vault
 
@@ -117,7 +123,7 @@ Search the knowledge graph and manage the shared project knowledge store:
 ```bash
 atomic query search "authentication"   # Keyword search over the graph
 atomic query code "issue_token" -t rs  # Search source content
-atomic vault context --intent PIMO-1   # Memories relevant to a task
+atomic vault context --intent SHOP::alice::1   # Memories relevant to a task
 ```
 
 - **[`query`](query.md)** — Search the knowledge graph (keywords, neighbors, code, RAG)
@@ -132,7 +138,7 @@ Views are Atomic's equivalent of branches — but they're filtered perspectives 
 atomic view create feature-auth   # Create a view
 atomic view switch feature-auth   # Switch to it
 atomic view list                  # List all views
-atomic view delete old-feature    # Delete a view
+atomic view show feature-auth     # Inspect this view
 ```
 
 - **[`view`](view.md)** — Create, switch, list, and delete views
@@ -140,38 +146,24 @@ atomic view delete old-feature    # Delete a view
 
 ### Review & Publication
 
-Inspect recorded work, evaluate remaining risks, and attest the decision before
-inserting separately. These native commands do not launch an agent or LLM:
+Use [atomic triage](triage.md) to identify candidate changes. Compare the proposed source and destination with [`atomic review`](review.md). Use a source intent for the separate [approval workflow](/guides/publish-evaluated-review).
 
 ```bash
 atomic review --from feature-auth --to dev --html
-atomic review publish --from feature-auth --to dev --dry-run --json
-# After evaluating the generated template and every outstanding issue:
-atomic review publish --from feature-auth --to dev --evaluation <FILE> --identity reviewer
 atomic review publish inspect
 ```
 
-- **[`review`](review.md)** — Change, turn, intent, snapshot, and paired-view inspection. Summary holds report-wide context; Anti-slop, Conformance, and Blast radius focus on evidence.
-- **[`review publish`](review.md#publication)** — An existing trusted identity attests all three pass evaluations and explicitly named accepted degradation. Evidence readiness stays separate from insertion disposition; no automatic insert or push.
-- **[Evaluate and publish a review](/guides/publish-evaluated-review)** — Full workflow, artifact structure, stale scope, and supersession.
+See [`review publish`](review.md#publication) to preview a subject, open a review, or approve a completed evaluation.
 
-### Remote Operations and Atomic Storage
+### [Remote Operations and Atomic Storage](/commands/remote-operations)
 
-Synchronize with remote repositories and manage hosted organizations,
-workspaces, projects, and teams:
+For a team project, [check workspace access](/teams/overview) and copy the VCS URL from the project details.
 
 ```bash
-atomic identity new alice-acme --email alice@acme.com --set-default
-atomic identity register https://atomic.storage
-atomic org create acme --email team@acme.com
-atomic workspace create platform --visibility private --org acme
-atomic project create api --workspace platform --kind rust --org acme
-atomic team create engineering --visibility visible --org acme
-
-atomic project init api --workspace platform --kind rust --org acme
-atomic push                       # Push changes to default remote
-atomic pull                       # Pull changes from default remote
+atomic project show platform/api --org acme
 ```
+
+Use [clone](clone.md) for an existing project. If you have a local repository and need a new hosted project, [project init](project.md#initialize-a-local-repository) creates it and configures `origin` in one step.
 
 - **[`org`](org.md)** — Create organizations and manage members
 - **[`workspace`](workspace.md)** — Create, list, update, and delete hosted workspaces
@@ -236,7 +228,7 @@ atomic doctor check               # Verify the working copy matches the graph
 
 - **[`conflicts`](conflicts.md)** — List conflicted files, with the kind and line of each conflict
 - **[`doctor`](doctor.md)** — Verify working-copy consistency (materialization drift + conflict honesty) and repair derived indexes
-- **`diagnostics`** — Print a read-only support report for issue triage
+- **[`diagnostics`](diagnostics.md)** — Print a read-only support report for issue triage
 - **[`update`](update.md)** — Check for available CLI updates and print the upgrade path
 
 ## Global Options
@@ -252,49 +244,36 @@ These flags are available on every command:
 
 ## Basic Workflow
 
+Start in a fresh directory with a [signing identity](identity.md) configured.
+
 ```bash
-# 1. Initialize
-atomic init myproject
-cd myproject
-
-# 2. Create and track files
-echo 'fn main() {}' > src/main.rs
-atomic add src/main.rs
-
-# 3. Record
-atomic record -m "Initial commit"
-
-# 4. Create a view for a feature
-atomic view create feature-auth --switch
-
-# 5. Make changes, record, review
-atomic status
-atomic diff
-atomic record -m "Add authentication module"
-
-# 6. Push to remote
-atomic remote add origin https://api.atomic.dev/acme/project/code
-atomic push
+atomic init shop
+cd shop
+printf '# Shop\n' > README.md
+atomic add README.md
+atomic status --short
+atomic record -m "Add the shop README" README.md
+atomic log --short
 ```
+
+To share your change, [connect the repository to a hosted project](/getting-started/first-repository).
 
 ## AI-Assisted Workflow
 
+Follow [AI Agent Workflows](/getting-started/ai-agent-workflows) to connect an agent and make one edit. Replace `DRAFT` with the name from `atomic view list`.
+
 ```bash
-# 1. Enable agent hooks
-atomic agent enable --agent claude-code
-
-# 2. Work with your AI agent — turns are recorded automatically
-
-# 3. Review what happened
-atomic log
 atomic agent status --verbose
-
-# 4. Generate reasoning summaries
-atomic agent explain <session-id> --all --save
-
-# 5. Push everything (changes + provenance + session data)
-atomic push
+atomic view list
 ```
+
+```bash
+atomic triage candidates DRAFT --into dev
+atomic review --from DRAFT --to dev
+atomic insert preview DRAFT --to dev
+```
+
+Check the [intent and test results](/getting-started/atomic-vault) before inserting the draft.
 
 ## Getting Help
 

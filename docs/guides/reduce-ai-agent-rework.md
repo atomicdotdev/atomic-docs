@@ -1,5 +1,5 @@
 ---
-title: How to Reduce Rework from AI Coding Agents
+title: "How do I stop agents from rereading the whole codebase?"
 description: A practical workflow for reducing AI coding agent rework with scoped intents, targeted context, review evidence, and durable memories.
 keywords:
   - reduce AI agent rework
@@ -10,9 +10,22 @@ keywords:
 sidebar_position: 2
 ---
 
-# How to Reduce Rework from AI Coding Agents
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Reduce AI coding agent rework by defining a testable outcome before editing, retrieving only relevant project context, and reviewing small recorded changes against that outcome. Preserve validated lessons as memories so later turns do not repeat the same investigation or mistake.
+# How do I stop agents from rereading the whole codebase?
+
+**Give the agent a path, a prior decision, and one question to answer before it searches more widely.** For the shop calculator, ask where free shipping starts, which function enforces it, and which callers use the result.
+
+<Scenario topic="reduce-ai-agent-rework" />
+
+[All scenarios](/scenarios) · [Querying the Graph](/getting-started/querying-the-graph) · [`atomic query` reference](/commands/query)
+
+```bash
+atomic vault context "free shipping" --limit 3
+atomic query code "shipsFree" -n 5
+```
+
+If the results identify `shipping.js`, inspect `atomic query callers 'shipping.js#shipsFree'`. Expand the search when the references are incomplete or the rule conflicts with another requirement. [Hand the next session a verified decision](/scenarios/session-context) and [measure whether corrections decline](/scenarios/measure-rework).
 
 ## Why do AI coding agents create rework?
 

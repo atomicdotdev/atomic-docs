@@ -3,14 +3,19 @@ sidebar_position: 14
 title: Remote Operations
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # Remote Operations
 
 Commands for synchronizing your repository with remote servers and managing hosted Atomic Storage resources. Atomic uses a simple push/pull model where changes are content-addressed — the same change hash means the same content everywhere.
+
+<CommandReference name="remote-operations" />
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
+| [`server`](server.md) | Set the server profile for management commands |
 | [`push`](push.md) | Upload local changes to a remote repository |
 | [`pull`](pull.md) | Download and apply changes from a remote |
 | [`clone`](clone.md) | Create a new local repository from a remote source |
@@ -26,7 +31,7 @@ Remotes are named references to repository URLs stored in `.atomic/config.toml`.
 
 ```bash
 # Configure once
-atomic remote add origin https://api.atomic.dev/acme/platform/core/code
+atomic remote add origin https://acme.atomic.storage/workspaces/platform/projects/core/code
 
 # Use the short name everywhere
 atomic push
@@ -48,26 +53,21 @@ Because changes are content-addressed (identified by their Blake3 hash), the sam
 
 ### Setting up a new hosted project
 
+If you created a project in [Quick Start](/getting-started/quick-start), use the VCS URL as shown in [Your First Repository](/getting-started/first-repository).
+
+For a **new** project in an existing workspace, start in the local repository. Check [access](/teams/overview) and confirm `origin` is free.
+
 ```bash
-atomic identity new alice-acme --email alice@acme.com --set-default
-atomic identity register https://atomic.storage
-atomic org create acme --email team@acme.com
-atomic org set acme
-
-atomic workspace create platform --visibility private
-atomic workspace set platform
-atomic project create myproject --kind rust
-
-atomic init myproject
-cd myproject
-atomic project init myproject --kind rust
-
-# Work and record changes...
-atomic record -m "Initial commit"
-
-# Push to remote
-atomic push
+atomic workspace show platform --org acme
+atomic remote -v
 ```
+
+```bash
+atomic project init myproject --workspace platform --kind rust --org acme
+atomic remote -v
+```
+
+Check that the address ends in `/workspaces/platform/projects/myproject/code` before pushing.
 
 ### Collaborating
 
@@ -86,8 +86,8 @@ atomic push
 
 ```bash
 # Add both origin and upstream
-atomic remote add origin https://api.atomic.dev/acme/platform/core/code
-atomic remote add upstream https://api.atomic.dev/community/oss/atomic/code
+atomic remote add origin https://acme.atomic.storage/workspaces/platform/projects/core/code
+atomic remote add upstream https://community.atomic.storage/workspaces/oss/projects/atomic/code
 
 # Push to your origin by default
 atomic push

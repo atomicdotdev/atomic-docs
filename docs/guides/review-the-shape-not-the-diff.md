@@ -1,5 +1,5 @@
 ---
-title: "Review the shape, not the diff"
+title: "How do I find callers an AI change could break?"
 description: "Make a recorded change, inspect its intent and consumers with atomic review, then review a draft against a shared view before promotion."
 sidebar_position: 4
 keywords:
@@ -10,23 +10,15 @@ keywords:
   - draft view
 ---
 
-# Review the shape, not the diff
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-A small diff can change a public contract, leave a consumer incompatible, or
-hide unfinished behavior behind an otherwise plausible implementation. Start
-review with the shape of the work: **why it exists, what changed, what consumes
-it, and which evidence is still missing**. Then use the source and diff to
-investigate individual findings.
+# How do I find callers an AI change could break?
 
-This walkthrough uses `atomic review` twice:
+A new argument to a shipping calculator can break checkout. In this Rust example, you’ll find the broken caller with [atomic review](/commands/review), repair it, and compare the final draft with the shared view. Run the tests yourself. Opening a review leaves your views unchanged.
 
-1. Inspect one recorded change, including a deliberately broken caller.
-2. Compare the final draft state with a shared baseline, then promote it.
+<Scenario topic="review-the-shape-not-the-diff" />
 
-Local review uses Atomic's existing semantic/audit engines. It does not call a
-model, require provider credentials, execute your tests, switch views, or grant
-signed approval. The [command reference](/commands/review) documents every option,
-including the separate, explicit `review publish` workflow.
+[All scenarios](/scenarios) · [Find callers](/getting-started/querying-the-graph) · [`atomic review` reference](/commands/review)
 
 :::warning Use a throwaway repository
 The first edit intentionally leaves a placeholder and an incompatible call so
@@ -283,59 +275,11 @@ findings. Missing source text due to export limits is labelled rather than
 silently dropping a finding. Regenerate the report if either view or relevant
 intent context moves.
 
-## 6. Evaluate and attest the review, including remaining degradation
+## 6. Check the repair against the original requirement
 
-Finish your team's required human review and CI. Even the repaired code can have
-unknown criterion assessments or static-analysis coverage gaps. Native publication
-retains your explicit evaluation of those shortcomings; it does not run an agent
-or LLM, require OpenCode/Copilot configuration, or fabricate passing evidence.
+Run the regular and expedited checkout tests. Confirm the original caller still compiles. Record the results with the criterion and use `atomic intent list` to find the source key.
 
-```bash
-atomic review publish --from feature-shipping --to dev \
-  --dry-run --json > "$REPORT_DIR/publication-plan.json"
-```
-
-Open that file. Inspect the complete `report` and `issues`, then fill its
-`evaluation_template`, preserving the scope/report digests and exact issue IDs:
-
-1. Evaluate all three passes: anti-slop, intent conformance, blast radius/risk.
-   Set `evaluated: true` with a substantive rationale for each pass.
-2. If a pass has outstanding findings or gaps you knowingly accept, keep
-   `accepted_degradation` and give **every** `accepted_degradations` entry its
-   own rationale. Link the test evidence you actually obtained through optional
-   `evidence` references and add a `follow_up` when needed. Do not accept an
-   unknown merely to make a command succeed.
-3. A `ready` pass must have no outstanding issues. Use `not_ready` with no
-   accepted entries when you refuse a pass; it records rejection and blocks
-   insertion. Integrity/signature/provenance failures cannot be waived as debt.
-
-Select an **existing** signing identity already trusted by repository policy.
-Replace `reviewer` below with that identity; selecting a name does not create a
-key or grant it trust. Once a responsible user has evaluated the evidence:
-
-```bash
-atomic review publish --from feature-shipping --to dev \
-  --evaluation "$REPORT_DIR/publication-plan.json" --identity reviewer --yes --json \
-  > "$REPORT_DIR/attested-review.json"
-atomic review publish --from feature-shipping --to dev \
-  --evaluation "$REPORT_DIR/publication-plan.json" --identity reviewer --yes \
-  --html --no-open --output "$REPORT_DIR/attested-review.html"
-atomic review publish inspect
-```
-
-`--yes` only confirms the filled evaluation; it cannot accept findings itself.
-The second command reuses the exact same immutable attestation. The viewer links
-accepted degradation to the actual findings/criteria; Summary retains the issue
-ledger, signer, report digest, and separate insertion disposition. Its JSON
-download is the full signed decision. Evidence readiness stays `not_ready` when
-issues remain, even if the user accepts insertion risk. It is not independent
-approval or a claim that the code is defect-free.
-
-Retention is in the repository vault database, without creating a dirty working
-file. Explicit exports stay in `REPORT_DIR`. See
-[Evaluate and publish a review](/guides/publish-evaluated-review) for concrete
-evaluation fields, artifact structure, and supersession; the
-[publication reference](/commands/review#publication) lists all options.
+If this work requires approval, [open an intent review](/guides/publish-evaluated-review). The manual work in this example can resolve to a recorded view snapshot. Check the preview carefully before the reviewer evaluates the evidence. After approval, record the review files and inspect the retained decision with `atomic review publish inspect`.
 
 ## 7. Promote the evaluated draft into the shared view
 
@@ -358,12 +302,6 @@ the shared view; it is not textual diff replay. The final `--view dev` audits th
 resulting shared state. It is a single snapshot, so do not expect invented
 before measurements or the old pre-promotion baseline from it.
 
-Insertion revalidates the applicable decision against both view states, the exact
-change closure, current intent context, signature/trust, and original provenance
-rules. It surfaces accepted degradation and links the attestation hash in its
-operation evidence. Stale, tampered, incomplete, or explicitly `not_ready`
-decisions refuse reuse. Regenerate and reevaluate rather than bypassing the gate.
-
 The work intent remains assigned to the draft where you created it; insertion
 does not automatically reassign that metadata to `dev`. A shared-view intent
 catalogue therefore need not match the draft's catalogue even when the shared
@@ -377,7 +315,7 @@ when recording the actual promotion decision.
 - Separate view assignment, actual change governance, author claims, static observations, and signed approval.
 - Run the required tests yourself; local review does not execute arbitrary project code.
 - Use **draft/source → shared/destination** for review and insertion; measurements remain target-before/source-after.
-- Attest explicit accepted degradation without deleting findings or calling unready code clean.
+- Retain each signed judgment and its evidence with the reviewed subject.
 - Keep every finding available and every unsupported or unavailable check explicit.
 
 See [`atomic review`](/commands/review) for all selectors, output options,

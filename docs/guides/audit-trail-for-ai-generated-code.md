@@ -1,5 +1,5 @@
 ---
-title: "How to Build an Audit Trail for AI-Generated Code"
+title: "How do I build an audit trail for AI-generated code?"
 description: "How to connect intent, AI session evidence, provenance, changes, and signed review decisions into a verifiable audit trail."
 keywords:
   - AI-generated code audit trail
@@ -10,11 +10,17 @@ keywords:
 sidebar_position: 6
 ---
 
-# How to Build an Audit Trail for AI-Generated Code
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
+
+# How do I build an audit trail for AI-generated code?
 
 Build the audit trail by linking intent, content-addressed code, AI execution
 evidence, and the promotion decision. Keep intent signatures, session attestations,
 signed provenance, and native review decisions distinct: each proves a different claim.
+
+<Scenario topic="audit-trail-for-ai-generated-code" />
+
+[All scenarios](/scenarios) · [Software supply chain](/concepts/software-supply-chain) · [`atomic provenance show` reference](/commands/provenance)
 
 ## What are the four audit artifacts?
 
@@ -61,50 +67,16 @@ atomic agent attest --hash <ATTESTATION_HASH> --verbose
 
 List the repository's attestations, identify the one whose covered changes include the code change, and inspect it using the attestation's own hash. The session attestation answers operational questions—what session ran, which changes it covered, which model metadata was captured, and how much usage was reported—not whether the resulting behavior is acceptable. See [AI Agent Workflows](/getting-started/ai-agent-workflows), [How to See Why an AI Agent Changed Your Code](/agents/provenance), and [AI Agent Session Audit Trails](/agents/attestations).
 
-## How do you sign the review and promotion record?
+## How do you document approval and delivery?
 
-Preview insertion and inspect native evidence in pull-request direction
-(draft/source to shared/target; measurements target-before/source-after):
+Keep the source intent, recorded change, reviewer identity, criterion judgments, and signature together. Follow the [approval workflow](/guides/publish-evaluated-review) if the change still needs a decision.
 
 ```bash
-atomic insert preview <FEATURE> --to <TARGET>
-atomic review --from <FEATURE> --to <TARGET> --html
-atomic review publish --from <FEATURE> --to <TARGET> --dry-run --json \
-  > /path/outside/repository/review-plan.json
-# Evaluate report/issues and fill evaluation_template before signing:
-atomic review publish --from <FEATURE> --to <TARGET> \
-  --evaluation /path/outside/repository/review-plan.json --identity <IDENTITY> \
-  --yes --json > /path/outside/repository/attested-review.json
 atomic review publish inspect
+atomic log --view dev --short
 ```
 
-Native publication uses the same deterministic review, with no agent, LLM,
-provider configuration, or credential creation. An existing trusted identity
-signs the complete report and digest, exact endpoint membership/states, insertion
-closure, intent context, outstanding issues, and explicit evaluation. Every pass
-requires a rationale and disposition; accepted degradation requires each exact
-issue ID and its own rationale. `--yes` confirms, it does not evaluate or waive.
-
-Slop, unknown/unmet conformance, blast-radius concerns, and coverage gaps remain
-visible. Evidence readiness stays `not_ready` when issues exist, even if the user
-accepts insertion risk. Integrity/provenance failures cannot be accepted as code
-debt. The immutable decision is retained in the vault database without creating
-a working file. JSON exports include the complete signed document; `--html` can
-export an offline viewer with linked rationales and an attested JSON download.
-
-Matching shared insertion revalidates applicable decisions and links their hashes
-in operation evidence. Regenerate after endpoint or intent drift, and explicitly
-supersede a prior current evaluation rather than rewriting it. Publication never
-inserts or pushes automatically and does not claim independent approval.
-See [the publication reference](/commands/review#publication).
-
-**Before signing:**
-
-- [ ] Every candidate hash was inspected.
-- [ ] Dependencies and out-of-scope changes were explained.
-- [ ] Acceptance evidence applies to the reviewed state.
-- [ ] The signing identity is authorized and, when required, independent.
-- [ ] No secret or unnecessary personal data appears in the projection.
+Check whether the signature still applies. Verify separately that the destination received the intended change. Link the actual build artifact and deployment record when the question concerns production. Where an independent reviewer is required, verify the reviewer's authority and relationship to the work.
 
 ## Where do durable decisions and lessons belong?
 
@@ -129,7 +101,7 @@ signed intent
   → provenance trace
   → AI session attestation
   → signed provenance projection
-  → attested native review evaluation and accepted-degradation ledger
+  → signed review and explicit finding decisions
   → inserted target state
 ```
 
@@ -169,6 +141,6 @@ setup as a hardware-backed production trust root.
 - [ ] Session attestations identify their covered changes.
 - [ ] Signed provenance projections disclose only policy-approved detail.
 - [ ] Token, cost, transcript, and retention policies are documented.
-- [ ] Native review evaluation is signed at the exact source/target state, with all accepted degradation recorded; independent review is preserved separately where required.
+- [ ] The signed review covers the recorded subject. Required independent review evidence is retained.
 - [ ] Durable lessons are stored as separate verified memories.
 - [ ] A third party can traverse the chain without treating captured AI attribution as independently authenticated authorship.

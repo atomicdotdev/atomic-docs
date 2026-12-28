@@ -1,205 +1,115 @@
 ---
-sidebar_position: 2
+sidebar_position: 7
+pagination_prev: null
 title: Is Git Good Enough for AI Coding Agents?
-description: A practical comparison of Git and Atomic for recording, reviewing, auditing, and integrating AI-generated code.
+description: Use a one-character shipping fix to decide when Git and pull requests are enough, when to add Atomic, and when to keep both.
 keywords: [git, AI coding agents, version control, provenance, code review, atomic]
 ---
 
+import {ShippingComparison} from '@site/src/components/PatchStory/GettingStarted';
+
 # Is Git Good Enough for AI Coding Agents?
 
-:::tip Ready to migrate?
-See the consolidated [Migrating from Git](./migrating-from-git) guide.
+**Yes, if your team can explain and verify a change from the commit, pull request, and test results.** The harder question comes a month later. Can another developer or agent find the requirement behind a line of code, see what was tested, and tell whether that exact change reached production?
+
+Take the shipping rule from [Atomic Vault](/getting-started/atomic-vault). Orders of **$50 or more** ship free. Now imagine an agent finds a bug in the calculator and proposes a one-character fix. The pull request says all tests passed.
+
+## What does a green build tell you?
+
+Try three order totals against the proposed edit. The calculator uses cents, so `5000` means $50.
+
+<ShippingComparison />
+
+If the test suite checks $49.99 and $50.01, both versions pass. The test at **exactly $50** catches the bug. The diff shows how the comparison changed. The acceptance criterion tells you which behavior is correct.
+
+A Git pull request with the policy, a regression test, and a CI result for the reviewed commit gives a reviewer a strong answer. If that works consistently for your team, **keep using it**.
+
+## What can the next agent find?
+
+Suppose a second agent is building a mobile checkout. It needs to know whether the shipping rule applies at $50 and where else that decision matters. Here's how it could investigate the same question in each workflow.
+
+| Question | Git and your existing tools | Atomic with Vault and agent hooks |
+| --- | --- | --- |
+| Why does equality count? | Follow `git blame` to the commit, then read its message, linked issue, or PR. | Follow the task to the acceptance criterion. Check any memory derived from it. |
+| Who made the edit? | Inspect the commit author and committer. Look for agent trailers or a linked session. | Inspect the change, the turn that generated it, and the associated identity. |
+| What did the agent verify? | Find the test change and the CI run for the reviewed revision. | Read the criterion's evidence and inspect captured test commands and results where available. |
+| Where else is the rule used? | Search the repository and follow callers with your editor or code search. | Use [source queries and callers](/getting-started/querying-the-graph) to inspect the code alongside its history. |
+| Can we ship this fix separately? | Inspect the commit range, cherry-pick the fix, and test it against the release branch. | Inspect the change's dependencies and preview what the target view would receive. Test the combined result. |
+
+Git stores a tree, parent references, author and committer information, and a message for each commit. Your team can add links, trailers, and signed evidence. The practical question is how reliably someone can follow those links after the original session ends.
+
+Atomic gives those relationships names. In a turn bound to an intent, a change can identify the intent it `implements`. A task says which criterion it `satisfies`. A memory can point back to the criterion it came from. Those links let the next agent [query the decision](/getting-started/querying-the-graph#4-check-the-decision-and-its-evidence) even if it starts with only a filename.
+
+:::tip Check what the evidence actually covers
+In the Vault walkthrough, the agent checked the **README** at $49.99 and $50. That evidence explains the policy. To verify the **calculator**, run the boundary test against the implementation and record the result. A signed account of the README review still covers only the README.
 :::
 
-Git is good enough to store and review AI-generated code, especially when a team already depends on GitHub or GitLab. Git alone does not record the agent session, model usage, observed tool activity, or the reason a change was made; Atomic adds those AI-native records and a change-graph workflow while remaining compatible with Git.
+## Can you ship just the fix?
 
-## The short answer
+Imagine the same agent also changed the checkout layout. You want the shipping fix in today's release and the layout next week.
 
-| If you need… | Git alone | Atomic |
-|---|---|---|
-| A mature hosting and pull-request ecosystem | Excellent | Use the [Git Shim](/getting-started/git-shim) to keep it |
-| Source history and line diffs | Yes | Yes, plus token-level semantic operations |
-| Automatic turn-level agent recording | Requires custom hooks or wrappers | Built into supported agent integrations |
-| A trace from a change to observed prompts, tools, edits, and checks | Not a native object | Content-addressed provenance graph |
-| Session model, token, and cost attribution | Not a native object | Session attestation when the integration supplies the data |
-| Isolated units of agent work | Branches and separate worktrees | Draft views; separate working directories are still needed for simultaneous file writers |
-| Review intent, consumers, evidence, and dependency closure | Usually implemented in CI and PR conventions | Native local review, explicit publication, and insertion preview |
+In **Git**, separate commits give you a convenient way to select the fix. If both edits landed in one commit, a reviewer may need to separate them first. A cherry-pick onto a different parent generally creates a new commit ID.
 
-The practical choice is not always "Git or Atomic." Teams can develop and record work in Atomic, then publish a Git shadow for existing forge and pull-request workflows.
+In **Atomic**, start by asking how the work was recorded. If the fix and layout are separate changes, inspect the fix's dependencies. If the fix uses a helper introduced by the layout change, that dependency matters even when the files differ. If both edits are in one recorded change, selecting that change brings both edits.
 
-## Where Git works well for AI-generated code
+| What you select | What to expect |
+| --- | --- |
+| A whole draft view | Every change in the draft and its required dependency closure. Preview the full set before inserting. |
+| A single change | The selected change can be inserted when its required dependencies are attached. Check the target first. |
+| The same recorded change in another view | Its Atomic change ID stays the same. The view can have a different overall state. |
 
-Git remains a strong choice when the main problem is storing a resulting patch:
+For the most control, give the agent one bounded task per turn and inspect what it actually recorded. See [Why Changes Compose](/concepts/the-lego-story) and [Change Identity](/concepts/change-identity) for the mechanics.
 
-- Every developer and most coding agents already understand its commands.
-- GitHub, GitLab, and Bitbucket provide mature review, CI, permissions, and release workflows.
-- Branches, worktrees, and disposable clones can isolate concurrent agents.
-- A diff can show exactly which lines changed between two states.
+## Did the fix already land?
 
-If a human already knows the task context and only needs to review a small patch, Git may be sufficient.
+In the [Git Shim walkthrough](/getting-started/using-git-shim#squash-merge-detection), we squash-merged the **README edit** into `main`. These are the results from that local trial.
 
-## What Git does not record by default
+| Check | Result |
+| --- | --- |
+| Git branch tips | The review branch ended at `e384aa8`. The squash on `main` was `dc9fa96`. |
+| File comparison | `git diff --stat main review/free-shipping` printed nothing. Both tips had the same files. |
+| Atomic insert preview | The draft still offered `UUKOJBIZLCF6`, the original README change. |
 
-A Git commit describes a repository state and includes author, message, and parent information. It does not natively answer these questions:
+**The content had landed.** The squash created a new Git commit, and the original Atomic change still had its own identity. Before inserting it again, check the pull request and [rewrite evidence](/getting-started/using-git-shim#squash-merge-detection). Matching file contents alone cannot establish which recorded change was approved.
 
-1. Which model and agent session were reported as associated with this edit?
-2. Which files, symbols, and tests did the agent inspect before editing?
-3. Which observed events led from the prompt to this specific change?
-4. How many tokens did the session use, and what did it cost?
-5. Which acceptance criterion was the change meant to satisfy?
-6. Did an independent reviewer evaluate the exact state being promoted?
+To answer the production question, follow the merged revision into your build and deployment records. Check which artifact the build produced and which environment received it. A merge into `main` alone tells you nothing about whether that build shipped.
 
-Teams can put some of this information in commit messages, PR templates, CI logs, or vendor traces. The result is usually spread across systems and is not cryptographically bound to the code change.
+## Choose how your team works
 
-## What Atomic adds for AI coding agents
+| If this describes your team | Start here |
+| --- | --- |
+| Reviewers can find the requirement, exact revision, and test evidence in the PR. | **Keep Git.** Make the boundary test part of the code review. |
+| You want turn-level evidence and reusable decisions while keeping existing pull requests and CI. | **Use both.** Try the [Git Shim](/getting-started/using-git-shim) on a clean clone. |
+| You want to review and share recorded changes directly across views. | **Use Atomic views.** [Verify an import](/getting-started/migrating-from-git#verify-the-import) and try [Atomic Storage](/getting-started/migrating-from-git#atomic-storage). |
 
-Atomic records several connected objects rather than treating the final diff as the whole history.
+### Questions to ask before switching
 
-| Object | Question it answers |
-|---|---|
-| **Intent** | What outcome, scope, constraints, and checks were required? |
-| **Change** | What graph and semantic operations were recorded? |
-| **Provenance graph** | Which observed goal, tools, edits, and verification preceded the change? |
-| **Session attestation** | Which agent/model attribution was reported for the session, and what usage data was captured? |
-| **Native review decision** | Who evaluated the exact source/target evidence and explicitly accepted which remaining risks? This is not independent or clean-code approval. |
-| **Independent review intent / retrospective artifact** | Was the exact subject independently reviewed under the separately required authority? Local HTML and native risk acceptance alone do not establish this. |
-| **Memory** | What lesson or constraint should affect future work? |
+<details>
+<summary>Can two agents work at the same time?</summary>
 
-See [How Atomic Records What Your AI Coding Agent Did](/agents/overview) for the recording lifecycle.
+Yes. Use separate Git worktrees or clones for simultaneous writers. Atomic draft views isolate recorded changes, but agents writing files concurrently still need separate working directories. See [Multiple AI agents](/guides/multiple-ai-agents-without-merge-conflicts).
 
-## Snapshots versus changes
+</details>
 
-Git commits identify logical tree snapshots and efficiently reuse unchanged objects. Diffs are computed between trees when needed.
+<details>
+<summary>Does Atomic eliminate merge conflicts?</summary>
 
-Atomic stores content-addressed changes containing graph operations, semantic operations, dependencies, and hashed metadata. A view materializes a selected, dependency-closed set of those changes from the canonical graph.
+Independent edits to different tokens on the same line can compose. Two agents assigning incompatible values to the same token can still conflict. Even a clean merge can violate the shipping policy, so run the boundary test on the combined result. See [Dual-Layer Diff](/concepts/dual-layer-diff#how-merging-works).
 
-That distinction affects identity:
+</details>
 
-- A Git commit hash changes when its parent, tree, or commit metadata changes.
-- The same serialized Atomic change keeps its hash when it moves between repositories or views.
-- Two independently recorded edits that look equivalent can still have different Atomic hashes when their graph context or hashed metadata differs.
+<details>
+<summary>Will I always know the model, cost, and every tool call?</summary>
 
-Atomic therefore deduplicates the *same change artifact*. It does not claim that every independently authored textual equivalent must receive the same identity.
+Coverage depends on the [agent integration](/agents/installing-agent-integrations). Hooks capture events they observe. Session attestations can include reported model, token, and cost data. Missing fields remain unknown. Review the [attribution](/concepts/ai-attribution) and [provenance](/concepts/provenance-and-evidence) linked to the specific change.
 
-## Branches versus views
+</details>
 
-A Git branch points to a commit. An Atomic view is a named change-set filter with an optional parent chain.
+<details>
+<summary>Does a signed review mean the change is safe to ship?</summary>
 
-```text
-main
-└── dev
-    ├── agent-auth
-    └── agent-payments
-```
+A signature identifies who signed a particular evaluation. Inspect the scope, findings, and risks the reviewer accepted. If your policy requires an independent reviewer, check that separately. [Publishing a review](/guides/publish-evaluated-review) records the decision. Inserting and pushing are separate actions.
 
-A draft agent view sees its parent changes plus its own changes. Promoting work inserts change references and their required dependency closure into the target view; it does not replay a textual patch.
+</details>
 
-```bash
-# Create and enter a draft view
-atomic view create feature-auth --draft --parent dev --switch
-
-# Preview what the target would receive
-atomic insert preview feature-auth --to dev
-
-# Review the candidate set and evidence
-atomic review --from feature-auth --to dev --html
-
-# Insert the reviewed view
-atomic insert view feature-auth --to dev
-```
-
-Atomic still has one materialized working directory per checkout. Switching views updates that directory to the target view's visible state; a view is not a virtual filesystem for concurrent writers.
-
-## Does Atomic eliminate merge conflicts?
-
-No version-control system can merge incompatible intent automatically. Atomic is designed so independent, dependency-complete graph operations compose without replay-order dependence, including many edits to different tokens on the same line.
-
-A real conflict still appears when changes assign incompatible content to the same token or structural position. Atomic materializes conflict markers and keeps repository state honest:
-
-```bash
-atomic status --short
-atomic conflicts --short
-```
-
-See [Merging & Conflicts](/concepts/merging-and-conflicts) for the supported cases and current limitations.
-
-## How AI auditability differs
-
-A conventional execution trace can show API requests, spans, and tool events. Atomic connects observed agent activity to the recorded change and can project that relationship as W3C PROV:
-
-```bash
-atomic change <HASH>
-atomic provenance trace <HASH>
-atomic provenance show <HASH> --sign > provenance.signed.json
-atomic agent attest --view <VIEW>
-```
-
-The default `atomic change` view renders the inline AI metadata and Change Ledger beside the file and graph summary. The dedicated provenance graph contains observed events and inferred causal links. It does not expose or claim to reconstruct a model's private chain-of-thought, and hook-reported attribution is not independent authentication of the model provider. Signed exports use local development keys that are currently unencrypted at rest; see [How to Build an Audit Trail for AI-Generated Code](/guides/audit-trail-for-ai-generated-code).
-
-## Use Git and Atomic together
-
-[Git Shim](/getting-started/git-shim) keeps Git as the collaboration surface while Atomic remains the source of change provenance:
-
-```bash
-# Bring an existing Git history into Atomic
-atomic git import
-
-# Record and review work in Atomic
-atomic record -m "Reject expired refresh tokens"
-
-# Publish the resulting state to Git
-atomic git push
-```
-
-This lets teams keep pull requests, CI, releases, and existing permissions while adding durable agent provenance and audit records.
-
-## Decision guide
-
-### Git is probably enough when
-
-- AI changes are small and a human stays in the loop for every edit.
-- Commit/PR prose is an acceptable record of intent.
-- Model, token, cost, and tool-use attribution are not required.
-- Existing forge integrations matter more than structured AI provenance.
-
-### Add Atomic when
-
-- Agents make multi-turn or multi-file changes that are hard to reconstruct from a diff.
-- Reviewers need to connect code to observed agent activity and verification.
-- Teams need signed intents, review evidence, or session-level model attribution.
-- Multiple streams of work need dependency-aware promotion between isolated views.
-- Lessons and constraints should be retrievable by future agents.
-
-### Use both when
-
-- GitHub or GitLab must remain the external collaboration system.
-- Atomic should record the development and audit trail behind the Git commits.
-- Adoption needs to be incremental rather than a repository migration event.
-
-## Frequently asked questions
-
-### Does Atomic replace pull requests?
-
-Atomic's local [`review`](/commands/review) inspects recorded source, intent context,
-audits, metrics, and static blast radius before insertion. Use insertion preview
-for the actual promotion set. Explicit native `review publish` attests an existing
-identity's evaluation and named accepted degradation, not independent or clean-code
-approval. It requires no agent/model/provider configuration; independent review
-policy remains separate. Neither local HTML nor a signature proves correctness.
-Teams can also publish the reviewed state to a conventional Git pull request.
-
-### Does Atomic require a specific coding agent?
-
-No. Atomic has integrations for multiple agents; support and recording boundaries vary by integration. See [Installing Agent Integrations](/agents/installing-agent-integrations).
-
-### Is usage data always available?
-
-No. Session attestations include model, token, and cost data only when the agent integration reports it. Missing usage data is represented as missing data, not estimated.
-
-## Next steps
-
-- [Version Control for AI Agents: A Technical Guide](/guides/version-control-for-ai-agents)
-- [How to Trace What Your AI Coding Agent Changed and Why](/guides/track-ai-agent-changes-and-reasoning)
-- [AI Agent Workflows](/getting-started/ai-agent-workflows)
-- [Migrating from Git](/getting-started/migrating-from-git)
-- [Git Shim](/getting-started/git-shim)
+**Try it on your last agent-authored pull request.** Ask a teammate who wasn't involved to find the requirement, identify the test that would fail without the fix, and trace the approved revision into the release. If they have to ask the original author, you've found a good candidate for an [Atomic trial](/getting-started/migrating-from-git#prepare).

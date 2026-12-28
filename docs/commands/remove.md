@@ -2,9 +2,13 @@
 title: remove
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic remove
 
 Remove files from tracking.
+
+<CommandReference name="remove" />
 
 ## Synopsis
 
@@ -88,7 +92,7 @@ These options are available on all commands:
 ```bash
 # Stop tracking but keep the file on disk
 atomic remove .env
-echo ".env" >> .ignore
+echo ".env" >> .atomicignore
 atomic record -m "Stop tracking .env"
 ```
 

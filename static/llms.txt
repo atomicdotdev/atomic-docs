@@ -1,67 +1,100 @@
 # Atomic Documentation
 
-> Atomic is source code management at the primitive level: a distributed, agent-native Git alternative, and the evolution of version control into a semantic change graph. Instead of tracking snapshots of files, Atomic models the meaning of every change and the reasoning behind it, giving humans and machines a foundation of record where every change keeps its origin, its intent, and its evidence: signed, attested, and queryable.
+> Atomic is a distributed, agent-native version control system. Agentic source code management should let a human or another agent answer five questions about a change. What was requested? Who did the work? What code changed? Which checks passed? Who approved it?
 
-The semantic change graph is where agents derive richer context directly from change itself, rather than relying on brute-force loops or ever-larger prompts to drive outcomes. Where a traditional VCS records line diffs, Atomic records a typed graph of entities, intents, decisions, and provenance, so an agent can ask who changed the authentication library and why, and get a structured answer in a single traversal instead of re-navigating the repository every session.
+Atomic connects a developer's intent, acceptance criteria, agent turns, recorded changes, and review evidence in a queryable change graph. A draft view isolates work until a reviewer can inspect the proposed changes and their dependencies. A team can adopt this workflow while keeping its Git pull requests and CI.
 
-This site is the developer documentation for the Atomic CLI. It covers installation, day-to-day workflows, agent integration, the concepts behind the semantic change graph, and the full command reference.
+For example, suppose a shopper qualifies for free shipping at $50. The intent specifies that $50 qualifies and $49.99 does not. The agent links its turn to the intent, changes the calculator, and records the observed results for both cases. A reviewer can follow the change back to the requirement, check the patch and test results, and decide whether to accept it. If either result is missing, that case remains unverified.
 
-## How Atomic compares to Git
+## Quick Start
 
-Git, along with other version control systems such as Mercurial, Fossil, Perforce/Helix Core, Subversion, Azure DevOps (TFVC), and Darcs, is optimized for code history: storing a repository and its diffs, branches, and pull requests. Git is excellent at storage and transport. The friction for AI agents is that the commit DAG captures *results*, not the reasoning behind them:
+- [Install Atomic and create a project](https://docs.atomic.dev/getting-started/quick-start) — Install the CLI, run `atomic --version`, create a signing identity, and register your personal namespace on Atomic Storage. Create a private workspace and project, then copy the project's VCS URL.
+- [Connect your first repository](https://docs.atomic.dev/getting-started/first-repository) — Initialize the local repository, add the VCS URL as `origin`, record a README, and push the shared `dev` view. Verify the change with `atomic log --short`.
+- [Record an agent's first change](https://docs.atomic.dev/getting-started/ai-agent-workflows) — Run `atomic agent enable` and check `atomic agent status --verbose`. Ask the agent to edit the README. In `atomic view list`, the asterisk marks the current view. The default agent draft has a generated name such as `quiet-river-42`.
+- [Connect a prompt to a change with Atomic Vault](https://docs.atomic.dev/getting-started/atomic-vault) — Write the reason, acceptance criteria, and tasks. Bind the intent to the active session before editing. Record the checks and their observed results so a reviewer can verify each criterion.
+- [Query the graph](https://docs.atomic.dev/getting-started/querying-the-graph) — Find a file with `atomic query search README.md`, then pass its returned ID to `atomic query neighbors <FILE_ID> --depth 1`. Follow the links to related work and inspect the plan with `atomic intent graph <INTENT> --details`.
+- [Atomic Sherpa for VS Code](https://docs.atomic.dev/getting-started/sherpa-quickstart) — Install the VSIX and explore the graph through intent tickets, agent provenance, changes, and review.
+- [Review and insert work](https://docs.atomic.dev/commands/insert) — Compare the draft with `dev` using `atomic review --from <DRAFT> --to dev`. Run `atomic insert preview <DRAFT> --to dev` to check what would land. Inserting a view includes each change and its dependency closure. A single change can also be inserted when its dependencies are available.
 
-- **Intent is missing.** A commit shows the change, not the hypothesis it tested or the problem it fixed.
-- **Provenance is indirect.** Multi-step agent workflows (generate → edit → verify → revise) need first-class provenance per step, not authorship inferred from PR comments.
-- **Context is hard to reconstruct.** History answers "what changed," not "what context was considered at that moment."
-- **Identity fragments.** A coherent unit of agent work scatters across commits, rebases, and squash merges; agents want stable work-item identity, not commit SHAs.
-- **Merge conflicts are textual, not semantic.** LLM edits are often semantically related but textually different.
+## Scenarios
 
-For agent-native workflows the commit DAG is the wrong *primary* abstraction, and encoding semantics as Git metadata by hand re-implements, by convention, an algebra the tool does not provide. Atomic changes that algebra. It is built on Darcs/Pijul-style patch theory plus a CRDT layer, where changes are structured patches the system reasons about (commutation, dependencies, conflicts) with native concurrent and offline merging, and a semantic change graph whose work-item identity and provenance stay stable under reordering and merging. Atomic runs alongside Git, so a content-hash DAG (Git) for byte-exact lineage and a semantic/work DAG (Atomic) for intent and provenance can coexist as two different correctness properties. See Change Identity, Graph Model & AI Attribution, Dual-Layer Diff & Semantic Merge, Migrating from Git, and Git Shim below.
+- [Find a scenario](https://docs.atomic.dev/scenarios) — Each question links to a walkthrough, the underlying concepts, and the CLI reference.
 
-## Getting started
+## Scenarios — Plan and coordinate
 
-- [Introduction](https://docs.atomic.dev/): What Atomic is and how the semantic change graph differs from a traditional VCS.
-- [Quick Start](https://docs.atomic.dev/getting-started/quick-start): Install, set up an identity, record your first change, and enable an agent integration (OpenCode, Claude Code, Codex, or Copilot).
-- [Installation](https://docs.atomic.dev/getting-started/installation): Install the CLI and optionally connect it to Atomic Storage.
-- [Your First Repository](https://docs.atomic.dev/getting-started/first-repository): Create or clone a repository and record your first change.
-- [AI Agent Workflows](https://docs.atomic.dev/getting-started/ai-agent-workflows): Wire up provenance capture for the agents you already use.
-- [Atomic Vault](https://docs.atomic.dev/getting-started/atomic-vault): Record, validate, sign, and review work intent and durable knowledge.
-- [Querying the Graph](https://docs.atomic.dev/getting-started/querying-the-graph): Ask structured questions of the semantic change graph.
-- [Migrating from Git](https://docs.atomic.dev/getting-started/migrating-from-git): Move an existing Git project onto Atomic.
-- [Git Shim](https://docs.atomic.dev/getting-started/git-shim): Keep a Git mirror in sync while adopting Atomic.
-- [Train Tracks Demo](https://docs.atomic.dev/getting-started/train-tracks-demo): Tour a live Atomic project built end-to-end by an AI agent.
-- [Atomic Setup Skill for Agents](https://docs.atomic.dev/atomic-setup-skill.md): Downloadable agent instruction file that walks a coding agent through installing, configuring, and verifying Atomic end to end. Works with OpenCode, Claude Code, Codex, and Copilot.
+- [What is agent-native version control?](https://docs.atomic.dev/guides/version-control-for-ai-agents) — Agent-native version control treats an agent's work as reviewable changes linked to goals and evidence. In Atomic, a change ID lets you inspect the patch, its dependencies, and any linked intent, session, and verification results.
+- [How do we standardize agent workflows across a team?](https://docs.atomic.dev/agents/installing-agent-integrations) — Enable the integration for each editor and run the same small file edit in each setup. Verify that the draft contains a recorded change with the expected session and turn before rolling out the workflow.
+- [How do I capture developer intent before an agent edits code?](https://docs.atomic.dev/scenarios/capture-intent) — Turn the prompt into an intent with a testable boundary, a scoped task, and expected results. In the active agent session, sync the vault and run `atomic intent update <INTENT> --status in_progress`. Confirm the turn is linked before editing.
+- [How do I preserve context across coding sessions?](https://docs.atomic.dev/scenarios/session-context) — Save the decision and its rationale as a memory linked to the work. Start the next session with `atomic vault context --files <PATH>` and check the original criterion against later decisions before reusing it.
+- [How do I run multiple coding agents in parallel without merge conflicts?](https://docs.atomic.dev/guides/multiple-ai-agents-without-merge-conflicts) — Give each writer a separate working directory and draft view. Agree on shared interfaces, preview each insertion against the current shared view, and rerun integration tests after each insert. Isolation reduces interference. Overlapping edits can still conflict.
 
-## Agents
+## Scenarios — Trace agent work
 
-- [Overview](https://docs.atomic.dev/agents/overview): How Atomic works alongside Claude Code, Cursor, Copilot, Gemini CLI, and OpenCode.
-- [Installing Integrations](https://docs.atomic.dev/agents/installing-agent-integrations): Configure per-agent provenance capture.
-- [Hook Health and Troubleshooting](https://docs.atomic.dev/agents/hook-health): Inspect session-scoped hook outcomes, diagnose silent failures, and understand parent/child correlation and outage recovery.
-- [Provenance Graphs](https://docs.atomic.dev/agents/provenance): The causal record of what an agent explored, read, changed, and why.
-- [Attestations](https://docs.atomic.dev/agents/attestations): ed25519-signed, content-addressed change attestation.
+- [How do I know which AI agent made a change?](https://docs.atomic.dev/agents/overview) — Match the change ID to the recorded session and turn. Check the agent and model fields the integration supplied. A human signing identity alone cannot identify which agent performed the edit.
+- [How do I see what Claude Code or Cursor changed and why?](https://docs.atomic.dev/guides/track-ai-agent-changes-and-reasoning) — Run `atomic log --path <PATH> --short`, then `atomic change <CHANGE> --show-hunks` to see the edits. Follow the linked turn to its intent and acceptance criteria. If the goal was never captured, the patch alone cannot establish why the agent made it.
+- [What is the difference between an agent trace and provenance?](https://docs.atomic.dev/agents/provenance) — A trace lists observed events such as tool calls. Provenance connects a specific change to its origin, including the session, turn, and available evidence. Distinguish observed events from inferred relationships when explaining a change.
+- [Why is an agent turn missing from history?](https://docs.atomic.dev/agents/hook-health) — A read-only turn may produce no change. If files changed, check the active draft, then use `atomic agent status --json` to distinguish missing hook dispatch from a recording failure.
+
+## Scenarios — Review and approve
+
+- [How do I review a large pull request written by an AI agent?](https://docs.atomic.dev/guides/review-large-ai-generated-pull-request) — Group changes by intent and dependency. Compare the proposed draft with the destination, preview the insertion, and inspect high-risk hunks, affected callers, and missing tests. Recheck the scope after any repair.
+- [How do I find callers an AI change could break?](https://docs.atomic.dev/guides/review-the-shape-not-the-diff) — Use `atomic query callers 'shipping.js#shipsFree'` with the changed symbol's actual path and name. Inspect each consumer's assumptions and test the boundary through a caller. Dynamic calls may need separate runtime checks.
+- [Who approves an AI change before it ships?](https://docs.atomic.dev/guides/publish-evaluated-review) — The reviewer authorized by the team's policy signs the decision after checking scope, criteria, findings, and remaining risks. Use `atomic review publish inspect` to inspect retained approvals. Insertion, push, and deployment are separate actions.
+- [How do I build an audit trail for AI-generated code?](https://docs.atomic.dev/guides/audit-trail-for-ai-generated-code) — Keep the intent, change ID, session evidence, observed test results, and signed review together. Match the approved scope to the changes that actually shipped and flag any missing links.
+
+## Scenarios — Fix mistakes and measure outcomes
+
+- [How do I find the root cause of a bug an AI agent introduced?](https://docs.atomic.dev/guides/root-cause-ai-agent-bug) — Reproduce the failure with a focused test. Trace the affected file and callers, then run the same test on candidate recorded states until you isolate the first failing change. Check its intent and evidence for the missed case.
+- [How do I undo changes an AI coding agent made?](https://docs.atomic.dev/scenarios/undo-agent-changes) — Preview file restoration with `atomic restore --dry-run <PATH>` for unrecorded edits. On a clean private draft, `atomic unrecord` reopens the latest change and leaves edits on disk. For shared work, record a tested corrective change.
+- [How do I stop agents from rereading the whole codebase?](https://docs.atomic.dev/guides/reduce-ai-agent-rework) — Start with file-scoped vault context, then query nearby changes and callers. Read the relevant definitions and tests, broaden the search when evidence is incomplete, and save reusable decisions for the next session.
+- [How do I connect AI spend to the work an agent delivered?](https://docs.atomic.dev/agents/attestations) — Use `atomic agent attest --verbose` to identify the changes covered by a session. Link them to accepted tasks, count each session's reported cost once, and disclose missing cost data. A session spanning several tasks needs an explicit allocation rule.
+- [Are coding agents reducing rework or adding to it?](https://docs.atomic.dev/scenarios/measure-rework) — Divide accepted tasks needing a corrective change by all accepted tasks with a complete follow-up window. Compare similar work over equal periods, such as 14 days. Count fixes for missed requirements separately from new scope.
+
+## Scenarios — Worked example
+
+- [How do I trace an agent-built feature end to end?](https://docs.atomic.dev/guides/train-tracks-demo) — In the Train Tracks walkthrough, follow a feature from its intent through the agent's draft. Inspect the change and linked session, verify the behavior, then compare the reviewed scope with the proposed insertion.
+
+## Coming from Git
+
+- [How does Atomic compare with Git?](https://docs.atomic.dev/getting-started/comparison-with-git) — Git tracks snapshots and commit ancestry. Atomic tracks changes and their causal dependencies. Compare the evidence behind the same shipping rule in both workflows.
+- [Git Fundamentals and Import](https://docs.atomic.dev/getting-started/migrating-from-git) — Preview the branch history with `atomic git import --dry-run`, import in a clean copy, and verify the files and source revisions before choosing where to publish.
+- [Using Git and Atomic together](https://docs.atomic.dev/getting-started/using-git-shim) — Keep existing pull requests and CI. Publish an Atomic draft to a local Git branch, inspect and push it, then reconcile after merge. Check for squash or rebase evidence before inserting the draft again.
+
+## Further reading
+
+- [Agent-native architecture](https://atomic.dev/agent-native-architecture/) — How agent-native source code management connects intent, execution, and review.
+- [Introduction](https://docs.atomic.dev/) — What Atomic is and how the semantic change graph differs from a traditional VCS.
+- [Atomic Setup Skill for Agents](https://docs.atomic.dev/atomic-setup-skill.md) — Downloadable agent instruction file that walks a coding agent through installing, configuring, and verifying Atomic end to end. Works with OpenCode, Claude Code, Codex, and Copilot.
 
 ## Concepts
 
-- [The Lego Story](https://docs.atomic.dev/concepts/the-lego-story): An intuition for modeling change as composable, meaningful units.
-- [Graph Model & AI Attribution](https://docs.atomic.dev/concepts/graph-model-explained): The RDF-triple semantic change graph and how attribution is encoded.
-- [Change Identity](https://docs.atomic.dev/concepts/change-identity): Permanent, content-addressed change identities that survive rebases and squashes.
-- [Hunks, Edit and Replacement Calculations](https://docs.atomic.dev/concepts/hunks-edit-replacement): How Atomic computes edits below the line level.
-- [Dual-Layer Diff & Semantic Merge](https://docs.atomic.dev/concepts/dual-layer-diff): Token-level, semantics-aware diffing and automatic merge resolution.
-- [Performance at Scale](https://docs.atomic.dev/concepts/performance-at-scale): Why graph queries outperform grep/find for agents.
+- [Why Changes Compose](https://docs.atomic.dev/concepts/the-lego-story) — Follow content across line shifts and compare overlapping drafts by change identity.
+- [The Graph Model](https://docs.atomic.dev/concepts/graph-model-explained) — Reconstruct earlier file values through graph edges and soft deletes.
+- [Hunks](https://docs.atomic.dev/concepts/hunks-edit-replacement) — Inspect a deletion, an insertion, and a replacement inside one change.
+- [Dual-Layer Diff, Merging & Conflicts](https://docs.atomic.dev/concepts/dual-layer-diff) — Compare same-line edits, inspect conflict markers, and record a resolution.
+- [Change Identity](https://docs.atomic.dev/concepts/change-identity) — Distinguish a recorded change from an independent edit with the same text.
+- [AI Attribution](https://docs.atomic.dev/concepts/ai-attribution) — Identify the recorded author, agent session, and turn associated with a change.
+- [Provenance & Evidence](https://docs.atomic.dev/concepts/provenance-and-evidence) — Evaluate a Cursor change against its goal, recorded decisions, and observed checks.
+- [Atomic Performance](https://docs.atomic.dev/concepts/performance-at-scale) — Sequential recording throughput, file-scoped reads, and remote sync.
 
 ## Command reference
 
-- [Commands Overview](https://docs.atomic.dev/commands/overview): The full `atomic` CLI surface.
-- [Repository Management](https://docs.atomic.dev/commands/repository-management): `init`, `clone`, `restore`, `split`.
-- [Working with Changes](https://docs.atomic.dev/commands/working-with-changes): `add`, `status`, `diff`, `record`, `log`, and more.
-- [Remote Operations](https://docs.atomic.dev/commands/remote-operations): `org`, `workspace`, `project`, `team`, `remote`, `push`, `pull`.
+- [Commands Overview](https://docs.atomic.dev/commands/overview) — Search by command, task, or flag. Select a subcommand for its exact usage and options.
+- [Repository Management](https://docs.atomic.dev/commands/repository-management) — `init`, `repo identity`, `clone`, `restore`, `split`, and Git interoperability.
+- [Working with Changes](https://docs.atomic.dev/commands/working-with-changes) — `add`, `stage`, `unstage`, `status`, `diff`, `record`, `log`, and `insert`.
+- [Remote Operations](https://docs.atomic.dev/commands/remote-operations) — `org`, `workspace`, `project`, `team`, `remote`, `push`, `pull`.
+- [Triage](https://docs.atomic.dev/commands/triage) — Compare the candidate changes and their dependencies against a target before insertion.
+- [Review](https://docs.atomic.dev/commands/review) — Inspect recorded evidence or open a review of a specific intent for approval.
+- [Diagnostics](https://docs.atomic.dev/commands/diagnostics) — Collect a read-only support report and identify the next check.
 
 ## Teams & storage
 
-- [Team Collaboration](https://docs.atomic.dev/teams/overview): Shared vaults, hosted repositories, and working on shared intent.
+- [Team Collaboration](https://docs.atomic.dev/teams/overview) — Add a registered identity to the organization, grant access to the private workspace directly or through a team, and verify the shared change from the contributor's account.
+- [Can I self-host Atomic Storage?](https://docs.atomic.dev/teams/self-hosting) — Local recording works without a server. Self-hosting is available in Beta only to [Founding Teams](https://atomic.dev/founding/). A CLI server profile connects to an existing service.
 
-## More
+## Optional
 
-- [Atomic (platform)](https://atomic.dev): Product overview and background.
-- [Atomic Storage](https://atomic.storage): Hosted vaults and remote repositories.
-- [GitHub](https://github.com/atomicdotdev/atomic): Source and issues.
+- [Full documentation](https://docs.atomic.dev/llms-full.txt) — The complete Markdown corpus in one file.
+- [Atomic (platform)](https://atomic.dev) — Product overview and background.
+- [Atomic Storage](https://atomic.storage) — Hosted vaults and remote repositories.
+- [GitHub](https://github.com/atomicdotdev/atomic) — Source and issues.

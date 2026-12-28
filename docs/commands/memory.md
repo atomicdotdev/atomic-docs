@@ -3,6 +3,8 @@ sidebar_position: 2
 title: memory
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic memory
 
 Record durable, searchable knowledge — decisions, lessons, constraints,
@@ -14,6 +16,8 @@ Memories keep the **signal-to-noise ratio high**: a durable insight from a
 session (why an approach was chosen, a corrective lesson, a discovered
 constraint) is captured once, linked to its source, and becomes queryable
 through the knowledge graph.
+
+<CommandReference name="memory" />
 
 ## Synopsis
 

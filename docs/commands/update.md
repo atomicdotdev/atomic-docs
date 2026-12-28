@@ -3,9 +3,13 @@ sidebar_position: 28
 title: update
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic update
 
 Check for available updates and route to the correct upgrade path.
+
+<CommandReference name="update" />
 
 ## Synopsis
 
@@ -51,4 +55,4 @@ atomic update --check || echo "update available (exit $?)"
 
 ## See Also
 
-- [installation](/getting-started/installation) — Installing Atomic
+- [installation](/getting-started/quick-start#1-install-atomic) — Installing Atomic

@@ -1,31 +1,41 @@
 ---
 sidebar_position: 2
-title: How to See Why an AI Agent Changed Your Code
+title: "What is the difference between an agent trace and provenance?"
 description: Trace the prompts, tool activity, edits, and verification that led to an AI-generated code change.
 ---
 
-# How to See Why an AI Agent Changed Your Code
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Use an Atomic provenance graph to connect an AI-generated change to the goal, observed tool activity, edits, and verification that preceded it. The graph records auditable events and **inferred causal links**; it explains the evidence behind a change without claiming to expose a model's private chain-of-thought.
+# What is the difference between an agent trace and provenance?
+
+**A trace orders observed events. Provenance links those events to the change they help explain.** A test command near an edit is a useful lead. Check which revision it exercised and whether a result was actually captured.
+
+<Scenario topic="provenance" />
+
+[All scenarios](/scenarios) · [Provenance and evidence](/concepts/provenance-and-evidence) · [`atomic provenance trace` reference](/commands/provenance)
+
+For a shipping regression, [locate the change](/guides/track-ai-agent-changes-and-reasoning) and replace `CHANGE_ID` with its hash.
+
+```bash
+atomic change CHANGE_ID
+atomic provenance trace CHANGE_ID
+```
+
+Compare the recorded goal, edit, and verification events. If the only passing test predates the final edit, rerun it against the proposed state. Inferred relationships do not expose the model's private reasoning.
 
 ## What Is a Provenance Graph?
 
 When an agent works on a task, it follows a pattern: understand the goal, read code to orient, make edits, then verify. Atomic captures this pattern as a directed acyclic graph with typed nodes and causal edges.
 
-```
-Goal: "Fix the authentication bug"
-  │
-  ├──led_to──▶ Exploration: read src/auth.rs
-  ├──led_to──▶ Exploration: grep "verify_token"
-  │                │
-  │                ├──explored_via──▶ Commitment: edit src/auth.rs
-  │                                      │
-  │                                      ├──verified_by──▶ Verification: bash "cargo test"
-  │                                      │
-  │                                      └──committed_via──▶ PatchProposal: Change XMJZ3IPF (2 files)
-  │
-  └──led_to──▶ Goal: "Add test coverage" (next turn)
-```
+For example, follow the goal “Fix the authentication bug” through the recorded links.
+
+| From | Relationship | To |
+| --- | --- | --- |
+| Goal | `led_to` | Read `src/auth.rs` and search for `verify_token` |
+| Search | `explored_via` | Edit `src/auth.rs` |
+| Edit | `verified_by` | Run `cargo test` |
+| Edit | `committed_via` | Change `XMJZ3IPF` |
+| Original goal | `led_to` | Next turn’s goal of adding test coverage |
 
 Each node has a timestamp, tool name, duration, and summary. Each edge has a kind that describes the inferred causal relationship. The graph is built incrementally as tool calls arrive; when a turn records a change, Atomic saves that turn's provenance as a content-addressed artifact.
 

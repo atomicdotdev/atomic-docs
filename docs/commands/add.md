@@ -3,9 +3,13 @@ sidebar_position: 7
 title: add
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic add
 
 Add files to be tracked.
+
+<CommandReference name="add" />
 
 ## Synopsis
 

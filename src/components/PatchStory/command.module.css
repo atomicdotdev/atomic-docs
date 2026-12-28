@@ -1,0 +1,59 @@
+.heading, .footer, .verbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.heading, .footer {justify-content: space-between}
+.heading span {font: var(--text-sm) var(--ifm-font-family-monospace); color: #c5c4ce}
+.picker {
+  display: grid;
+  gap: .5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  margin-top: 1rem;
+}
+.picker :is(input, select), .footer button, .verbs button {
+  border: 1px solid #656471;
+  border-radius: 0;
+  background: var(--patch-inset);
+  color: var(--patch-text);
+  font: var(--text-sm) var(--ifm-font-family-monospace);
+  padding: .6rem;
+  min-width: 0;
+  color-scheme: dark;
+}
+.picker input::placeholder {color: #aaa9b5}
+.footer button, .verbs button {cursor: pointer; padding: .35rem .6rem}
+.footer button:hover, .verbs button:hover {border-color: var(--patch-highlight); color: var(--patch-highlight)}
+.content pre {
+  max-height: 23rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  margin: 0 0 1rem;
+}
+.footer {margin: 1rem 0 .25rem; padding-top: .8rem; border-top: 1px solid var(--patch-border)}
+.footer code {background: none; border: none; color: var(--patch-highlight); padding: 0; overflow-wrap: anywhere}
+
+.options {
+  background: var(--patch-inset);
+  margin: 0;
+  max-height: 26rem;
+  overflow: auto;
+  font-size: var(--text-sm);
+}
+.options > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding: .75rem;
+  gap: .75rem;
+  overflow-wrap: anywhere;
+}
+.options > div + div {border-top: 1px solid var(--patch-border)}
+.options dt {color: var(--patch-highlight); font-family: var(--ifm-font-family-monospace)}
+.options dd {margin: 0; color: var(--patch-text)}
+@media (max-width: 640px) {
+  .options > div {grid-template-columns: 1fr; gap: .25rem}
+}

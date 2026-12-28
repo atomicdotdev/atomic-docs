@@ -3,9 +3,13 @@ sidebar_position: 3
 title: record
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic record
 
 Record changes to the repository.
+
+<CommandReference name="record" />
 
 ## Synopsis
 
@@ -40,7 +44,7 @@ Specific files to record. If provided, only changes within these paths will be r
 atomic record -m "Update source" src/
 
 # Record multiple specific paths
-atomic record -m "Update configs" config.toml .ignore
+atomic record -m "Update configs" config.toml .atomicignore
 ```
 
 ## Options

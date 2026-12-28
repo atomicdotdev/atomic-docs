@@ -1,188 +1,149 @@
 ---
 sidebar_position: 1
-title: Team Collaboration Overview
+title: Team Collaboration
+description: Create a private Atomic Storage project, grant a teammate access, and verify the first shared change from a second identity.
 ---
 
-# Team Collaboration Overview
+import {AccessWalkthrough} from '@site/src/components/PatchStory/Teams';
 
-Atomic Storage adds organization, workspace, project, and team management on top
-of Atomic. Management commands use your current default identity as the
-caller, while `--org` selects the organization domain/subdomain being managed.
-The model is simple:
+# Team Collaboration
 
-- **Identities** authenticate users with Ed25519 public keys.
-- **Organizations** own workspaces, projects, teams, and membership.
-- **Workspaces** group projects and form a visibility boundary.
-- **Projects** map to hosted Atomic repositories.
-- **Teams** group organization members for permission grants and collaboration.
+In [Quick Start](/getting-started/quick-start), Alice created a personal project. Now she wants Bob to contribute to Acme’s private API. She’ll add him to the organization, grant access to the workspace, and ask him to verify the first shared change.
 
-## Tested collaboration flow
+This walkthrough uses Atomic Storage. If your team needs to run the service on its own infrastructure, [self-hosting](/teams/self-hosting) is available in beta only to Founding Teams.
 
-A production team flow should use developer identities tied to the organization's domain. In the example below, Alice and Bob use identities with `@acme.com` email addresses, and Alice keeps her `alice-acme` identity selected while administering the `acme` organization. In other words, `atomic identity default alice-acme` chooses the authenticated caller; `--org acme` chooses the organization being managed.
+<AccessWalkthrough />
 
-```bash
-# 1. Create and register organization-domain identities
-atomic identity new alice-acme --email alice@acme.com --set-default
-atomic identity register https://atomic.storage
+## How Acme organizes the work
 
-atomic identity new bob-acme --email bob@acme.com
-atomic identity default bob-acme
-atomic identity register https://atomic.storage
-# If your server requires email/domain verification, complete that before Alice adds Bob.
-
-# 2. Alice creates and administers the organization
-atomic identity default alice-acme
-atomic org create acme --email team@acme.com
-atomic org set acme
-
-# 3. Add Bob by his organization-domain email address
-atomic org member add bob@acme.com --role member --org acme
-atomic org member list --org acme
-
-# 4. Create a workspace and project as Alice
-atomic workspace create platform --visibility private --org acme
-atomic project create api --workspace platform --kind rust --org acme
-
-# 5. Create a team and add Bob by organization-domain email
-atomic team create engineering \
-  --description "Engineering team" \
-  --visibility visible \
-  --org acme
-
-atomic team member add engineering bob@acme.com --role maintainer --org acme
-atomic team member list engineering --org acme
-```
-
-## Organizations
-
-An organization is the top-level collaboration boundary. It has a URL-safe slug
-and is addressed by subdomain on Atomic Storage:
-
-```text
-https://acme.atomic.storage
-```
-
-Common commands:
-
-```bash
-atomic org show
-atomic org create acme --email team@acme.com
-atomic org set acme
-atomic org update acme --email ops@acme.com
-atomic org delete acme --force
-```
-
-### Organization members
-
-Organization members are identities registered on the same server. In production, use the developer's verified organization-domain email address (for example, `bob@acme.com`) instead of a bare local identity nickname. If domain/email verification is enabled, complete that verification before adding the member. The CLI can resolve members by UUID, verified email, or identity name when the server has that identity.
-
-```bash
-atomic org member add bob@acme.com --role admin --org acme
-atomic org member list --org acme
-atomic org member update bob@acme.com --role member --org acme
-atomic org member remove bob@acme.com --force --org acme
-```
-
-Organization roles currently used by the CLI:
-
-| Role | Use |
-| --- | --- |
-| `owner` | Full organization control |
-| `admin` | Manage organization resources and members |
-| `member` | Collaborate in the organization |
-
-## Workspaces and projects
-
-Workspaces group projects. Projects are repositories. Both have visibility.
-
-```bash
-atomic workspace create private-api --visibility private --org acme
-atomic workspace create open-source --visibility public --org acme
-
-atomic project create backend --workspace private-api --visibility private --org acme
-atomic project create sdk --workspace open-source --visibility public --org acme
-```
-
-### Visibility rules
-
-Atomic Storage enforces visibility at both the workspace and project boundary.
-A project must be readable **and** its parent workspace must be readable.
-
-| Workspace visibility | Project visibility | Non-member can read? |
+| Decision | Acme's choice | What it controls |
 | --- | --- | --- |
-| public | public | yes |
-| public | private | no |
-| private | public | no |
-| private | private | no |
+| Who is making the request? | Alice or Bob | The signing identity used to authenticate |
+| Which organization owns the work? | `acme` | Membership and the namespace for teams and workspaces |
+| Where should Bob have access? | `platform` | The workspace grant and its scope |
+| What does Bob clone? | `platform/api` | One hosted repository and its views |
+| Who else needs the same access? | `engineering` | An optional group that can receive a grant |
 
-This prevents two common leaks:
+## 1. Check each person's identity
 
-1. A public workspace accidentally exposing private projects.
-2. A public project bypassing a private workspace boundary.
-
-## Teams
-
-Teams are organization-scoped groups of members. Team slugs are scoped by the
-organization subdomain, not globally. That means these are distinct teams:
-
-```text
-https://delta.atomic.storage/teams/engineering
-https://atomic.atomic.storage/teams/engineering
-```
-
-Common commands:
+Alice and Bob each complete the [identity and registration steps](/getting-started/quick-start#2-create-your-identity) on their own machine. Each runs the following checks.
 
 ```bash
-atomic team create engineering --visibility visible --org acme
-atomic team show engineering --org acme
-atomic team list --org acme
-atomic team update engineering --visibility secret --org acme
-atomic team delete engineering --force --org acme
+atomic identity whoami
+atomic server show
+atomic org list
 ```
 
-### Team visibility
+Check the server URL and any identity bound to the [server profile](/commands/server). A profile binding takes precedence over the global default identity. The `--org` flag selects the organization for a command. It leaves the caller's identity unchanged.
 
-| Visibility | Meaning |
-| --- | --- |
-| `visible` | Discoverable by organization members |
-| `secret` | Visible only to team members and org admins/owners |
+## 2. Alice adds Bob to the organization
 
-### Team members
+If the team already has an organization, use its slug and skip creation. Otherwise Alice creates one and checks the slug in the output. Substitute your own organization and registered email addresses throughout.
 
 ```bash
-atomic team member add engineering bob@acme.com --role maintainer --org acme
+atomic org create acme --email team@acme.com
+```
+
+Alice adds Bob as an ordinary organization member. If the server requires email verification, Bob completes it first.
+
+```bash
+atomic org member add bob@acme.com --role member --org acme
+atomic org member list --org acme --format json
+```
+
+Find Bob's entry and copy his **identity UUID** for the grant. An [organization membership](/commands/org) alone gives Bob no automatic access to every private workspace.
+
+## 3. Alice creates the private project
+
+```bash
+atomic workspace create platform --visibility private --org acme
+atomic project create api --workspace platform --visibility private --org acme
+atomic project show platform/api --org acme
+```
+
+Copy the **VCS URL** ending in `/code`. Check the organization, workspace, and project before connecting a repository.
+
+Follow [Your First Repository](/getting-started/first-repository) with the directory `api` and Acme's VCS URL. Record a README and push it to `dev`. Keep the change ID for Bob to check.
+<details>
+<summary>Already have a project or local repository?</summary>
+
+**Existing hosted project.** Skip creation. Use `atomic project show` to get its VCS URL. Clone it or [add a remote](/commands/remote) to the matching local repository.
+
+**Existing local repository with no hosted project.** From the repository, check `atomic remote -v` first. If `origin` is free, [atomic project init](/commands/project#initialize-a-local-repository) can create the hosted project and add `origin` in one step.
+
+</details>
+
+## 4. Alice grants access
+
+**A workspace grant covers the workspace.** Alice chooses `write` because Bob will contribute to the projects in `platform`. If only one project should be in scope, put it in a separate workspace before granting access. Use `read` for workspace inspection and verify private project access separately.
+
+Choose one of the following [grant methods](/commands/workspace#grants).
+
+### One contributor
+
+Replace `BOB_UUID` with the identity UUID from step 2.
+
+```bash
+atomic workspace grant add platform --user BOB_UUID --permission write --org acme
+atomic workspace grant list platform --org acme
+```
+
+### An existing team
+
+Check the roster first. Granting `write` to `engineering` extends that permission to the group.
+
+```bash
 atomic team member list engineering --org acme
-atomic team member remove engineering bob@acme.com --force --org acme
 ```
 
-The staging deployment currently accepts `maintainer` for the team member path
-covered by the CLI harness. Unsupported roles are rejected by the CLI/server
-combination until the deployed role schema is widened.
-
-## Initializing a hosted project
-
-Use `project init` when you have a local repository and want to connect it to a
-hosted Atomic Storage project:
+If the roster matches the intended contributors, Alice grants access.
 
 ```bash
-mkdir api && cd api
-atomic init --kind rust
+atomic workspace grant add platform --team engineering --permission write --org acme
+atomic workspace grant list platform --org acme
+```
 
-atomic project init api --workspace platform --kind rust --org acme
+To set up a new group, see [atomic team](/commands/team). Team visibility controls discovery. Workspace grants control access to the work.
+
+## 5. Bob checks the shared change
+
+Bob runs these commands with **his own identity**. Alice's administrator access could hide a missing grant.
+
+```bash
+atomic workspace show platform --org acme
+atomic project show platform/api --org acme
+```
+
+Bob replaces `VCS_URL` with the address from his project output and clones into a new directory.
+
+```bash
+atomic clone VCS_URL api
+cd api
 atomic remote -v
+atomic view list
+atomic log --short
 ```
 
-The command creates the project if needed and stores a remote URL like:
+Bob should see the Acme remote and Alice's README change on `dev`. This checks read access. To verify writing, use the next planned contribution and confirm Alice can pull the resulting change.
 
-```text
-https://acme.atomic.storage/workspaces/platform/projects/api/code
+## 6. Review an agent's contribution
+
+Bob follows [AI Agent Workflows](/getting-started/ai-agent-workflows) to enable recording and ask an agent for one small edit. He finds the generated draft name in `atomic view list` and substitutes it for `DRAFT`.
+
+```bash
+atomic review --from DRAFT --to dev
+atomic insert preview DRAFT --to dev
 ```
 
-## See also
+The review shows the proposed work. The preview shows which changes and dependencies would enter `dev`. Check the [intent and test results](/getting-started/atomic-vault), follow the team's [approval process](/guides/publish-evaluated-review), then [insert and push](/getting-started/ai-agent-workflows#4-review-the-draft). A workspace grant alone says nothing about who approved a particular change.
 
-- [Installation](/getting-started/installation)
-- [Your First Repository](/getting-started/first-repository)
-- [Team command reference](/commands/team)
-- [Organization command reference](/commands/org)
-- [Workspace command reference](/commands/workspace)
-- [Project command reference](/commands/project)
+## Why can't Bob see the project?
+
+| Symptom | Check |
+| --- | --- |
+| Bob appears in the organization but cannot see `platform` | Confirm the active profile and Bob's UUID. Check direct grants and any team roster. |
+| The workspace opens but the project is missing | Verify the project slug and effective project access. A private resource can appear as “not found” to an unauthorized caller. |
+| Clone works but push fails | Verify the remote URL and write permission for the identity doing the push. |
+| Bob can still access a workspace after a grant is removed | Check for another direct grant, team membership, or an organization administrator role. |
+
+Keep both the workspace and project private for this example. Changing visibility to public changes who can read the work and can expose it beyond the intended group.

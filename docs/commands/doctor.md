@@ -2,9 +2,13 @@
 title: doctor
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic doctor
 
 Diagnose and repair repository indexes and verify working-copy consistency.
+
+<CommandReference name="doctor" />
 
 ## Synopsis
 
@@ -14,7 +18,7 @@ atomic doctor <SUBCOMMAND>
 
 ## Description
 
-`atomic doctor` groups the repository's diagnostic and maintenance tools. Its most important subcommand, [`check`](#check), is a read-only audit that proves the working copy still agrees with the graph — including Atomic's conflict-honesty guarantee. The remaining subcommands rebuild derived indexes.
+`atomic doctor` groups the repository's diagnostic and maintenance tools. Its most important subcommand, [`check`](#check), is a read-only audit that proves the working copy still agrees with the graph — including Atomic's conflict-honesty guarantee. Other operations can change repository storage, registration, or indexes. For a read-only support report, start with [atomic diagnostics](diagnostics.md).
 
 ## Subcommands
 
@@ -29,7 +33,7 @@ atomic doctor check
 `check` recomputes each visible file's content from the graph and reports two classes of problem:
 
 - **Materialization drift** — a file that `status` considers *clean* whose on-disk bytes differ from what the graph would materialize. This is the signature of silent corruption. (Files with uncommitted edits are expected to differ and are skipped.)
-- **Conflict-state disagreement** — the honesty invariant from [Merging & Conflicts](../concepts/merging-and-conflicts.md): on-disk conflict markers, `atomic status` reporting `Conflicted`, and `atomic conflicts` listing the file must **all agree**. Any disagreement is a caught bug.
+- **Conflict-state disagreement** — the honesty invariant from [Merging & Conflicts](/concepts/dual-layer-diff#verifying-integrity): on-disk conflict markers, `atomic status` reporting `Conflicted`, and `atomic conflicts` listing the file must **all agree**. Any disagreement is a caught bug.
 
 Healthy output:
 
@@ -74,6 +78,20 @@ Options:
 - `--view <VIEW>` — View to materialize (default: the current view).
 - `--force` — Re-apply even when a trunk row already exists.
 
+### Choose the maintenance operation
+
+| Operation | Scope |
+| --- | --- |
+| `upgrade-schema` | Initialize compatible additive storage without replaying history |
+| `repair-native-indexes` | Rebuild tree, inode, directory, claim, and conflict caches |
+| `repair-path-claims` | Insert missing path claims from graph data |
+| `undo-path-claims-repair` | Undo the latest journaled path-claims repair |
+| `repair-tree-bijection` | Rebuild the reverse tree index from the forward tree |
+| `reconcile-working-copy` | Reconcile an existing working copy registration with a target view |
+| `migrate-spans` | Migrate the repository to native span recording |
+
+Choose the operation that matches the diagnosis. Preserve a recoverable copy of the repository before a repair or migration.
+
 ## Options
 
 ### Global Options
@@ -103,6 +121,6 @@ A conflict-state disagreement, by contrast, indicates a bug worth reporting.
 
 ## See Also
 
-- [Merging & Conflicts](../concepts/merging-and-conflicts.md) — the conflict-honesty invariant `check` audits
+- [Merging & Conflicts](/concepts/dual-layer-diff#verifying-integrity) — the conflict-honesty invariant `check` audits
 - [`atomic status`](./status.md) — working-copy status, including conflicted (`C`) files
 - [`atomic conflicts`](./conflicts.md) — detailed conflict listing

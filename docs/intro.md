@@ -1,148 +1,170 @@
 ---
 sidebar_position: 1
 slug: /
-title: Introduction
+title: Introduction to Atomic
+description: See how Git ancestry and Atomic change dependencies differ, how a diff becomes a patch, and when two patches can be applied in either order.
 ---
 
-# Welcome to Atomic
+import {Comparison, Commute, InsertDemo, SameLine} from '@site/src/components/PatchStory';
 
-Welcome to the Atomic documentation! Atomic is a **mathematically sound semantic change graph** that tracks memories, intents, provenance, attestations, and patches as a single unit of change — revolutionizing software development through breakthrough innovations in AI integration and workflow automation.
+# Introduction to Atomic
+
+It's Friday afternoon. Two agents have edited the same checkout configuration. One renamed “Basket” to “Cart.” The other gave customers more time to finish paying.
+
+The timeout fix needs to ship today. The new wording still needs approval.
+
+**Can you take the second change and leave the first one behind?**
 
 ## What is Atomic?
 
-Atomic is a distributed semantic change graph designed for the modern era of software development — where AI agents, distributed teams, and complex workflows are the norm, not the exception. Unlike traditional version control systems that only track code, Atomic captures the full context of every change: who made it, why, what AI assisted, and how it was reviewed.
+Atomic is a distributed, [agent-native](https://atomic.dev/agent-native-architecture/) version control system for people and AI agents. It records each change with the context it needs to apply. That gives you a way to take the timeout fix today and leave the wording for later.
 
-:::tip New to Version Control Concepts?
-If you want to understand *why* Atomic works differently from Git, start with **[The Lego Story](/concepts/the-lego-story)** — a visual explanation of how Atomic thinks about your code using a simple Lego analogy. It takes 5 minutes and will change how you think about version control.
-:::
+Atomic calls this connected history a **semantic change graph**. You can follow a change back to the code it depends on. When an agent integration records the work, you can also follow it back to the request, session, and evidence behind it.
 
-Like Pijul, Atomic tracks changes in your files, allows you to revert them, and helps you merge work with your collaborators. But Atomic goes far beyond traditional version control systems with three revolutionary innovations:
+[Skip to Quick Start](/getting-started/quick-start)
 
-### 🚀  Three Core Innovations
+## What came before it? What does it need?
 
-#### 1. Hybrid Patch/Snapshot Architecture
-Atomic combines **patch-level semantic precision** during development with **snapshot-like scalability** through mathematical tag consolidation. This hybrid model reduces dependency complexity by **96%** while maintaining full semantic accuracy.
+Call the original file **S**, the title change **A**, and the timeout fix **B**. Suppose you record A first, then B on the same line of development. Follow the arrows back from B.
 
-- Patch precision where it matters
-- Snapshot scalability for long-term growth
-- O(n) complexity instead of O(n²)
+<Comparison />
 
-#### 2. Cryptographic AI Attestation
-Built-in **Merkle-tree-based cryptographic signatures** for AI contributions. Every AI-generated change is mathematically verifiable and tamper-evident.
+In Git, a [commit](https://git-scm.com/docs/git-commit-tree) points to a snapshot and its parents. B's snapshot contains both edits. Its parent tells you where B came from. The parent link alone can't tell you whether the timeout fix needs the new title.
 
-- Track which AI provider and model made changes
-- Cryptographic verification of AI contributions
-- Confidence scores and attribution preservation
-- Full audit trail across distributed operations
+You can [cherry-pick](https://git-scm.com/docs/git-cherry-pick) B onto S. Git tries to apply the difference between A and B there, typically creating a new commit.
 
-#### 3. Graph-Based Semantic Tracking
-A unified **node-based dependency graph** where each change knows its context—what comes before and after—rather than relying on snapshot comparisons.
+In Atomic, B refers to the original timeout in S. A changed the title, so B can travel with its original identity to a view containing S alone. **A happened first. B doesn't depend on it.**
 
-- **Smart connections**: Each change records its neighbors, not just content ([learn more](/concepts/the-lego-story))
-- Mathematically proven correctness with commutativity guarantees
-- Structural conflict detection instead of text-munging guesswork
-- Consistent semantics across all operations
+## One ambient graph, many views
 
-## Why Choose Atomic?
+Atomic keeps a shared graph of content and the relationships between pieces of content. That's what **ambient** means here. Each **view** selects which changes are visible in that graph. A release view can show the timeout fix while a development view shows both edits.
 
-### Traditional VCS Limitations
-- ❌ O(n²) dependency growth causes scaling issues
-- ❌ Merge conflicts require manual resolution
-- ❌ No AI contribution tracking or attribution
-- ❌ Workflow tools separate from version history
-- ❌ File-based operations miss semantic meaning
+The graph is **causal** because an operation can refer to content introduced by an earlier change. Those references create dependencies. The Atomic diagram above shows the dependencies between changes. Let's look inside B to see where its arrow comes from.
 
-### Atomic Solutions
-- ✅ O(n) complexity with tag consolidation
-- ✅ Graph-based structural conflicts (not text-diff guesswork)
-- ✅ Commutative operations (order doesn't matter)
-- ✅ Cryptographic AI attestation built-in
-- ✅ Semantic patch operations with context awareness
+## How a diff becomes a patch
 
-> **⚠️ Important for Git Users**: Atomic views are **NOT** like Git branches! Views share the same working copy—only the patch history is isolated. When you switch views, untracked files remain in your workspace. See [Views Documentation](./commands/view) for details.
+The agent edits one line in `shop.toml`. Comparing the working copy with the current view produces a **diff**.
 
-## Key Features
-
-- **Mathematically Sound**: Built on the theory of asynchronous work with formal correctness guarantees
-- **Lightning Fast**: Optimized redb database backend with copy-on-write B-trees
-- **Distributed**: No central authority required—every repository is complete and autonomous
-- **AI-Scale**: Coordinate 100+ concurrent AI agents without conflicts
-- **Cryptographically Secure**: Merkle trees ensure integrity, signatures provide verification
-- **Production Ready**: Enterprise workflow integration with compile-time safety
-
-## Real-World Use Cases
-
-### AI-Scale Development
-Coordinate dozens of AI agents simultaneously without merge conflicts or complexity explosion. Mathematical guarantees ensure consistent results.
-
-### Hotfix Automation
-Apply the same security patch across multiple versions automatically. Mathematical correctness guarantees semantic identity.
-
-### Open Source Projects
-True distributed collaboration where every repository is equal. Complete attribution preservation without merge noise.
-
-## Performance at Scale
-
-With 100 changes, traditional version control systems create **5,050 dependencies** (O(n²) growth). Atomic with tag consolidation creates just **~200 dependencies** (O(n) growth).
-
-**Result**: 96% reduction in complexity, infinite scalability potential.
-
-## Getting Started
-
-Ready to get started? Start with [Installation](./getting-started/installation), then create or clone [your first repository](./getting-started/first-repository).
-
-### New to Atomic?
-
-```bash
-# Install Atomic
-curl -sSf https://atomic.storage/install.sh | sh
-
-# Create your first repository
-atomic init myproject
-cd myproject
-
-# Start tracking files
-atomic add .
-atomic record -m "Initial commit"
-
-# Create a consolidating tag
-atomic tag create v1.0.0
+```diff
+ [checkout]
+-timeout = 30
++timeout = 60
 ```
 
-### Migrating from Git?
+When you [record](/commands/record) the edit, Atomic resolves the changed region against the graph. The old text occupies a span of content that S introduced. Atomic records operations that retire the old connection and attach the new content in its place. Those operations and their context form a **patch**.
 
-Import your existing Git repository in seconds:
+The file path tells you where to look. The graph references tell you what the patch needs. That's why two edits to the same file can be independent.
+
+## How Atomic applies a patch
+
+When Atomic applies B, it checks that the original timeout is available, then uses the recorded graph references to connect the replacement. When you read the file, the view shows `timeout = 60`. The title stays as it was.
+
+What if two agents edited **the same line**? Imagine the checkout settings written together on one line. Both agents start from the same version.
+
+<SameLine />
+
+Atomic's [dual-layer diff and semantic merge](/concepts/dual-layer-diff#same-line-edits) can reduce conflicts by looking at the individual tokens each agent changed. The graph identifies the competing versions. The semantic layer can combine edits to different tokens. If both agents choose different values for the same setting, you still need to decide which value to keep.
+
+## When can you swap two patches?
+
+Two patches **commute** when you can apply them in either order from the same starting state and get the same result. Try B by itself, then compare the last two sequences.
+
+<Commute />
+
+Both orders produce exactly the same file. Their recording histories can still differ.
+
+Now imagine a third patch **C** that replaces B's `timeout = 60` with `timeout = 90`. C refers to content B introduced. If you leave B behind, the text C replaces is missing. You can't simply swap B and C.
+
+Even independent edits can interact at runtime. Commutation answers a question about composing changes. Tests still tell you whether checkout works.
+
+## Shared and draft views
+
+Imagine switching from the checkout team's work to the release candidate. Both views read the same ambient graph. Which version of `shop.toml` should you see?
+
+| View | What it sees | Title | Timeout |
+| --- | --- | --- | --- |
+| `release` · shared | S | Basket | 30 seconds |
+| `checkout` · draft | S, A, B, C | Cart | 90 seconds |
+
+A **shared view** is a durable place for work the team keeps. A **draft view** is a temporary place to record work you can later discard. In this example, `checkout` inherits S from its parent, `release`, and adds A, B, and C. Visibility flows down to the draft. Recording in the draft leaves the parent unchanged.
+
+Switching views updates tracked files in your current working copy. Untracked files stay in place. With an existing shared view called `release`, you can [create a draft](/commands/view) like this before making the edits.
 
 ```bash
-# Navigate to your Git repository
-cd /path/to/your/git/repo
+atomic view create checkout --draft --parent release --switch
+atomic view show checkout
+```
 
-# Import Git history into Atomic
-atomic git import
+## What is a closure?
 
-# Start using Atomic immediately!
+A **closure** is the set you get by starting with your selections and following every required connection until there's nothing left to add. Atomic uses that idea to answer two questions.
+
+- **What can I see?** A view's visibility closure starts with its own changes and those inherited through its parent chain. It includes their dependencies. Atomic follows the graph edges those changes introduced to reconstruct the visible files.
+- **What must come along?** A change's dependency closure starts with the selected change and includes everything it requires, directly or indirectly. Each change counts once, even when several paths lead to it.
+
+Suppose the team approves the **90-second timeout**. C replaces the 60 seconds introduced by B. B needs S. Following those references gives you S, B, and C. A is absent because the title plays no part in either timeout edit.
+
+## How does an insert work?
+
+**Choose what to insert. Atomic resolves its dependencies and adds what's missing from the target view.**
+
+- **Entire view.** Atomic takes every change in the source view with its dependency closure. If several changes need S, the target only needs S once.
+- **Single change.** Atomic can apply C if its dependencies are already in the target or can come along with C. By default, Atomic brings the missing prerequisites with it. If a required change is unavailable, C can't be applied on its own.
+
+Try **Simulate insert** with C selected. Now choose **Entire view**. Only A remains to insert. Reset and try the entire view first to see all three edits arrive together.
+
+<InsertDemo />
+
+Here's what happens when you insert C into `release`.
+
+1. **Resolve the selection.** Atomic finds C and its prerequisites, B and S. It follows requirements backward. Selecting B alone would never pull in its dependent C.
+2. **Check the target.** S is already visible. Atomic checks whether it can add B and C under the applicable conflict and review rules.
+3. **Add B, then C.** The release view gains references to the existing changes. Their identities stay the same. A remains in the draft.
+4. **Materialize the file.** When you switch to `release`, Atomic reconstructs `shop.toml` from that view's visible edges. Customers get 90 seconds and still see “Basket.”
+
+### Try a selective insert
+
+From the checkout draft, find C in the log. Replace `HASH` with its identifier to inspect what it requires.
+
+```bash
 atomic log
-atomic record -m "First change with Atomic"
+atomic change HASH --show-deps --show-hunks
 ```
 
-> **⚠️ Key Difference**: Atomic views share the same working copy (unlike Git branches). Read about [how views work](./commands/view) before switching between them.
+The next commands **modify the release view**, show its history, then switch your working copy to it.
 
-See our [Migration Guide](./getting-started/migrating-from-git) for a complete walkthrough.
+```bash
+atomic insert HASH --view release
+atomic log --view release
+atomic view switch release
+```
 
-## Next Steps
+### Insert the entire view
 
-- **New to Atomic?** Start with [Installation](./getting-started/installation)
-- **Working with a team?** Read the [Team Collaboration overview](./teams/overview)
-- **Coming from Git?** Check out our [Migration Guide](./getting-started/migrating-from-git)
-- **Want to dive deep?** Explore the [Command Reference](./commands/overview)
+Once the wording is approved, preview the whole draft and then insert it.
 
-## Community & Support
+```bash
+atomic insert preview checkout --to release
+atomic insert view checkout --to release
+```
 
-- **GitHub**: [github.com/atomicdotdev/atomic](https://github.com/atomicdotdev/atomic)
-- **Discord**: Join our community chat
-- **Issues**: Report bugs or request features
-- **Discussions**: Ask questions and share ideas
+If you already inserted C, the preview lists just A. The insert skips B and C and changes “Basket” to “Cart.” If you start with S alone, the same command adds A, B, and C. Either path ends with “Cart” and 90 seconds.
 
----
+Running [`atomic insert`](/commands/insert) with no arguments from `checkout` targets its parent with the draft's outstanding changes, including any outstanding title edit. [`atomic view promote`](/commands/view) does something different again. It makes the draft itself a shared root view.
 
-**Atomic**: Mathematical Guarantees + AI Intelligence = The Future of Software Development
+## Who made the change and why?
+
+The timeout is now 90 seconds. Six months later, someone asks why 60 wasn't enough. The dependency graph explains why C needed B. To find out why the team wanted C, check [AI attribution](/concepts/ai-attribution) and follow its [provenance](/concepts/provenance-and-evidence) to the recorded intent, agent session, and verification results. A [session attestation](/agents/attestations) groups the changes the agent recorded with the model and usage data it reported.
+
+## Getting started
+
+- **New project.** [Set up Atomic Storage](/getting-started/quick-start) and [connect your first repository](/getting-started/first-repository).
+- **Existing Git repository.** [Compare Git and Atomic](/getting-started/comparison-with-git) or [import a copy](/getting-started/migrating-from-git) and keep your existing pull requests.
+- **Using a coding agent.** [Record your first agent edit](/getting-started/ai-agent-workflows) and [review what it changed](/guides/review-the-shape-not-the-diff).
+- **Working with a team.** [Set up team collaboration](/teams/overview) and decide which views your team shares.
+
+## Next steps
+
+Find a [scenario](/scenarios) for the problem you’re solving. Continue with [Why Changes Compose](/concepts/the-lego-story) for the data model, explore [performance at scale](/concepts/performance-at-scale), or look up a command in the [CLI reference](/commands/overview).
+
+Find the [Atomic source on GitHub](https://github.com/atomicdotdev/atomic) or [report an issue](https://github.com/atomicdotdev/atomic/issues).

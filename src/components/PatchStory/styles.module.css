@@ -1,0 +1,241 @@
+.graphs, .controls {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  margin: 1rem 0;
+}
+.graphs > div, .lab {
+  background: var(--patch-surface);
+  color: #f4f4f6;
+  border: 1px solid var(--patch-border);
+  padding: 1rem;
+  font-size: var(--text-body);
+}
+.graphs svg {
+  display: block;
+  width: 100%;
+  max-height: 15rem;
+  color: var(--patch-text);
+}
+.graphs span {color: #c5c4ce}
+.lab {margin: 1.5rem 0}
+.controls {
+  grid-template-columns: repeat(auto-fit,minmax(6rem,1fr));
+  gap: .4rem;
+}
+.controls button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #656471;
+  padding: .65rem .2rem;
+  cursor: pointer;
+  font: var(--text-sm) var(--ifm-font-family-monospace);
+}
+.controls button:hover {border-color: #ff559f}
+.controls button[aria-pressed=true] {
+  color: #100916;
+  background: #ff559f;
+  border-color: #ff559f;
+}
+.file {
+  display: flex;
+  justify-content: space-between;
+  padding: .5rem 1rem;
+  background: var(--patch-header);
+  font-family: var(--ifm-font-family-monospace);
+}
+.lab pre {background: var(--patch-inset); color: var(--patch-text); padding: 1rem}
+.changed {color: var(--patch-highlight); font-weight: bold}
+.lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, min(10%, 3rem));
+  gap: .3rem;
+  align-items: center;
+  padding: .4rem .75rem;
+  background: var(--patch-inset);
+  font-size: var(--text-ui);
+}
+.lane span {
+  text-align: center;
+  padding: .5rem 0;
+  border: 1px dashed #55535f;
+  color: #a7a6af;
+}
+.lane .visible {
+  background: #302132;
+  color: #ff9ac9;
+  border: 1px solid #ff559f;
+  font-weight: bold;
+}
+.result {margin: 1rem 0}
+.controls button:disabled {opacity: .55; cursor: default}
+.lines {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: .75rem 1rem;
+  background: var(--patch-inset);
+  color: var(--patch-text);
+  padding: 1rem;
+  border: 1px solid var(--patch-border);
+}
+.lines > span {color: #c5c4ce}
+.lines code {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0;
+  white-space: normal;
+}
+.lines b {color: #ff80b9}
+@media (max-width: 600px) {
+  .lines {grid-template-columns: 1fr; gap: .25rem}
+  .lines > span:not(:first-child) {margin-top: .75rem}
+}
+
+.ranges, .overlap {
+  background: var(--patch-inset);
+  color: var(--patch-text);
+  font-family: var(--ifm-font-family-monospace);
+}
+.ranges {padding: .75rem 0; overflow-x: auto}
+.range {
+  display: grid;
+  grid-template-columns: 2rem 2.75rem 1fr;
+  align-items: center;
+  min-height: 2.5rem;
+  font-size: var(--text-sm);
+  white-space: pre;
+}
+.range span:first-child {color: #a9a6bb; text-align: right}
+.range b {
+  display: grid;
+  place-items: center;
+  position: relative;
+  justify-self: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--patch-header);
+  border: 1px solid var(--patch-border);
+}
+.range:not(:last-child) b::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  height: .75rem;
+  border-left: 1px solid #777482;
+}
+.range:has(+ .range:not(:has(b))) b::after {height: 3.25rem}
+.overlap {
+  display: block;
+  width: 100%;
+  max-height: 17rem;
+  text-anchor: middle;
+  fill: var(--patch-text);
+  font-size: 14px;
+}
+
+.tree {padding-left: 1.25rem; border-left: 1px solid #656471; margin-left: .75rem}
+.tree details {
+  position: relative;
+  margin: 0;
+  padding: .65rem .8rem;
+  border: 1px solid var(--patch-border);
+  background: var(--patch-inset);
+  color: var(--patch-text);
+  overflow: visible;
+}
+.tree details + details {margin-top: .55rem}
+.tree details::before {
+  content: "";
+  position: absolute;
+  top: 1.35rem;
+  right: 100%;
+  width: 1.25rem;
+  border-top: 1px solid #656471;
+}
+.tree summary {cursor: pointer; color: #f4f4f6; font-weight: 500}
+.tree summary span {
+  display: inline-block;
+  margin-left: .75rem;
+  color: #c5c4ce;
+  font: var(--text-sm) var(--ifm-font-family-monospace);
+}
+.tree summary::marker, .tree dt {color: var(--patch-highlight)}
+.tree dl {margin: .5rem 0 0}
+.tree dl div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: .5rem;
+  border-top: 1px solid var(--patch-border);
+  padding: .65rem 0;
+}
+.tree dd, .tree dt {margin: 0}
+@media (max-width: 700px) {
+  .tree dl div {grid-template-columns: 1fr; gap: .25rem}
+  .tree summary span {display: block; margin: .4rem 0 0}
+}
+
+.diff {
+  background: var(--patch-inset);
+  font: var(--text-sm)/1.8 var(--ifm-font-family-monospace);
+  overflow-x: auto;
+}
+.diff [role="row"] {
+  display: grid;
+  grid-template-columns: 3rem 3rem 1fr;
+  min-width: 27ch;
+  white-space: pre;
+  border-left: 3px solid transparent;
+  color: var(--patch-text);
+}
+.diff [role="row"]:first-child {background: var(--patch-header)}
+.diff span {padding: .1rem .35rem}
+.diff span:not(:last-child) {text-align: right; color: #b7b5c2}
+.diff [data-op="add"] span:last-child {color: #9ce5c1}
+.diff [data-op="remove"] span:last-child {color: #ff99ad}
+.diff [data-active="true"] {
+  background: #302132;
+  border-left-color: var(--patch-highlight);
+}
+
+.lab .address {
+  background: var(--patch-inset);
+  padding: 1rem;
+  color: var(--patch-text);
+  font: var(--text-ui)/1.7 var(--ifm-font-family-monospace);
+  overflow-wrap: anywhere;
+}
+.address b {color: var(--patch-highlight); text-decoration: underline}
+
+.capture {
+  display: block;
+  width: 100%;
+  padding: 0;
+  color: #ff9ac7;
+  border: 1px solid var(--patch-border);
+  background: #0b071c;
+  cursor: zoom-in;
+}
+.capture img {display: block; width: 100%; height: auto}
+.capture span {display: block; padding: .6rem; font-weight: 600}
+.capture:hover {border-color: var(--patch-highlight)}
+.enlarged {
+  padding: 0;
+  max-width: 96vw;
+  max-height: 95vh;
+  border: 1px solid #656471;
+  background: #0b071c;
+}
+.enlarged::backdrop {background: #040310de}
+.enlarged form {display: flex; justify-content: flex-end; margin: 0}
+.enlarged button {
+  background: #ff80b9;
+  border: 0;
+  color: #100916;
+  padding: .65rem 1rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.enlarged > div {max-height: calc(94vh - 4rem); overflow: auto}
+.enlarged img {display: block; max-width: none; width: auto; height: auto}

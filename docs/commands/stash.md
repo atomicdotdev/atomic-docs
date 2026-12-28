@@ -3,9 +3,13 @@ sidebar_position: 19
 title: stash
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic stash
 
 Temporarily save uncommitted changes.
+
+<CommandReference name="stash" />
 
 ## Synopsis
 

@@ -25,18 +25,7 @@ const config: Config = {
   projectName: "atomic-docs",
   trailingSlash: false,
 
-  // Analytics scripts — injected into the <head> of every page.
-  scripts: [
-    {
-      src: "https://api.attrifast.com/af.js",
-      defer: true,
-      "data-tracking-id": "af_TqLkS1bL5WTnDiNe",
-    },
-    {
-      src: "https://www.googletagmanager.com/gtag/js?id=G-NWP8LGDP27",
-      async: true,
-    },
-  ],
+  // Use Cloudflare Web Analytics at the edge to avoid duplicate browser tags.
   headTags: [
     {
       tagName: "meta",
@@ -44,14 +33,6 @@ const config: Config = {
         name: "algolia-site-verification",
         content: "3894BB5FA41C71AB",
       },
-    },
-    {
-      tagName: "script",
-      attributes: {},
-      innerHTML: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-NWP8LGDP27');`,
     },
   ],
 
@@ -114,6 +95,8 @@ gtag('config', 'G-NWP8LGDP27');`,
         },
         {
           href: "https://atomic.dev",
+          rel: "noopener",
+          referrerPolicy: "strict-origin",
           label: "Platform",
           position: "right",
         },
@@ -135,20 +118,20 @@ gtag('config', 'G-NWP8LGDP27');`,
               to: "/",
             },
             {
-              label: "Installation",
-              to: "/getting-started/installation",
-            },
-            {
               label: "Quick Start",
               to: "/getting-started/quick-start",
             },
             {
-              label: "First Repository",
+              label: "Your First Repository",
               to: "/getting-started/first-repository",
             },
             {
-              label: "Migrating from Git",
+              label: "Git Fundamentals and Import",
               to: "/getting-started/migrating-from-git",
+            },
+            {
+              label: "Scenarios",
+              to: "/scenarios",
             },
             {
               label: "Command Reference",
@@ -196,14 +179,20 @@ gtag('config', 'G-NWP8LGDP27');`,
             {
               label: "Platform",
               href: "https://atomic.dev",
+              rel: "noopener",
+              referrerPolicy: "strict-origin",
             },
             {
               label: "Careers",
               href: "https://atomic.dev/careers",
+              rel: "noopener",
+              referrerPolicy: "strict-origin",
             },
             {
               label: "About",
               href: "https://atomic.dev/about",
+              rel: "noopener",
+              referrerPolicy: "strict-origin",
             },
           ],
         },

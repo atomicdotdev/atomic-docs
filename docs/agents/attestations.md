@@ -1,35 +1,44 @@
 ---
 sidebar_position: 3
-title: "AI Agent Session Audit Trails: Cost, Tokens, and Model Attribution"
+title: "How do I connect AI spend to the work an agent delivered?"
 description: Inspect the model, token, cost, and change-coverage metadata reported for an AI coding session.
 ---
 
-# AI Agent Session Audit Trails: Cost, Tokens, and Model Attribution
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Atomic session attestations summarize which changes an AI coding session recorded, which model metadata was reported, and—when the integration supplies usage—its tokens and cost. When Atomic receives a supported session-end event, it attempts to create this audit node for sessions that recorded at least one change, and the attestation travels with its covered changes on push.
+# How do I connect AI spend to the work an agent delivered?
 
-Content addressing makes an attestation tamper-evident under its hash; it does not authenticate the model provider or the origin of hook-reported metadata. Treat agent and model fields as captured attribution unless a separate signed artifact establishes a stronger claim.
+**Start with the session's covered changes.** Match them to accepted intents before assigning spend to an outcome. A session can produce several changes and one task can span sessions.
+
+<Scenario topic="attestations" />
+
+[All scenarios](/scenarios) · [AI attribution](/concepts/ai-attribution) · [`atomic agent attest` reference](/commands/agent)
+
+## How much did the shipping fix cost?
+
+```bash
+atomic agent attest --verbose
+atomic intent list
+```
+
+Find the shipping intent and inspect its implementing changes with [`atomic intent graph`](/commands/intent). Compare those IDs with the attestation. Use `atomic agent attest --hash ATTESTATION_ID --verbose` to inspect a specific attestation. Its ID differs from a change ID.
+
+If one session cost $2 and produced three changes for the same accepted task, count $2 once. If it also worked on checkout styling, flag the session as shared unless you have itemized usage. Treat missing cost as unknown. For resumed sessions, check coverage for overlap before adding totals.
+
+Pair spend with [accepted tasks and rework](/scenarios/measure-rework). Discuss outcomes by work type. Session cost alone cannot measure an individual developer's contribution.
 
 ## What Is an Attestation?
 
 When a supported agent session ends, Atomic attempts to create an attestation covering the changes that session actually recorded. The attestation aggregates data from the **provenance entries** embedded in each covered change:
 
-```
-Session: agent-ses_3781fc7a6ffet5c6r1ILy1BEbv
-  │
-  ├── Turn 1: Change ABCD23EF (provenance: claude-sonnet-4-5, 3.2k tokens, $0.04)
-  ├── Turn 2: Change DEFG45HJ (provenance: claude-sonnet-4-5, 5.1k tokens, $0.06)
-  └── Turn 3: Change JKLM67NP (provenance: claude-sonnet-4-5, 4.1k tokens, $0.05)
-                    │
-                    ▼
-              Attestation XMJZ3IPF
-                ├── Agent: OpenCode (anthropic)
-                ├── Session: agent-ses_3781fc...
-                ├── Models: claude-sonnet-4-5 (12.4k tokens, $0.15)
-                ├── Code: +116 lines, -8 lines
-                ├── Wall time: 3m 42s
-                └── Changes covered: ABCD23EF, DEFG45HJ, JKLM67NP
-```
+In this example, OpenCode used Claude Sonnet 4.5 for three turns. Attestation `XMJZ3IPF` covers all three changes from session `agent-ses_3781fc7a6ffet5c6r1ILy1BEbv`. The session took 3 minutes 42 seconds and added 116 lines while removing 8.
+
+| Turn | Change | Tokens | Cost |
+| --- | --- | --- | --- |
+| 1 | `ABCD23EF` | 3,200 | $0.04 |
+| 2 | `DEFG45HJ` | 5,100 | $0.06 |
+| 3 | `JKLM67NP` | 4,100 | $0.05 |
+| **Total** | **3 changes** | **12,400** | **$0.15** |
 
 ## Viewing Attestations
 

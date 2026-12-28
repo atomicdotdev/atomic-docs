@@ -247,18 +247,43 @@ The search-only API key is designed for browser use and is safe to include in th
 
 The crawler must target `https://docs.atomic.dev/` and should use Algolia's recommended Docusaurus v3 crawler configuration. After changing crawler or index settings, trigger a new crawl in the Algolia dashboard.
 
-## 📊 Analytics
+## Cross-site navigation in Cloudflare
 
-### Google Analytics
+The docs use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/).
+Check that the beacon runs once on each production hostname in the same Cloudflare
+account. When Cloudflare injects it at the edge, leave the docs bundle free of
+analytics scripts. Proxying traffic alone does not confirm Web Analytics coverage.
 
-Add to `docusaurus.config.ts`:
+In Web Analytics, select the destination site and filter **Referer** by the source
+host. Use **Path** to see where visitors landed.
 
-```typescript
-gtag: {
-  trackingID: 'G-XXXXXXXXXX',
-  anonymizeIP: true,
-}
+| Direction | Destination | Referring host |
+| --- | --- | --- |
+| Main site to docs | docs.atomic.dev | atomic.dev or www.atomic.dev |
+| Docs to main site | atomic.dev or www.atomic.dev | docs.atomic.dev |
+
+For a combined report, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`
+in the reporting shell. Use a [read-only Account Analytics token](https://developers.cloudflare.com/analytics/graphql-api/getting-started/authentication/api-token-auth/).
+Keep it out of the docs build, browser, and repository.
+
+```bash
+node scripts/cloudflare-navigation.mjs
 ```
+
+The default covers the last seven complete UTC days. To select an inclusive
+range, append two dates in YYYY-MM-DD format. The report queries the account's
+Web Analytics GraphQL dataset for visit totals and up to ten landing paths per
+host pair. Totals include destinations outside the top ten. Missing traffic on
+either site produces an error instead of a misleading zero.
+
+These are aggregate arrivals. A person can cross several times. A visit back to
+the main site can also start with a reader who arrived at the docs independently.
+Do not interpret the ratio as a return rate or as unique people. Blocked beacons
+and suppressed referrers can leave visits unattributed.
+
+Links to the main site retain `noopener` and use `referrerPolicy="strict-origin"`
+so only the docs origin travels with the request. Keep this behavior on new
+navigation links. Do not add campaign tags or visitor identifiers to internal links.
 
 ## 🧪 Testing
 

@@ -3,9 +3,13 @@ sidebar_position: 19
 title: server
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic server
 
 Manage named server profiles for Atomic Storage.
+
+<CommandReference name="server" />
 
 ## Synopsis
 

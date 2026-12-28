@@ -3,9 +3,13 @@ sidebar_position: 6
 title: tag
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic tag
 
 Manage tags (named state snapshots).
+
+<CommandReference name="tag" />
 
 ## Synopsis
 

@@ -1,16 +1,48 @@
 ---
-title: Review command reference
-description: "Use atomic review for current local review and explicit signed publication options."
+title: triage
+description: Compare a draft with its target, inspect the candidate set, and read a local review before insertion.
 ---
 
-# Review command reference
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
 
-The current command reference is [**`atomic review`**](review.md).
+# atomic triage
 
-Use that page for recorded change/turn/intent selection, single-view audits,
-`--from`/`--to` comparisons, terminal/JSON/offline HTML output, and the separate
-native `review publish` evaluation and signing commands. Local review is not signed approval;
-old promotion-report flags are not interchangeable with its options.
+See which changes a draft would bring into a target view and what the local review finds. Use [atomic review](review.md) for a single change, an intent, or a signed review decision.
 
-For a practical change-to-review and draft-to-shared workflow, see
-[Review the shape, not the diff](/guides/review-the-shape-not-the-diff).
+<CommandReference name="triage" />
+
+## 1. Select the source and target
+
+```bash
+atomic view list
+```
+
+The source defaults to the current view, marked with `*`. The target defaults to its parent. A root view has no parent. Specify a target with `--into` or choose a draft as the source. Replace `DRAFT` with the actual draft name below.
+
+## 2. Inspect the candidate set
+
+```bash
+atomic triage candidates DRAFT --into dev --json
+```
+
+Check `feature` and `target` first. Compare `only_in_feature` with the changes you intended to deliver. Investigate any `closure_additions` or `baggage` before deciding what to insert. A change can bring dependencies with it.
+
+## 3. Read the findings
+
+```bash
+atomic triage review DRAFT --into dev
+```
+
+For automation, request the structured report. For a shareable local file, choose an unused output path.
+
+```bash
+atomic triage review DRAFT --into dev --json
+```
+
+```bash
+atomic triage review DRAFT --into dev --html --output triage.html --no-open
+```
+
+The local report does not grant independent approval. The old `--attest` option is retired. Follow the [signed review workflow](review.md#publication) if required, then [preview the insertion](insert.md).
+
+For an example with a broken caller, follow [the shipping calculator walkthrough](/guides/review-the-shape-not-the-diff).

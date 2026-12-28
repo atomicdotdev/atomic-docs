@@ -3,12 +3,16 @@ sidebar_position: 17
 title: project
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic project
 
 Manage hosted Atomic Storage projects.
 
 A project maps to one Atomic repository on the server. Projects belong to a
 workspace and inherit the workspace as an access boundary.
+
+<CommandReference name="project" />
 
 ## Synopsis
 
@@ -60,8 +64,7 @@ atomic project list --server staging
 
 ## Initialize a local repository
 
-`project init` connects the current local repository to a hosted project and
-configures the remote URL.
+`project init` creates a **new** hosted project and adds `origin` to the current Atomic repository. Check `atomic remote -v` first if you already have a local repository.
 
 ```bash
 mkdir api && cd api
@@ -70,13 +73,7 @@ atomic project init api --workspace platform --kind rust --org acme
 atomic remote -v
 ```
 
-The name argument also accepts a `<workspace>/<project>` reference, so you can
-name the workspace inline instead of passing `--workspace` (an explicit
-`--workspace` still wins):
-
-```bash
-atomic project init platform/api --kind rust
-```
+For an **existing** project, copy the VCS URL from `atomic project show platform/api --org acme`. Use [clone](clone.md) for a new working directory or [remote add](remote.md) for an existing repository without an origin.
 
 The remote URL has this shape:
 
@@ -86,9 +83,9 @@ https://acme.atomic.storage/workspaces/platform/projects/api/code
 
 ## Visibility
 
-Project visibility is checked together with workspace visibility.
+For project discovery, check both the workspace and project visibility. The table assumes a caller with no additional grants. Keep both settings private for internal work.
 
-| Workspace | Project | Non-member can read? |
+| Workspace | Project | Publicly discoverable? |
 | --- | --- | --- |
 | public | public | yes |
 | public | private | no |

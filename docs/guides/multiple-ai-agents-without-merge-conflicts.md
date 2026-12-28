@@ -1,5 +1,5 @@
 ---
-title: "How to Run Multiple AI Coding Agents Without Merge Conflicts"
+title: "How do I run multiple coding agents in parallel without merge conflicts?"
 description: "How to isolate multiple AI coding agents with copy-on-write sandboxes, draft views, scoped ownership, and previewed integration."
 keywords:
   - multiple AI coding agents
@@ -10,9 +10,15 @@ keywords:
 sidebar_position: 8
 ---
 
-# How to Run Multiple AI Coding Agents Without Merge Conflicts
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
+
+# How do I run multiple coding agents in parallel without merge conflicts?
 
 Use `atomic sandbox create --from` to give each file-writing agent a copy-on-write working tree and its own draft view, then partition ownership, preview every insertion, and integrate through one current target view. No VCS can guarantee zero conflicts when agents make incompatible edits, but filesystem isolation plus selective, dependency-aware promotion prevents avoidable collisions and surfaces genuine conflicts earlier.
+
+<Scenario topic="multiple-ai-agents-without-merge-conflicts" />
+
+[All scenarios](/scenarios) · [Merging and conflicts](/concepts/dual-layer-diff) · [`atomic sandbox create` reference](/commands/sandbox)
 
 ## What kind of isolation does each agent need?
 
@@ -31,10 +37,12 @@ A draft view is a change-set filter over the repository graph; by itself, it doe
 Partition by stable ownership boundaries, not by an arbitrary number of prompts. Inspect entities and dependencies before assigning tasks:
 
 ```bash
-atomic vault query entities <PATH>
-atomic vault query neighbors file:<PATH>
-atomic vault query code "<SYMBOL_OR_PATTERN>"
+atomic query entities <PATH>
+atomic query search "<PATH>" --kind 'https://atomic.dev/ns/workflow#File'
+atomic query code "<SYMBOL_OR_PATTERN>"
 ```
+
+Copy the full resource ID from the result for [a two-hop query](/getting-started/querying-the-graph#3-follow-the-relationships).
 
 Prefer assignments such as “authentication validator and its tests” over “half of the authentication feature.” Give one agent ownership of shared coordination files such as schemas, public interfaces, migrations, generated manifests, or dependency lockfiles.
 
@@ -141,7 +149,7 @@ atomic conflicts --short
 atomic status --short
 ```
 
-Do not hide a conflict by letting a later agent overwrite one side. Preserve both candidate changes long enough for a reviewer to understand the disagreement. See [Merging and Conflicts](/concepts/merging-and-conflicts) for Atomic's conflict guarantees and resolution model.
+Do not hide a conflict by letting a later agent overwrite one side. Preserve both candidate changes long enough for a reviewer to understand the disagreement. See [Merging and Conflicts](/concepts/dual-layer-diff#how-merging-works) for Atomic's conflict guarantees and resolution model.
 
 ## Can this guarantee conflict-free work at any scale?
 

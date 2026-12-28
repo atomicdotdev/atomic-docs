@@ -1,37 +1,61 @@
 ---
 sidebar_position: 2
 title: Self-Hosting
+description: Self-hosting is available in Beta only to Founding Teams. Learn what runs locally and how to plan a deployment on your own infrastructure.
 ---
+
+import {StorageWalkthrough} from '@site/src/components/PatchStory/Teams';
 
 # Self-Hosting
 
-Atomic is available today as a hosted service through
-[Atomic Storage](https://atomic.storage/?utm_source=docs.atomic.dev&utm_medium=docs&utm_campaign=self-hosting), and that is the recommended way to run
-Atomic for your team: we handle the storage, availability, and upgrades while
-you focus on your code and your agents.
+You can record changes locally and share them through [Atomic Storage](https://atomic.storage/). Self-hosting is available in Beta only to [Founding Teams](https://atomic.dev/founding/).
 
-We **do not currently offer a self-hosting package** for the Atomic server,
-except to our [founding teams](https://atomic.dev/founding/?utm_source=docs.atomic.dev&utm_medium=docs&utm_campaign=self-hosting).
+<StorageWalkthrough />
 
-## Founding teams
+## 1. Work locally
 
-Founding teams get early access to — and a voice in — the Atomic platform,
-including deployment options that are not yet generally available. If running
-Atomic inside your own infrastructure matters to your team, this is the place to
-start.
+Installing the CLI gives you a local repository. You can record changes, inspect history, and work in draft views without provisioning a shared server. Try this in a new directory.
 
-[Join as a founding team](https://atomic.dev/founding/?utm_source=docs.atomic.dev&utm_medium=docs&utm_campaign=self-hosting) and tell us what you
-need. We work directly with founding teams to shape the platform around their
-real requirements, so the more you tell us about your deployment constraints —
-compliance, network isolation, existing infrastructure — the better.
+```bash
+atomic init local-demo
+cd local-demo
+atomic status
+atomic remote -v
+```
 
-## Explore options
+Look for the shared view and the remote status in the output.
 
-Want to know whether a self-hosted or dedicated deployment fits your team?
-Sign up at [atomic.dev/founding](https://atomic.dev/founding/?utm_source=docs.atomic.dev&utm_medium=docs&utm_campaign=self-hosting) and we'll
-follow up to explore the options with you.
+```text
+On view dev
+```
 
-## See also
+```text
+No remotes configured. Use 'atomic remote add <name> <url>' to add one.
+```
 
-- [Team Collaboration Overview](/teams/overview)
-- [Installation](/getting-started/installation)
+An empty remote list is expected. To record changes, [create a signing identity](/getting-started/quick-start#2-create-your-identity). When you want others to pull your work, [connect the repository to a hosted project](/teams/overview).
+
+## 2. Check the server and remote
+
+A [server profile](/commands/server) tells the CLI which existing service to contact and which identity to use. You can inspect the active profile and the current repository's remotes separately.
+
+```bash
+atomic server show
+atomic remote -v
+```
+
+The profile selects the service for management commands. A remote identifies the repository used for push and pull. Adding a profile neither provisions a server nor moves an existing repository.
+
+## 3. Review your deployment requirements
+
+Before connecting a remote or enabling an agent integration, document the boundaries your team needs to enforce.
+
+| Question | Include in your deployment request |
+| --- | --- |
+| What must stay inside your environment? | Source, prompts, agent session records, memories, and review evidence |
+| Which services can the client reach? | Approved networks, identity providers, and model endpoints |
+| Who operates the service? | Responsibility for upgrades, backups, recovery, and access reviews |
+
+An agent can communicate with its model provider independently of the repository remote. Review that connection separately.
+
+[Contact the Founding Teams program](https://atomic.dev/founding/?utm_source=docs.atomic.dev&utm_medium=docs&utm_campaign=self-hosting) to discuss your requirements and confirm available deployment options before planning a rollout.

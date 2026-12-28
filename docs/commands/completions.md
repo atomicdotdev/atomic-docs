@@ -3,6 +3,8 @@ sidebar_position: 1
 title: Shell Completions
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic completions
 
 Enable tab-completion for the `atomic` CLI in your shell. Completion works in
@@ -18,6 +20,8 @@ two layers:
 The dynamic engine also completes subcommands and flags, so if you enable it you
 get everything in one step. zsh is the primary target below; other shells are
 covered at the end.
+
+<CommandReference name="completions" />
 
 ## Quick start (zsh)
 
@@ -173,4 +177,4 @@ shell. If you used the static script, regenerate it:
 - [`atomic insert`](./insert.md) — the command whose `view`/`change` arguments
   benefit most from value completion
 - [`atomic view`](./view.md) — manage the views that complete under `insert view`
-- [Installation](../getting-started/installation.md) — install the CLI
+- [Installation](/getting-started/quick-start#1-install-atomic) — install the CLI

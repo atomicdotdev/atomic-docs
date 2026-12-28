@@ -3,13 +3,15 @@ sidebar_position: 16
 title: workspace
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic workspace
 
 Manage Atomic Storage workspaces.
 
-A workspace groups related projects inside an organization. Workspace visibility
-is an access boundary: a public project inside a private workspace is still not
-readable by non-members.
+A workspace groups related projects inside an organization. Use private visibility for both the workspace and its projects when setting up internal work.
+
+<CommandReference name="workspace" />
 
 ## Synopsis
 
@@ -20,7 +22,9 @@ atomic workspace show <SLUG> [--org <ORG>] [--format table|json]
 atomic workspace set <SLUG> [--no-verify] [--org <ORG>]
 atomic workspace update <SLUG> [--name <NAME>] [--description <TEXT>] [--visibility private|public] [--org <ORG>]
 atomic workspace delete <SLUG> --force [--org <ORG>]
-atomic workspace grant <list|add|remove> <SLUG> [--team <TEAM>|--user <USER>] [--permission <PERM>] [--org <ORG>]
+atomic workspace grant list <SLUG> [--org <ORG>]
+atomic workspace grant add <SLUG> (--team <TEAM>|--user <UUID>) --permission <PERM> [--org <ORG>]
+atomic workspace grant remove <SLUG> (--team <TEAM>|--user <UUID>) [--org <ORG>]
 ```
 
 :::note Org resolution
@@ -38,8 +42,6 @@ atomic workspace create platform --visibility private --org acme
 atomic workspace create open-source --visibility public --org acme
 atomic workspace list --org acme
 atomic workspace show platform --org acme
-atomic workspace update platform --visibility public --org acme
-atomic workspace delete platform --force --org acme
 ```
 
 ## Default workspace per organization
@@ -103,11 +105,10 @@ that has not yet been provisioned).
 
 | Visibility | Meaning |
 | --- | --- |
-| `private` | Only identities with organization or explicit workspace access can read it |
+| `private` | Organization owners and admins have access. Ordinary members need a direct or team grant. |
 | `public` | Non-members can read workspace metadata and public projects inside it |
 
-A public workspace does not make private projects public. A private workspace
-blocks non-member access even to projects marked public.
+A public workspace does not make private projects public. Check project access separately with the intended identity.
 
 ## Grants
 
@@ -120,8 +121,11 @@ atomic workspace grant list platform --org acme
 
 # Grant a team write access
 atomic workspace grant add platform --team engineering --permission write --org acme
+```
 
-# Revoke a team's access
+To revoke that grant later, run the following command.
+
+```bash
 atomic workspace grant remove platform --team engineering --org acme
 ```
 
@@ -131,8 +135,8 @@ atomic workspace grant remove platform --team engineering --org acme
 | --- | --- |
 | `<SLUG>` | Workspace slug (required) |
 | `--team <TEAM>` | Grant/revoke for a team (resolved to a UUID via the server) |
-| `--user <USER>` | Grant/revoke for a user |
-| `--permission <PERM>` | Permission level to grant (e.g. `read`, `write`); required for `add` |
+| `--user <USER>` | Identity UUID from `atomic org member list --format json` |
+| `--permission <PERM>` | One of `read`, `write`, or `admin` for `add` |
 | `--org <ORG>` | Organization override |
 | `--format table\|json` | Output format for `grant list` |
 

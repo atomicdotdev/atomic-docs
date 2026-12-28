@@ -3,14 +3,22 @@ sidebar_position: 2
 title: Repository Management
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # Repository Management
 
 Commands for creating, cloning, and managing Atomic repositories.
+
+<CommandReference name="repository-management" />
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
+| [`repo`](repo.md) | Inspect local project identity |
+| [`git`](git.md) | Import history or publish to Git |
+| [`git shim`](git-shim.md) | Coordinate a colocated Git checkout |
+| [`update`](update.md) | Check the CLI upgrade path |
 | [`init`](init.md) | Initialize a new Atomic repository |
 | [`clone`](clone.md) | Clone an existing repository from a remote |
 | [`restore`](restore.md) | Restore working copy to the last recorded state |
@@ -46,25 +54,26 @@ This creates the `.atomic/` directory structure:
 
 ```bash
 # Clone a repository
-atomic clone https://api.atomic.dev/acme/platform/core/code
+atomic clone https://acme.atomic.storage/workspaces/platform/projects/core/code
 
 # Clone into a specific directory
-atomic clone https://api.atomic.dev/acme/platform/core/code myproject
+atomic clone https://acme.atomic.storage/workspaces/platform/projects/core/code myproject
 ```
 
 ## Restoring the Working Copy
 
 The `restore` command discards uncommitted changes and restores the working copy to the last recorded state (the legacy name `reset` still works as an alias):
 
+Preview the file first and check for any edits you want to keep.
+
 ```bash
-# Discard all uncommitted changes
-atomic restore --force
+atomic restore --dry-run src/main.rs
+```
 
-# Restore specific files
+To discard the unrecorded edits in that file, run the following command.
+
+```bash
 atomic restore src/main.rs
-
-# Preview what would be restored
-atomic restore --dry-run
 ```
 
 ## Splitting Views

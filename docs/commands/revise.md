@@ -3,9 +3,13 @@ sidebar_position: 11
 title: revise
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic revise
 
 Revise a change in-place without losing its position in the view.
+
+<CommandReference name="revise" />
 
 ## Synopsis
 

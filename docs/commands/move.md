@@ -2,30 +2,39 @@
 title: move
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic move
 
 Move or rename files in the repository.
 
-## Synopsis
+<CommandReference name="move" />
+
+## Preview a rename
+
+From the repository root, check what will move. Replace `old-name.rs` with a tracked file in your project.
 
 ```bash
-atomic move <SOURCE> <DESTINATION>
+atomic move --dry-run old-name.rs new-name.rs
 ```
 
-## Description
+If the destination is an existing untracked file, choose another name or back it up first. The `--force` option overwrites that file on disk.
 
-The `move` command moves or renames tracked files while preserving their history.
-
-## Examples
+## Rename and verify
 
 ```bash
-# Rename a file
 atomic move old-name.rs new-name.rs
+atomic status
+```
 
-# Move to directory
+Check both paths in [status](/commands/status). If the rename is the only pending edit you want to share, [record the change](/commands/record).
+
+```bash
+atomic record -m "Rename old-name.rs to new-name.rs"
+```
+
+To move a tracked file into an existing directory, include the filename in the destination path.
+
+```bash
 atomic move file.txt src/file.txt
 ```
-
-## Documentation Status
-
-⚠️ **Needs expansion from source code.**

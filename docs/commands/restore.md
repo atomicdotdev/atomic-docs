@@ -3,6 +3,8 @@ sidebar_position: 14
 title: restore
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic restore
 
 Restore the working copy to the last recorded state.
@@ -17,6 +19,8 @@ an alias, so existing scripts keep running, but `atomic restore` is the
 canonical name. Switching views is a separate command — see
 [`atomic view switch`](./view.md).
 :::
+
+<CommandReference name="restore" />
 
 ## Synopsis
 

@@ -3,9 +3,13 @@ sidebar_position: 9
 title: insert
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic insert
 
 Insert changes into a view.
+
+<CommandReference name="insert" />
 
 ## Synopsis
 
@@ -22,7 +26,7 @@ atomic insert preview <SOURCE> [OPTIONS]
 
 The `insert` command adds change references to a view's `VIEW_CHANGES`, making those changes visible through the view's filter. This is Atomic's mechanism for incorporating changes — whether from another view in the same repository or received from a remote.
 
-**Key concept:** Because all edges are already stored in the canonical GRAPH, insert is an **O(1) metadata operation** per change. It only writes entries to `VIEW_CHANGES` — no edge copying is needed. Atomic automatically computes and inserts the full transitive dependency closure so the view remains consistent.
+For a local insert, Atomic can reuse graph operations already in the repository. By default it resolves the selected changes and their dependencies, checks what the target already contains, and adds missing changes in dependency order. See the [interactive insert example](/#how-does-an-insert-work).
 
 :::tip Tab-completion
 With [shell completions](./completions.md) enabled, `atomic insert view <TAB>` completes live **view names** and `atomic insert change <TAB>` completes recent **change hashes** (annotated with their commit messages).
@@ -49,7 +53,7 @@ This inverts the direction of `atomic insert <hash>` (which brings a change *int
 
 | Option | Description |
 |--------|-------------|
-| `--to <VIEW>` | Target view to promote into (default: the current view's parent). Alias: `--to-view`. |
+| `--to <VIEW>` | Target for promotion. The canonical flag here is `--view`. The target defaults to the parent. |
 | `-n`, `--dry-run` | Show what would be inserted without inserting. |
 | `--confirm` | Skip the confirmation prompt when promoting between two **shared** views. |
 | `--allow-conflicts` | Allow conflicts during insert. |
@@ -73,7 +77,11 @@ atomic insert --confirm
 
 ## Insert a single change (`<CHANGE>`)
 
-The hash of a change to insert into the current view (or `--view`). Accepts a full hash (53 characters) or an abbreviated prefix (minimum 2 characters).
+:::warning Single-change dry run
+On development build `0.24.0 (90dffc21482a-dirty)`, `atomic insert HASH --view release --dry-run` modified the target view during testing. Inspect dependencies with `atomic change HASH --show-deps` before inserting. Treat a single-hash insert as a write even with `--dry-run`.
+:::
+
+Select one change by hash. Its dependencies must already be visible in the target or available to insert alongside it. By default, Atomic brings in missing prerequisites and leaves unrelated changes behind. The target defaults to the current view. Accepts a full hash (53 characters) or an abbreviated prefix (minimum 2 characters).
 
 ```bash
 # Full hash
@@ -92,7 +100,7 @@ Options: `--view <VIEW>` (alias `--to`), `--deps` (on by default), `--allow-conf
 
 ### `view` — Insert all changes from another view
 
-Inserts every change present in a source view that is missing from the target view. (Formerly `from-view`, which is kept as an alias.)
+Selects every change in the source view and, by default, the union of their dependency closures. Atomic applies prerequisites before dependent changes and skips changes the target already has.
 
 ```bash
 atomic insert view <SOURCE> [OPTIONS]
@@ -204,25 +212,9 @@ atomic review --from feature-auth --to dev --html
 atomic insert preview feature-auth --to dev
 ```
 
-If an applicable native review decision has been published, shared insertion
-revalidates its exact source/target state, membership and change closure, current
-intent context, signature/trust, and all issue dispositions before mutation.
-A valid `accepted_degradation` disposition can permit knowingly risky code while
-the attested evidence remains `not_ready`. The outcome surfaces the accepted debt,
-and insertion operation evidence retains the decision hash. An explicitly
-`not_ready`, stale, tampered, untrusted, or incomplete decision refuses insertion.
+Compare the preview with the approved scope. A full view insert includes every change in the view and its dependency closure. If the draft changes after review, check the new scope before proceeding. Keep exported reports outside the working copy.
 
-Hash/tag/cherry-pick forms are not a way around a known decision. With no
-applicable native decision, existing provenance policy remains in force; native
-publication does not retroactively claim all historical code was reviewed.
-`preview`/`--dry-run` show the planned changes, not proof that authority or
-working-copy checks will pass. Original provenance, dependency and conflict rules
-still apply, and report exports should stay outside the working copy.
-
-Publication never inserts automatically. Follow
-[Evaluate and publish a review](/guides/publish-evaluated-review) for the separate
-inspect → evaluate → attest → insert workflow; `--yes` on publication only
-confirms an explicit evaluation, not a blanket waiver.
+For a signed decision, [open a review for the source intent](/guides/publish-evaluated-review). Approval and insertion are separate operations. A successful preview does not guarantee that permission, conflict, or working-copy checks will pass during insertion.
 
 ## Examples
 
@@ -238,7 +230,7 @@ atomic insert              # promote them into dev
 
 ```bash
 # Create a feature view as a draft off dev
-atomic view create feature-auth --draft --parent dev
+atomic view create feature-auth --draft --parent dev --switch
 
 # ... do work and record changes on feature-auth ...
 
@@ -277,7 +269,7 @@ Insert is fundamentally different from Git's merge or cherry-pick:
 | Aspect | Git Merge/Cherry-Pick | Atomic Insert |
 |--------|----------------------|---------------|
 | **Data copied** | Diffs are replayed | No data copied — edges already in GRAPH |
-| **Cost** | O(diff size) | O(1) per change (metadata only) |
+| **Cost** | O(diff size) | Depends on missing changes, validation and materialization |
 | **Dependencies** | Manual (conflicts if missing) | Automatic transitive closure |
 | **Source modified** | Cherry-pick doesn't modify source | Source view is never modified |
 | **Conflicts** | Common with cherry-pick | Only when changes are truly incompatible |

@@ -3,9 +3,13 @@ sidebar_position: 2
 title: init
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic init
 
 Initialize a new Atomic repository in the current or specified directory.
+
+<CommandReference name="init" />
 
 ## Synopsis
 
@@ -15,115 +19,52 @@ atomic init [OPTIONS] [PATH]
 
 ## Description
 
-The `init` command creates a new Atomic repository by setting up the necessary directory structure and database files. This includes:
-
-- Creating a `.atomic` directory with the pristine database
-- Initializing a default view (usually named "main")
-- Creating an `.ignore` file based on the project kind (if specified)
-- Setting up the repository configuration
-
-Unlike some version control systems, `atomic init` creates a fully functional distributed repository with no dependency on a central server.
+Run `atomic init` in an existing directory or supply the name of a new one. If a hosted project already has history, use [atomic clone](clone.md).
 
 ## Options
 
-### `--view <NAME>`
+| Option | Effect |
+| --- | --- |
+| `-s`, `--view <VIEW>` | Set the initial view. The default is `dev`. |
+| `-k`, `--kind <KIND>` | Choose a template for `.atomicignore`, such as `rust`, `node`, or `python`. |
+| `--vault` | Initialize the project knowledge store. This is the current default. |
+| `--no-vault` | Skip Vault initialization. You can run [atomic vault init](vault.md) later. |
+| `--adopt-git` | Bootstrap a Git checkout with a verified binding for HEAD. Requires `--binding-key-file`. |
+| `--binding-key-file <PATH>` | Supply a signing key file for the bootstrap binding. Keep it outside the repository. |
 
-Set the name of the initial view. If not specified, defaults to `"main"`.
-
-```bash
-atomic init --view develop
-```
-
-### `-k, --kind <KIND>`
-
-Specify the project kind to automatically configure the `.ignore` file with appropriate patterns. Atomic supports various project types:
-
-- `rust` - Rust projects (ignores `target/`, `Cargo.lock` for libraries, etc.)
-- `node` - Node.js projects (ignores `node_modules/`, etc.)
-- `python` - Python projects (ignores `__pycache__/`, `*.pyc`, etc.)
-
-```bash
-atomic init --kind rust
-```
-
-### `[PATH]`
-
-The directory path where the repository should be initialized. If not specified, initializes in the current directory.
-
-```bash
-atomic init /path/to/project
-atomic init .
-atomic init myproject
-```
+For Git history without a verified binding, see [Git Fundamentals and Import](/getting-started/migrating-from-git).
 
 ## Examples
 
-### Initialize in Current Directory
+Start in a directory where `shop` does not exist.
 
 ```bash
-atomic init
+atomic init shop
+cd shop
+atomic status
+atomic view list
 ```
 
-Creates a new repository in the current directory with default settings (view named "main").
+Look for `dev` as the current view. Vault initialization can record defaults before you add your first file.
 
-### Initialize with Custom View Name
+For a separate Rust project with a custom starting view, run this from the parent directory.
 
 ```bash
-atomic init --view develop
+atomic init --view develop --kind rust inventory
 ```
-
-Creates a repository with the initial view named "develop" instead of "main".
-
-### Initialize a Rust Project
-
-```bash
-atomic init --kind rust myproject
-```
-
-Creates a new repository in the `myproject` directory with Rust-specific ignore patterns.
-
-### Initialize with All Options
-
-```bash
-atomic init --view main --kind rust ~/projects/new-app
-```
-
-Creates a Rust project repository at `~/projects/new-app` with the "main" view.
 
 ## Repository Structure
 
-After running `atomic init`, your directory will contain:
-
-```
-.atomic/
-├── pristine/          # redb database for repository state
-├── config.toml        # Repository-specific configuration
-└── changes/           # Directory for change files (created on first record)
-
-.ignore                # Ignore patterns (if --kind was specified)
-```
-
-## Notes
-
-- **Idempotency**: Running `init` in a directory that already contains a `.atomic` folder will result in an error.
-- **Working Copy**: The working copy (your actual files) remains unchanged by `init`. Use `atomic add` to start tracking files.
-- **Distributed**: Every Atomic repository is complete and independent. There's no concept of a "central" repository.
-- **View**: The initial view represents your main line of development. You can create additional views later with `atomic view create`.
+| Path | Purpose |
+| --- | --- |
+| `.atomic/atomic.redb` | Local repository database |
+| `.atomic/config.toml` | Repository settings |
+| `.atomicignore` | Ignore rules for the working copy |
+| `.vault/` | Project knowledge files when Vault is enabled |
 
 ## Configuration
 
-After initialization, you can configure the repository by editing `.atomic/config.toml`:
-
-```toml
-[author]
-username = "username"
-display_name = "Your Name"
-
-[remote "origin"]
-ssh = "ssh://user@host/path/to/repo"
-```
-
-Or use the global configuration at `~/.config/atomic/config.toml`.
+Use [atomic identity whoami](identity.md) to check the signing identity and [atomic remote](remote.md) to configure a remote. [Your First Repository](/getting-started/first-repository) walks through recording a README and pushing it to Atomic Storage.
 
 ## See Also
 

@@ -3,9 +3,13 @@ sidebar_position: 5
 title: clone
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic clone
 
 Clone a hosted Atomic repository into a new local directory.
+
+<CommandReference name="clone" />
 
 ## Synopsis
 

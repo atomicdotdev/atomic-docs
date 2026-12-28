@@ -2,9 +2,13 @@
 title: conflicts
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic conflicts
 
 List the files in a conflicted state on the current view.
+
+<CommandReference name="conflicts" />
 
 ## Synopsis
 
@@ -18,7 +22,7 @@ When a merge (`atomic insert`, a view switch, or a pull) produces a real conflic
 
 This complements [`atomic status`](./status.md), which flags conflicted files with a `C` code. Use `status` for the overall picture and `conflicts` when you want the specifics.
 
-A file is listed **only while its on-disk content still carries conflict markers** — the same honesty rule `status` follows. Once you resolve the markers and [`record`](./record.md), the file disappears from both. This is part of Atomic's guarantee that a conflict is never hidden (see [Merging & Conflicts](../concepts/merging-and-conflicts.md)).
+A file is listed **only while its on-disk content still carries conflict markers** — the same honesty rule `status` follows. Once you resolve the markers and [`record`](./record.md), the file disappears from both. This is part of Atomic's guarantee that a conflict is never hidden (see [Merging & Conflicts](/concepts/dual-layer-diff#seeing-conflicts)).
 
 This command is read-only.
 
@@ -106,7 +110,7 @@ The `<kind>` field reports why the region is conflicted:
 
 ## See Also
 
-- [Merging & Conflicts](../concepts/merging-and-conflicts.md) — how conflicts arise, are surfaced, and resolved
+- [Merging & Conflicts](/concepts/dual-layer-diff#seeing-conflicts) — how conflicts arise, are surfaced, and resolved
 - [`atomic status`](./status.md) — see conflicted files (`C`) alongside other changes
 - [`atomic record`](./record.md) — record a resolution
 - [`atomic insert`](./insert.md) — the merge operation that can produce conflicts

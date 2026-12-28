@@ -1,5 +1,5 @@
 ---
-title: "How to Find the Root Cause of a Bug an AI Agent Introduced"
+title: "How do I find the root cause of a bug an AI agent introduced?"
 description: "A change-first workflow for locating the introducing hunk, proving causation, and tracing AI provenance without guessing authorship from a file path."
 keywords:
   - AI agent bug root cause
@@ -10,9 +10,15 @@ keywords:
 sidebar_position: 7
 ---
 
-# How to Find the Root Cause of a Bug an AI Agent Introduced
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
+
+# How do I find the root cause of a bug an AI agent introduced?
 
 Find the root cause by reproducing the symptom, identifying the exact change that first introduced the faulty behavior, inspecting its hunks, and then tracing that change's provenance. Do not infer authorship or causation merely because an AI agent touched the same path; path history provides candidates, while the introducing change and trace provide evidence.
+
+<Scenario topic="root-cause-ai-agent-bug" />
+
+[All scenarios](/scenarios) · [Inspect hunks](/concepts/hunks-edit-replacement) · [`atomic blame` reference](/commands/blame)
 
 ## What evidence should you collect first?
 
@@ -43,10 +49,12 @@ atomic log --path <PATH>
 Then narrow by code structure and relationships:
 
 ```bash
-atomic vault query entities <PATH>
-atomic vault query code "<SYMBOL_OR_PATTERN>"
-atomic vault query neighbors file:<PATH>
+atomic query entities <PATH>
+atomic query code "<SYMBOL_OR_PATTERN>"
+atomic query search "<PATH>" --kind 'https://atomic.dev/ns/workflow#File'
 ```
+
+Copy the full resource ID from the result for [a two-hop query](/getting-started/querying-the-graph#3-follow-the-relationships).
 
 Path history answers “which changes touched this file?” It does not answer “which change caused this bug?” A later formatting edit, test addition, or unrelated AI session may touch the path without introducing the failure.
 
@@ -102,7 +110,7 @@ After identifying the likely introducing hash, read its embedded provenance bloc
 ```bash
 atomic change <HASH>
 atomic provenance trace <HASH>
-atomic vault query neighbors change:<HASH>
+atomic query search "<HASH>"
 ```
 
 The trace can connect the change to its goal, exploration, edit activity, verification, and session records. List attestations covering the affected view, then inspect the relevant artifact by its own hash:

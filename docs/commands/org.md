@@ -3,14 +3,17 @@ sidebar_position: 15
 title: org
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic org
 
 Manage Atomic Storage organizations and organization members.
 
 Organizations are the top-level collaboration boundary for hosted Atomic
 projects. An organization owns workspaces, projects, teams, and membership.
-Management commands authenticate with your current default identity; `--org`
-selects the organization domain/subdomain to operate on.
+Management commands use the identity bound to the active [server profile](server.md), falling back to the global default identity. Use `--org` to select the organization for a command.
+
+<CommandReference name="org" />
 
 ## Synopsis
 
