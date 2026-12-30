@@ -1,7 +1,10 @@
 ---
 sidebar_position: 2
 title: memory
+description: Record decisions, constraints, and lessons in Atomic Vault so future agents can find and reuse them.
 ---
+
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
 
 # atomic memory
 
@@ -14,6 +17,8 @@ Memories keep the **signal-to-noise ratio high**: a durable insight from a
 session (why an approach was chosen, a corrective lesson, a discovered
 constraint) is captured once, linked to its source, and becomes queryable
 through the knowledge graph.
+
+<CommandReference name="memory" />
 
 ## Synopsis
 

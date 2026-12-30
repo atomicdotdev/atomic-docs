@@ -124,7 +124,7 @@ import TabItem from '@theme/TabItem';
 
 [docs.atomic.dev](https://docs.atomic.dev) is hosted on Netlify, separately from the `atomic.dev` marketing site. Netlify deploys the `release` branch from the repository root. [`netlify.toml`](netlify.toml) sets Node 22, runs `npm run build`, and publishes `build/`, including `llms-full.txt`.
 
-When checking a deploy, open `/getting-started/installation` directly, confirm a missing URL returns HTTP 404 with the branded page, and check `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/llms-full.txt`. Do not add a catch-all rewrite to `index.html`: Docusaurus generates static pages and a `404.html`.
+When checking a deploy, open `/getting-started/quick-start` directly, confirm a missing URL returns HTTP 404 with the branded page, and check `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/llms-full.txt`. Do not add a catch-all rewrite to `index.html`: Docusaurus generates static pages and a `404.html`.
 
 ## 🎨 Customization
 
@@ -179,31 +179,43 @@ The search-only API key is designed for browser use and is safe to include in th
 
 The crawler must target `https://docs.atomic.dev/` and should use Algolia's recommended Docusaurus v3 crawler configuration. After changing crawler or index settings, trigger a new crawl in the Algolia dashboard.
 
-## 📊 Analytics
+## Cross-site navigation in Cloudflare
 
-The docs load one GA4 property (`G-NWP8LGDP27`) and one AttriFast site from
-the `scripts` entries in `docusaurus.config.ts`. The GA4 bootstrap that runs
-before them lives in `src/analytics/docs-analytics.js` and is inlined into
-every page's `<head>`. It:
+The docs use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/).
+Check that the beacon runs once on each production hostname in the same Cloudflare
+account. When Cloudflare injects it at the edge, leave the docs bundle free of
+analytics scripts. Proxying traffic alone does not confirm Web Analytics coverage.
 
-- disables GA4 on any host other than `docs.atomic.dev`, so local servers and
-  previews never report to production (events still appear in
-  `window.dataLayer` and the browser console);
-- reads the two-minute `atomic_docs_handoff` cookie that atomic.dev sets when a
-  visitor who accepted analytics there follows a Docs or Get started CTA, and
-  adds `cta_type`, `placement`, `entry_source`, `entry_medium`,
-  `entry_campaign`, and `entry_page` to that landing `page_view` only;
-- sends `cta_click` (`cta_type: founding_team`, `placement`) for links to
-  `https://atomic.dev/founding/`.
+In Web Analytics, select the destination site and filter **Referer** by the source
+host. Use **Path** to see where visitors landed.
 
-Link to atomic.dev pages without UTM parameters: they would replace the
-visitor's original campaign on atomic.dev. Links to Atomic's own sites keep the
-referrer instead (`rel="noopener"`, not Docusaurus's default
-`noopener noreferrer`): markdown links through `src/theme/MDXComponents/A`, and
-navbar and footer items through `rel: ownSiteRel` in `docusaurus.config.ts`.
-atomic.dev then records a visit from the docs, but only when the visitor has no
-other source stored. Run `npm test` after `npm run build` to check the bootstrap
-and the built pages.
+| Direction | Destination | Referring host |
+| --- | --- | --- |
+| Main site to docs | docs.atomic.dev | atomic.dev or www.atomic.dev |
+| Docs to main site | atomic.dev or www.atomic.dev | docs.atomic.dev |
+
+For a combined report, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`
+in the reporting shell. Use a [read-only Account Analytics token](https://developers.cloudflare.com/analytics/graphql-api/getting-started/authentication/api-token-auth/).
+Keep it out of the docs build, browser, and repository.
+
+```bash
+node scripts/cloudflare-navigation.mjs
+```
+
+The default covers the last seven complete UTC days. To select an inclusive
+range, append two dates in YYYY-MM-DD format. The report queries the account's
+Web Analytics GraphQL dataset for visit totals and up to ten landing paths per
+host pair. Totals include destinations outside the top ten. Missing traffic on
+either site produces an error instead of a misleading zero.
+
+These are aggregate arrivals. A person can cross several times. A visit back to
+the main site can also start with a reader who arrived at the docs independently.
+Do not interpret the ratio as a return rate or as unique people. Blocked beacons
+and suppressed referrers can leave visits unattributed.
+
+Links to the main site retain `noopener` and use `referrerPolicy="strict-origin"`
+so only the docs origin travels with the request. Keep this behavior on new
+navigation links. Do not add campaign tags or visitor identifiers to internal links.
 
 ## 🧪 Testing
 

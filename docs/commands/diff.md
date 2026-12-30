@@ -3,9 +3,13 @@ sidebar_position: 8
 title: diff
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic diff
 
 Show differences in the working copy.
+
+<CommandReference name="diff" />
 
 ## Synopsis
 

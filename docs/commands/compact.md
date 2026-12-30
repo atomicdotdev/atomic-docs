@@ -3,11 +3,15 @@ sidebar_position: 33
 title: compact
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic compact
 
 Reclaim unused space in the repository database. Introduced in Atomic 0.20.0.
 
 > **Verified against CLI 0.20.0.**
+
+<CommandReference name="compact" />
 
 ## Synopsis
 

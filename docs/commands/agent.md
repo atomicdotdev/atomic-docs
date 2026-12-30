@@ -3,9 +3,13 @@ sidebar_position: 18
 title: agent
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic agent
 
 Manage AI agent integration for automatic turn-level recording with full provenance.
+
+<CommandReference name="agent" />
 
 ## Synopsis
 
@@ -376,38 +380,37 @@ atomic agent explain <session-id> --all --save
 
 ### Review agent work before promoting
 
+Find the generated draft in the view list. Its default name follows `word-word-number`, for example `quiet-river-42`. The asterisk marks the current view. Use the actual draft name in place of `DRAFT`.
+
 ```bash
-# See what the agent changed on its isolated view
-atomic log --view agent-ses_3781fc...
-
-# Insert specific changes into your view
-atomic insert <change-hash> --to dev
-
-# Clean up the agent view (--force: uninserted changes would be orphaned,
-# and there is no terminal to confirm)
-atomic view delete agent-ses_3781fc... --force
+atomic view list
 ```
+
+```bash
+atomic log --view DRAFT --short
+atomic review --from DRAFT --to dev
+atomic insert preview DRAFT --to dev
+```
+
+Check the candidate changes and dependencies. Follow [AI Agent Workflows](/getting-started/ai-agent-workflows#5-share-the-edit) to insert the reviewed draft or [select a change](insert.md) when its dependencies are available. Keep the draft until you have accounted for all of its work.
 
 ### Push agent data to remote
 
-```bash
-$ atomic push origin
+Check that the current shared view contains the reviewed change and that the remote points to the expected project.
 
-# Changes, attestations, and provenance graphs are uploaded automatically:
-#   ✓ Pushed 2 changes
-#   ✓ XMJZ3IPF attestation ($0.15, 2 covered)
-#   ✓ ABC12345 provenance (7 nodes, 1 change)
+```bash
+atomic view list
+atomic remote -v
+atomic log --short
+```
+
+```bash
+atomic push origin
 ```
 
 ### Rewind an agent turn
 
-```bash
-# See the turn history
-atomic log
-
-# Undo the last turn
-atomic revise
-```
+First check whether the edit is unrecorded, private, or already shared. [Undo an agent edit](/scenarios/undo-agent-changes) explains the appropriate operation for each case. Use [atomic revise](revise.md) to amend a change. [atomic unrecord](unrecord.md) removes a record from the current view and leaves the file edits on disk.
 
 ## See Also
 

@@ -1,5 +1,5 @@
 ---
-title: How to Trace What Your AI Coding Agent Changed and Why
+title: "How do I see what Claude Code or Cursor changed and why?"
 description: A step-by-step guide to tracing AI coding agent files, hunks, provenance, captured attribution, attestations, intents, and promotion decisions.
 keywords:
   - track AI agent changes
@@ -10,9 +10,22 @@ keywords:
 sidebar_position: 4
 ---
 
-# How to Trace What Your AI Coding Agent Changed and Why
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Trace an AI coding agent by linking working-copy differences to a recorded change hash, then inspect that change's hunks, provenance, and session attestation. This shows what changed, which observed activity preceded it, which agent and model metadata the hooks reported, and which evidence is available for review.
+# How do I see what Claude Code or Cursor changed and why?
+
+**Find the edited path in the agent's draft, then follow its change ID to the ledger.** If Claude Code or Cursor edited `README.md`, run these commands on the draft after the turn finishes.
+
+<Scenario topic="track-ai-agent-changes-and-reasoning" />
+
+[All scenarios](/scenarios) · [Inspect a change in Sherpa](/getting-started/sherpa-quickstart) · [`atomic log` reference](/commands/log)
+
+```bash
+atomic view list
+atomic log --path README.md --short
+```
+
+Choose the entry for the edit and inspect `atomic change CHANGE_ID --show-hunks`. Match the recorded request to the changed lines. If no record appears, [check the hooks](/agents/hook-health). If the goal is unclear, [inspect the provenance](/agents/provenance).
 
 ## How can I track what my AI agents are actually doing?
 

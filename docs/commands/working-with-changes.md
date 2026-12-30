@@ -3,14 +3,23 @@ sidebar_position: 3
 title: Working with Changes
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # Working with Changes
 
 The core workflow in Atomic — track files, record changes, review diffs, and navigate history.
+
+<CommandReference name="working-with-changes" />
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
+| [`stage`](stage.md) | Select tracked content for the Git index |
+| [`unstage`](unstage.md) | Reset the index selection and keep edits |
+| [`conflicts`](conflicts.md) | Locate unresolved conflicts |
+| [`blame`](blame.md) | Trace lines to changes |
+| [`compact`](compact.md) | Reclaim database space |
 | [`add`](add.md) | Add files to be tracked |
 | [`remove`](remove.md) | Remove files from tracking (alias: `rm`) |
 | [`move`](move.md) | Move or rename tracked files (alias: `mv`) |
@@ -140,21 +149,19 @@ atomic change
 
 ## Inserting Changes
 
-The `insert` command moves changes between views or inserts change files:
+Preview the changes that would become visible in `dev`, including dependencies. Inserting a view preserves the source view.
 
 ```bash
-# Insert a single change by hash
-atomic insert ABC12345
-
-# Insert changes from another view
-atomic insert view feature --to-view main
-
-# Cherry-pick specific changes
-atomic insert change ABC123 DEF456 --to-view main
-
-# Preview what would be inserted
-atomic insert preview feature --to-view main
+atomic insert preview feature --to dev
 ```
+
+If the preview matches the reviewed scope, insert the view.
+
+```bash
+atomic insert view feature --to dev
+```
+
+For a subset, inspect the change and its dependencies first. Use [atomic insert change](insert.md) with the selected hashes. Use a single form for the work you want to bring in.
 
 ## See Also
 

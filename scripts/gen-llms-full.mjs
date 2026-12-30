@@ -29,22 +29,42 @@ function titleOf(md, fallback) {
   return m ? m[1].trim() : fallback;
 }
 
-function urlOf(file) {
+function urlOf(file, source) {
+  const frontMatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+  const slug = frontMatter?.[1].match(/^slug:\s*(\/\S*)$/m)?.[1];
+  if (slug) return SITE + slug;
   const rel = path
     .relative(DOCS, file)
     .split(path.sep)
     .join("/")
     .replace(/\.mdx?$/, "");
-  return rel === "intro" ? `${SITE}/` : `${SITE}/${rel}`;
+  return `${SITE}/${rel}`;
 }
 
 const intro = (await readFile("static/llms.txt", "utf8")).trimEnd();
 const files = (await walk(DOCS)).sort();
+const cli = JSON.parse(await readFile("src/data/cli.json", "utf8"));
+
+// Give text-only clients the same command paths as the interactive reference.
+function commandHelp(_, name) {
+  if (name === "overview") return "Atomic CLI " + cli.version + " (" + cli.channel + ")" + "\n\n" + cli.commands[""].help;
+  if (!cli.commands[name]) return ""; // Category pages link to their commands.
+  return Object.entries(cli.commands)
+    .filter(([path]) => path === name || path.startsWith(name + " "))
+    .filter(([path]) => !["agent lifecycle", "git shim"].some(
+      group => name !== group && (path === group || path.startsWith(group + " "))))
+    .map(([path, entry]) => "### atomic " + path + " — CLI help\n\n```text\n" + entry.help + "\n```")
+    .join("\n\n");
+}
 
 let out = `${intro}\n\n---\n\n# Full documentation content\n`;
 for (const file of files) {
-  const body = stripFrontMatter(await readFile(file, "utf8")).trim();
-  out += `\n\n## ${titleOf(body, path.basename(file))}\nSource: ${urlOf(file)}\n\n${body}\n`;
+  const source = await readFile(file, "utf8");
+  const body = stripFrontMatter(source)
+    .replace(/^import \{CommandReference\} .*$/gm, "")
+    .replace(/<CommandReference name="([^"]+)" \/>/g, commandHelp)
+    .trim();
+  out += `\n\n## ${titleOf(body, path.basename(file))}\nSource: ${urlOf(file, source)}\n\n${body}\n`;
 }
 
 await writeFile(OUT, out, "utf8");

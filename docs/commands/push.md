@@ -3,9 +3,13 @@ sidebar_position: 11
 title: push
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic push
 
 Push changes to a remote.
+
+<CommandReference name="push" />
 
 ## Synopsis
 

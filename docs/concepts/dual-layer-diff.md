@@ -1,244 +1,117 @@
 ---
-sidebar_position: 3
-title: Dual-Layer Diff & Semantic Merge
+sidebar_position: 4
+title: Dual-Layer Diff, Merging & Conflicts
+description: See how Atomic combines edits to separate tokens on one line, identifies conflicts, and records a resolution in the target view.
 ---
 
-# Dual-Layer Diff & Semantic Merge
+import {SameLine} from '@site/src/components/PatchStory';
+import {ResolveTimeout} from '@site/src/components/PatchStory/Hunks';
 
-How Atomic stores changes with two parallel representations — a **graph layer** for mathematically sound merging and a **semantic layer** for human-readable code review — and why this architecture enables merge strategies that Git fundamentally cannot support.
+# Dual-Layer Diff, Merging & Conflicts
 
-## The Problem with Line-Based Diff
+Two agents each recorded a [replacement hunk](/concepts/hunks-edit-replacement) for the same checkout setting. The release depends on one question. **Did they change the same value?**
 
-Every version control system built on line-based diff (Git, SVN, Mercurial) shares the same fundamental limitation: **lines are not a stable unit of identity**.
+## Same-line edits
 
-Consider two developers working in parallel:
+Both agents start with a 30-second timeout and two retries. Compare what happens when the second agent changes the retry count or chooses a different timeout.
 
-```
-Developer A (line 10):   let timeout = 30;   →   let timeout = 60;
-Developer B (line 10):   let timeout = 30;   →   let timeout = 45;
-```
+<SameLine />
 
-Git sees this as "both modified line 10" and declares a conflict. But what if Developer A was changing the HTTP timeout and Developer B was changing the database timeout — and they happened to be on the same line number in different functions? Git can't tell. Line numbers carry no semantic meaning.
+In the first case, Atomic can keep both edits. In the second, both agents replaced the original `30`. Neither saw the other's work. That differs from [the sequence in the Introduction](/#when-can-you-swap-two-patches), where C deliberately raised B's 60 seconds to 90.
 
-Atomic solves this with two layers that work together.
+<span id="what-gets-stored" />
 
-## Two Layers, One Change
+## Two layers, one change
 
-Every Atomic change stores two parallel representations of the same edit:
+During [recording](/commands/record), Atomic captures graph operations and, for supported text, semantic operations. Both can travel with the change on [push](/commands/push).
 
-| Layer | Purpose | Speaks In | Used For |
-|-------|---------|-----------|----------|
-| **Graph** | Storage & merging | Nodes, edges, byte positions | Apply, sync, conflict detection |
-| **Semantic** | Understanding & display | Files, lines, tokens | Diff display, blame, code review |
+| Layer | What it identifies | How it helps |
+| --- | --- | --- |
+| Graph | Content spans and their connections | Finds competing versions at the same position |
+| Semantic | Files, lines, and tokens | Identifies the values each edit replaced |
 
-Both layers reference the same content blob. Both are generated together during `atomic record`. Both travel together on `atomic push`.
+In the semantic layer, the file is a **trunk** (`TrunkId`), a line is a **branch** (`BranchId`), and a token is a **leaf** (`LeafId`). In our example, `30` and `2` are distinct tokens on one line. [Word-level diffs](/commands/diff) help a reviewer see that distinction.
 
-```
-┌─────────────────────────────────────────────────────┐
-│                   HashedChange                       │
-│                                                     │
-│  hunks: Vec<GraphOp>     ← Graph layer (storage)   │
-│  file_ops: Vec<FileOps>  ← Semantic layer (display) │
-│  contents_hash: Hash     ← Shared content blob      │
-│                                                     │
-└─────────────────────────────────────────────────────┘
-```
+<span id="how-the-layers-enable-better-merging" />
 
-## Graph Layer: Context, Not Position
+## How merging works
 
-The graph layer doesn't say "insert at line 10." It says "insert **after** this node and **before** that node":
+1. **Bring the changes together.** [Insert a change or view](/#how-does-an-insert-work) into the target. The source view keeps its changes.
+2. **Follow the visible connections.** When two versions compete at the same graph position, Atomic checks for semantic data. Without it, Atomic falls back to graph-level conflict handling.
+3. **Compare each edit with the common base.** If one edit changes `30` to `60` and the other changes `2` to `5`, Atomic can combine them. If both replace `30` with different values, the target needs a decision.
 
-```
-  Node A: "fn main() {"       ◄── PREDECESSOR: "Insert AFTER this"
-           │
-           ▼
-  NEW:  "    println!(\"World\");"
-           │
-           ▼
-  Node B: "}"                  ◄── SUCCESSOR: "Insert BEFORE this"
-```
+<span id="the-four-guarantees" />
 
-This is an `Insertion` — the fundamental graph operation:
+Check the result for missing or duplicated edits, unexpected conflicts, and any disagreement between markers in the file and the conflict list. A clean merge still needs a test of the combined behavior.
 
-```rust
-pub struct Insertion {
-    pub predecessors: Vec<Position>,  // Nodes that come BEFORE
-    pub successors: Vec<Position>,    // Nodes that come AFTER
-    pub start: ChangePosition,        // Byte range in content blob
-    pub end: ChangePosition,
-    pub inode: Position,              // Which file this belongs to
-}
+## What a conflict looks like
+
+In the second case, the working copy contains both candidate lines. Try each resolution below. These controls only change the example.
+
+<ResolveTimeout />
+
+Atomic opens a conflict with `>>>>>>>`, separates the alternatives with `=======`, and closes it with `<<<<<<<`. The numbers identify the conflict block. The order of the alternatives doesn't tell you which one to keep.
+
+## Seeing conflicts
+
+<span id="atomic-status" />
+
+Check the target view after insertion. [Status](/commands/status) identifies the file. [Conflicts](/commands/conflicts) adds the line number and kind.
+
+```bash
+atomic status --short
+atomic conflicts --short
 ```
 
-**Why this matters for merging**: Two insertions with different predecessors and successors are, by definition, independent. They can be applied in any order. No conflict. No rebase. No merge commit. The graph structure proves commutativity.
+<span id="atomic-conflicts" />
 
-## Semantic Layer: Files, Lines, Tokens
+In this example, status reports `C  shop.toml` and the conflict list reports `shop.toml:1:order`. Run `atomic conflicts` for the expanded description.
 
-The semantic layer interprets the same edit for humans using a three-level hierarchy:
+## Resolving a conflict
 
-```
-TRUNK (File)         "src/main.rs"
-  │
-  ├── BRANCH (Line)  line 1: "fn main() {"
-  │     ├── LEAF     "fn"        (Word)
-  │     ├── LEAF     " "         (Whitespace)
-  │     └── LEAF     "main() {"  (Word + Punctuation)
-  │
-  ├── BRANCH (Line)  line 2: "    println!(\"World\");"
-  │     ├── LEAF     "    "              (Whitespace)
-  │     ├── LEAF     "println"           (Word)
-  │     ├── LEAF     "!"                 (Punctuation)
-  │     └── LEAF     "(\"World\");"      (String + Punctuation)
-  │
-  └── BRANCH (Line)  line 3: "}"
-        └── LEAF     "}"         (Punctuation)
+Suppose the team agreed to give customers a full minute. Replace the entire marked block in `shop.toml` with the intended line.
+
+```toml
+checkout = { timeout = 60, retries = 2 }
 ```
 
-Each level has a globally unique ID (change_id + index) that survives renames, moves, and reorders:
+<span id="atomic-record-refuses-to-bury-a-conflict" />
 
-| Level | ID Type | Represents | Operations |
-|-------|---------|------------|------------|
-| **Trunk** | `TrunkId` | File | Create, Delete, Move, Undelete |
-| **Branch** | `BranchId` | Line | Insert, Delete, Restore |
-| **Leaf** | `LeafId` | Token | Insert, Delete, Replace |
+Remove all markers, test the checkout behavior, then record the file. By default, [`atomic record`](/commands/record) refuses to record unresolved conflict markers.
 
-**Why this matters for code review**: When you run `atomic diff`, the output isn't reconstructed from byte positions. It's read directly from the semantic layer — line numbers, token changes, and all. `--word-diff` doesn't recompute anything; it reads `LeafOp` entries.
-
-## How the Layers Enable Better Merging
-
-### Scenario 1: Independent edits on the same "line"
-
-Two developers edit the same line number but in different functions.
-
-**Git**: Conflict. Manual resolution required.
-
-**Atomic**: The graph layer sees two insertions with different predecessor/successor nodes (different functions are different graph regions). No shared context = no conflict. Applied cleanly.
-
-### Scenario 2: Rename + edit
-
-Developer A renames `auth.rs` to `authentication.rs`. Developer B edits a function inside `auth.rs`.
-
-**Git**: Conflict. Git tracks paths, not file identity. The rename and the edit appear to be in different files.
-
-**Atomic**: The file is tracked by its `Inode` (a stable identifier), not its path. The rename changes the Trunk's path. The edit changes a Branch inside the same Trunk. Different graph operations, different regions. Applied cleanly.
-
-### Scenario 3: Reorder + insert
-
-Developer A reorders two functions. Developer B adds a new function between them.
-
-**Git**: Conflict. The diff hunks overlap because line numbers shifted.
-
-**Atomic**: The reorder changes edges between existing nodes. The insert adds a new node with its own predecessor/successor context. If the new function's context nodes weren't moved, no conflict.
-
-### Scenario 4: Token-level resolution
-
-Two developers edit the same line but different tokens:
-
-```
-Before:   let config = Config::new(timeout, retries);
-Dev A:    let config = Config::new(60, retries);        // changed timeout
-Dev B:    let config = Config::new(timeout, 5);          // changed retries
+```bash
+atomic record -m "Resolve checkout timeout at 60 seconds" shop.toml
+atomic conflicts
 ```
 
-**Git**: Conflict. Same line modified by both.
+The conflict list should now be empty if this was the only conflict. Recording the resolution preserves the decision in the target view.
 
-**Atomic**: The semantic layer sees two `LeafOp::Replace` operations on different `LeafId`s within the same Branch. The graph layer sees two independent edits to different byte ranges. No shared predecessors/successors. Applied cleanly.
+## Verifying integrity
 
-## The Merge Decision Tree
+If the file, status, and conflict list disagree, run [`atomic doctor check`](/commands/doctor). This read-only check looks for differences between clean files and the graph, and checks whether on-disk conflict markers agree with reported conflict state. It can't tell you whether the timeout meets the business requirement.
 
-When Atomic encounters two changes that touch the same file, the merge strategy uses both layers:
+<span id="scenario-reference" />
 
-```
-Two changes touch the same file
-         │
-         ▼
-┌─────────────────────────────┐
-│ Graph: Same predecessors    │──── No  ──▶ Independent. Apply both.
-│ and successors?             │
-└──────────┬──────────────────┘
-           │ Yes
-           ▼
-┌─────────────────────────────┐
-│ Semantic: Same Branch       │──── No  ──▶ Different lines. Apply both.
-│ (same line)?                │
-└──────────┬──────────────────┘
-           │ Yes
-           ▼
-┌─────────────────────────────┐
-│ Semantic: Same Leaf         │──── No  ──▶ Different tokens. Apply both.
-│ (same token)?               │
-└──────────┬──────────────────┘
-           │ Yes
-           ▼
-┌─────────────────────────────┐
-│ Same content?               │──── Yes ──▶ Identical edit. Deduplicate.
-└──────────┬──────────────────┘
-           │ No
-           ▼
-      TRUE CONFLICT
-   (mark for human resolution)
-```
+## Other merge scenarios
 
-This means Atomic only declares a conflict when two changes modify the **exact same token** to **different values**. Everything else resolves automatically.
+| Situation | What to expect |
+| --- | --- |
+| Independent changes to separate regions | Both edits can survive together. |
+| One recorded change arrives through two paths | Atomic recognizes the change and includes it once. |
+| Different files created at the same path | A name conflict requires a decision about the paths. |
+| Incompatible binary edits | Compare whole files. Token-level resolution is unavailable. |
+| One view renames a file and another edits it | A recorded [move](/commands/move) retains file identity, so the edit can follow the rename. |
 
-## Performance Characteristics
+<span id="renames--moves" />
 
-The semantic layer doesn't just help with display — it makes operations faster:
+A move preserves the file’s internal identifier, or **inode**. This lets Atomic associate edits with the same file after its path changes.
 
-| Operation | Without Semantic Layer | With Semantic Layer |
-|-----------|----------------------|---------------------|
-| Find line N | O(graph nodes) scan | O(1) via Branch index |
-| Token-level blame | Traverse entire graph | Direct: `leaf.change_id` |
-| Word diff | Recompute from bytes | Read from LeafOp |
-| Line count | Walk all content | Count Branches |
-| Conflict check | Byte-range overlap | Token-ID comparison |
+## Known limitations
 
-## What Gets Stored
+If two views rename the same file to different destinations, one name can win without a conflict marker. Check the resulting path explicitly before accepting a concurrent rename.
 
-Both layers are part of the change's content-addressed hash. They travel together:
+<span id="see-also" />
 
-```
-atomic record
-  │
-  ├── Detects file changes (working copy vs pristine)
-  │
-  ├── Graph layer: DiffOp → GraphOp (Insertions, EdgeUpdates)
-  │
-  ├── Semantic layer: content → tokenize → analyze → FileOps/LineOps
-  │
-  └── Store both in HashedChange → content-addressed .atomic/changes/
-```
+## What identifies the edit?
 
-On `atomic push`, the remote receives the full change including both layers. The server can render diffs, compute blame, and display code review — all from the change data, without recomputing anything.
-
-## Comparison with Other Systems
-
-| Capability | Git | Pijul | Atomic |
-|------------|-----|-------|--------|
-| **Diff unit** | Lines | Bytes/lines | Nodes + Tokens |
-| **Merge granularity** | Line-level | Byte-level | Token-level |
-| **File identity** | Path | Inode | Inode + TrunkId |
-| **Rename handling** | Heuristic detection | Native | Native + semantic |
-| **Blame granularity** | Line | Line | Token |
-| **Word diff** | Recomputed on display | Not available | Stored in change |
-| **Code review data** | Generated by server | Generated by server | Embedded in change |
-| **Conflict rate** | High (line overlap) | Low (byte context) | Lowest (token context) |
-
-## Key Takeaways
-
-1. **Graph layer = correctness**. It guarantees that independent changes commute, that content is addressed by hash, and that merges are mathematically sound.
-
-2. **Semantic layer = understanding**. It translates byte-level graph operations into lines and tokens that developers can read, review, and reason about.
-
-3. **Both are required**. The graph alone can't show you "line 42 changed." The semantic layer alone can't merge changes. Together, they provide both correctness and usability.
-
-4. **Fewer conflicts by construction**. Because Atomic resolves at the token level using stable identity (not line numbers), the vast majority of "conflicts" in Git are simply non-conflicts in Atomic.
-
-5. **Provenance is built in**. Every token has a `LeafId` that traces back to the change that introduced it. Blame is O(1), not a graph traversal.
-
-## Further Reading
-
-- [The Lego Story](the-lego-story.md) — Intuitive explanation of Atomic's graph model
-- [Graph Model & AI Attribution](graph-model-explained.md) — Deep dive into the DAG structure
-- [Hunks: Edit and Replacement](hunks-edit-replacement.md) — Mathematical foundations of graph operations
-- [Performance at Scale](performance-at-scale.md) — How dual-layer indexing scales to large repositories
+Two changes can produce the same text. [Change Identity](/concepts/change-identity) shows how to tell whether they share a recorded origin.

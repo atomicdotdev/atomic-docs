@@ -1,765 +1,250 @@
 ---
-sidebar_position: 5
-title: Migrating from Git
+sidebar_position: 8
+title: Git Fundamentals and Import
+description: Preview Git history, select local branches, verify imported changes and files, and migrate shared views to Atomic Storage.
 ---
 
-# Migrating from Git to Atomic
+import {GitHistory} from '@site/src/components/PatchStory/GettingStarted';
 
-Welcome, Git users. This guide walks you through moving from Git to Atomic. Git tracks snapshots; Atomic is a semantic change graph that records patches together with memories, intents, provenance, and attestations. That changes how you work with code, and this page shows you how.
+# Git Fundamentals and Import
 
-This page is the single getting-started path: pick an adoption mode, do the one-time import, learn the daily coexistence rules, then use the command translation, scenarios, checklist, and troubleshooting sections as reference.
+Use `atomic git import` to bring Git history into Atomic. You can preview the import, choose which branches become views, and verify the result locally before moving your team to Atomic Storage.
 
-## Which path is right for you?
+<span id="git-shim" /><span id="enable-the-shim-on-the-verified-checkout" /><span id="record-a-small-change-on-a-draft" /><span id="publish-the-draft-locally-then-push-the-branch" /><span id="after-merge" /><span id="squash-merge-detection" />
 
-You do not have to choose between "all Git" and "all Atomic" on day one. Three paths cover every team:
+**Keeping Git pull requests and CI?** Go straight to [Using Git and Atomic together](/getting-started/using-git-shim). With Atomic CLI 0.25.0 or later, the shim imports the current branch during setup. You can skip this walkthrough.
 
-| Your situation | Recommended path |
-|----------------|------------------|
-| AI changes are small, a human stays in the loop for every edit, and commit/PR prose is an acceptable record | **Git alone is fine**: keep using Git as-is |
-| Agents make multi-turn or multi-file changes; you need provenance, model attribution, review evidence, and dependency-aware promotion | **Add Atomic**: import your Git history and go Atomic-native |
-| GitHub or GitLab must remain the collaboration surface, but Atomic should record the development and audit trail | **Use both**: `git import`/`git push` for a sidecar mirror, or the colocated shim for tighter integration |
+## What carries over from Git?
 
-The full analysis (what Git does not record, what Atomic adds, and the detailed decision guide) lives in [Is Git Good Enough for AI Coding Agents?](./comparison-with-git.md). Read it if you are still evaluating; come back here when you are ready to move.
+| In Git | After import |
+| --- | --- |
+| Commit | An imported change has its own Atomic ID. Its Git source revision points back to the original commit. |
+| Branch | The selected branch becomes a shared [view](/commands/view). A new draft can start from that view. |
+| Merge | The default import follows the first parent. The merged edits arrive with the merge, even when the side branch has no separate view. |
+| Pull request and CI | Keep the Git host available for review comments, approvals, and checks. Those records live outside the Git commits. |
 
-## Key differences to understand first
+For a comparison of Git and Atomic review workflows, see [Is Git Good Enough?](/getting-started/comparison-with-git).
 
-### Terminology Mapping
+## 1. Start with a clean copy {#prepare}
 
-| Git Term | Atomic Term | Notes |
-|----------|-------------|-------|
-| Commit | Change | Immutable semantic patches |
-| Branch | View | Independent lines of development |
-| Merge | Pull/Insert | Change references compose; genuine conflicts are surfaced, not hidden |
-| Tag | Tag | Consolidating boundaries (more efficient) |
-| Remote | Remote | Same concept |
-| Staging Area | _(none)_ | No staging - direct recording |
-| HEAD | Current View | Explicit view selection |
-| Working Directory | Working Copy | Your editable files |
+This walkthrough uses a Git project named `shop`, a remote named `origin`, and a branch named `main`. Substitute your names. Complete [installation and identity setup](/getting-started/quick-start) first. You only need a hosted Atomic project if you choose Atomic Storage.
 
-### Views Share Working Copy (NOT Like Git Branches!)
-
-**Critical Understanding**: Atomic views are fundamentally different from Git branches.
-
-**Git branches**: Each branch switch changes your working directory to match that branch's state.
-
-**Atomic views**: All views share the same working copy. Only the **patch history** is isolated.
-
-##### Concrete Example
+From your existing Git checkout, inspect what you have.
 
 ```bash
-# Start on main view
-atomic view switch main
-ls
-# Output: test.txt
-
-# Create and switch to new view
-atomic view create new-feature --switch
-
-# Create and record a new file
-vi new-file.txt
-atomic record new-file.txt -m "Add new feature"
-
-# Switch back to main
-atomic view switch main
-ls
-# Output: new-file.txt test.txt
-#         ^^^^^^^^^^^^
-#         STILL HERE! (untracked from main's perspective)
+git status --short --branch
+git remote -v
+git branch -vv
+git stash list
 ```
 
-**Why does `new-file.txt` appear on main?**
+A clone of the remote leaves behind local commits you haven't pushed, stashes, staged edits, untracked files, and local-only branches. Keep the original checkout. If any of that work belongs in the migration, account for it before the final handoff.
 
-- It's **recorded on new-feature view** (in patch history) ✅
-- But it's **untracked from main's perspective** (not recorded on main)
-- Atomic doesn't delete untracked files when switching views
-- The **patch history** is isolated, but the **working copy** is shared
-
-##### What IS Isolated Between Views?
+Create a separate checkout of the remote branch. Use an unused sibling directory and a trusted clone URL. If your remote uses a relative local path, supply its absolute path instead.
 
 ```bash
-# Patch history is isolated
-atomic view switch main
-atomic log              # Does NOT show "Add new feature"
-
-atomic view switch new-feature
-atomic log              # DOES show "Add new feature"
+git clone --branch main "$(git remote get-url origin)" ../shop-atomic-trial
 ```
 
-##### Mental Model
-
-```
-Git:
-  main branch    → working dir state A
-  feature branch → working dir state B
-
-Atomic:
-  main view    → patch history A  }
-  feature view → patch history B  } → SAME working copy
-```
-
-**Think of views as different perspectives on patch history, NOT different workspaces.**
-
-### No Merge Conflicts
-
-**Git**: Merge conflicts require manual resolution
-```bash
-git merge feature
-# CONFLICT (content): Merge conflict in file.txt
-# Automatic merge failed; fix conflicts and then commit the result.
-```
-
-**Atomic**: Insert the changes; independent edits compose cleanly
-```bash
-atomic insert view feature
-# Changes applied successfully
-```
-
-Why? Atomic uses **patch theory** - changes are semantic operations, not text diffs. When two changes edit the same content, Atomic materializes honest conflict markers instead of guessing (see [Merging and Conflicts](../concepts/merging-and-conflicts.md)).
-
-### No Staging Area
-
-**Git**: Requires staging before commit
-```bash
-git add file1.txt file2.txt
-git commit -m "Update files"
-```
-
-**Atomic**: Direct recording from working copy
-```bash
-atomic record -m "Update files"
-# All tracked changes are recorded
-```
-
-To record specific files:
-```bash
-atomic record -m "Update config" config.toml
-```
-
-### Consolidating Tags
-
-**Git**: Tags are just pointers to commits
-```bash
-git tag v1.0.0
-```
-
-**Atomic**: Tags consolidate dependencies, keeping history compact
-```bash
-atomic tag create v1.0.0 -m "First release"
-# Reduces O(n²) to O(n) complexity
-# Dramatically improves performance at scale
-```
-
-Atomic tags are **first-class nodes** in the dependency graph, enabling:
-- 96% reduction in dependency complexity
-- Efficient hotfix workflows
-- Mathematical semantic guarantees
-
-### Changes vs Commits
-
-**Git commits** are snapshots of the entire repository at a point in time.
-
-**Atomic changes** are semantic patch operations:
-- Represent the actual operations performed
-- Can be applied in any order (commutative)
-- Compose cleanly when independent; conflicts surface only on genuine overlap
-- Cryptographically identified by content
-
-## One-time import
-
-### Import Your Git Repository
-
-The fastest way to get started is to import your existing Git repository:
+After the clone succeeds, enter the new directory. Run the rest of the guide there.
 
 ```bash
-# Navigate to your Git repository
-cd /path/to/your/git/repo
-
-# Import into Atomic (creates .atomic directory)
-atomic git import
-
-# Start using Atomic!
-atomic log
+cd ../shop-atomic-trial
+git status --short --branch
+git rev-parse --is-shallow-repository
+git branch -a
+atomic identity whoami
 ```
 
-That's all. Atomic will:
-- Import your entire Git history
-- Convert commits to Atomic changes
-- Preserve author information and timestamps
-- Create equivalent branches as views
-- Maintain your working copy
+Expect a named branch, no pending changes, and `false` for a full clone. A shallow clone has only part of the history. If you use Git LFS or submodules, check the actual assets and nested repositories separately. A Git submodule entry identifies a revision in another repository.
 
-### Full Repository Import
+:::tip Keep the original checkout available
+The trial has its own working files, but its Git remote still points to your team's server. Import and verification are local. Stop before any remote push if you're only evaluating.
+:::
 
-```bash
-# Import entire Git history (run inside the Git checkout)
-cd your-git-repo
-atomic git import
+## 2. Choose how much history to bring over {#git-import}
 
-# Verify import
-atomic log -n 10
-atomic view list
-```
+Suppose you started the shop at **A**, edited the README on `main` at **B**, and added a policy file on `shipping` at **C**. **M** merged the policy into `main`. Switch between the import choices to see which commits receive their own entries.
 
-`atomic git import` takes no path arguments: it always operates on the Git checkout you run it inside. To import a different repository, `cd` into it first. `--all` imports every local branch as its own view; `-b <branch>` imports a single non-default branch.
+<GitHistory />
 
-A **fresh** repository imports through the rolling stream by default: first-parent history as graph-only changes, with a live dashboard when stdout is a terminal. It verifies the final Git tree rather than every historical state and does not synthesize historical CRDT identities. `--no-stream` selects the ordinary importer — the path with full semantic lifecycle support, and the one `--with-crdt`, `--incremental`, `--all`, and imports into an existing Atomic repository already take.
+The default follows the first parent of each merge on the selected branch. In this example, the final files include both edits. The policy arrives through **M**. Choose all local branches if you also need the separate history of `shipping`.
 
-### Import Options
+### Preview the current branch
+
+Compare the first-parent history with the import preview.
 
 ```bash
-# Preview what would be imported without creating an Atomic repository
+git log --first-parent --oneline -10
+git rev-list --first-parent --count HEAD
 atomic git import --dry-run
+```
 
-# Import a specific branch
-atomic git import --branch main
+Check the branch and commit count before continuing. The preview runs without creating an Atomic repository. A count is a planning aid. You'll check the actual tree after import.
 
-# Import all local branches, each as its own view
+<details>
+<summary>Import a different branch or several branches</summary>
+
+For another branch, check it out in the clean trial first. For example, if `shipping` exists on the remote, switch to it and repeat the preview. Importing a different tree can replace files in this checkout.
+
+```bash
+git switch shipping
+atomic git import --dry-run
+```
+
+For several branches, `--all` uses **local branches**. A clone can list `remotes/origin/shipping` while only `main` exists locally. If `shipping` exists only on the remote, create a local branch for it without leaving `main`.
+
+```bash
+git branch shipping origin/shipping
+git branch --list
+atomic git import --all --dry-run
+```
+
+Review every branch listed. Shared commits can appear in multiple counts. If this is the scope you want, use the following command **instead of** the single-branch import in step 3. Then continue with verification.
+
+```bash
 atomic git import --all
-
-# Only import commits not already in Atomic
-atomic git import --incremental
-
-# Project kind for the .atomicignore template
-atomic git import --kind rust
-
-# Skip vault initialization
-atomic git import --no-vault
-
-# Eagerly build the semantic layer for token-level blame on imported history
-atomic git import --with-crdt
-
-# Ordinary importer (full semantic lifecycle support) instead of the rolling stream
-atomic git import --no-stream
 ```
 
-:::warning `--all` can produce materialization conflicts
-`--all` imports every local branch, including commits from **both sides of merge commits**. If those branches had overlapping edits, Atomic's graph will contain conflicting changes, and materialization writes conflict markers into the affected files. The default first-parent import avoids this entirely. Use `--all` only when you need per-branch views or individual attribution through squash merges. See [Git Shim](./git-shim) for recovery guidance.
-:::
+Check each view before relying on it. Combined histories can expose overlapping edits. If you only need the merged result, compare with a fresh first-parent trial.
 
-### What Gets Imported
+</details>
 
-✅ **Imported:**
-- Every first-parent commit on the imported branch as an Atomic change (the rolling stream; `--no-stream` or `--with-crdt` selects the ordinary importer)
-- Commit messages and descriptions
-- Author information and timestamps
-- Branch structure (as views) — every local branch with `--all`
-- Tags (as Atomic tags)
-- File history
+<details>
+<summary>Choose the importer for a large or unusual history</summary>
 
-❌ **Not Imported:**
-- Git-specific metadata
-- Merge commit structure (converted to changes)
-- Inner commits from merged PRs (first-parent history only; `--all` includes them)
-- Submodule history (the gitlink entry is preserved with its commit ID; the submodule needs its own import)
-- Git hooks (Atomic has its own integration — see the [Git Shim](./git-shim))
-- Other branches' tags (use `atomic tag create` for the equivalents you want)
+| Need | Import option | What changes |
+| --- | --- | --- |
+| Fresh, single-branch trial | Default | The rolling stream builds graph history and verifies the final tip. It does not independently verify every historical state. |
+| Ordinary importer | `--no-stream` | Use this if the stream refuses an input. The single-branch history still follows the first parent. |
+| Token-level history at import time | `--with-crdt` | Uses the ordinary importer and builds the semantic layer eagerly. |
+| Every local branch | `--all` | Uses the ordinary importer and creates separate views. |
+| New Git commits after a previous import | `--incremental` | Uses the ordinary importer and skips Git revisions already imported. |
 
-### Post-Import Steps
+Repositories with Atomic binding refs can select the ordinary importer automatically. For explicit stream options, memory limits, and project templates, see [Git import options](/commands/git#git-import--import-a-git-repository).
 
-After importing:
+</details>
+
+## 3. Import and verify {#verify-the-import}
+
+For the default single-branch path, run this once inside the trial checkout. The importer creates `.atomic/` alongside `.git/` and initializes Vault by default. You can skip `atomic init`.
 
 ```bash
-# 1. Verify the import
-atomic log -n 20
+atomic git import
+```
+
+### Check the history
+
+```bash
+git log --first-parent --oneline -5
 atomic view list
-
-# 2. Create a consolidating tag for better performance
-atomic tag create v1.0.0 -m "Initial import from Git"
-
-# 3. Set up your remotes with the remote CLI (no config editing)
-atomic remote add origin https://acme.atomic.storage/workspaces/platform/projects/api/code
-
-# 4. Continue with Atomic
-atomic record -m "First Atomic change"
-atomic push
+atomic log --short -n 7
 ```
 
-:::warning Never hand-edit `config.toml`
-Remotes are managed exclusively with `atomic remote add|remove|list|set-url|default`. Hand-editing a `[remote]` section in `.atomic/config.toml` is not a supported configuration path and will be ignored or rejected by the CLI.
+The imported branch in this example is `main`. The `*` marks the current view. A new repository created with `atomic init` normally starts on `dev`, so check the actual name before copying commands from other lessons.
+
+In our three-commit trial, the Atomic log showed **five changes**. Atomic also recorded repository initialization and Vault defaults. The source revision lets you match an imported change to Git even when the counts differ.
+
+| Git record | What to inspect in Atomic |
+| --- | --- |
+| Commit SHA | Run `atomic change CHANGE_ID` with an ID from the Atomic log. Find **Git source revision** and compare it with `git log`. |
+| Author, timestamp, and message | Compare the imported metadata with `git show -s GIT_SHA`. |
+| Branch tip | Check the current shared view, the materialized files, and the verification result below. |
+| Original pull request, CI, agent session, and approvals | Keep the source system available for evidence that the Git objects never contained. Import cannot reconstruct an agent's original prompts or tool calls. |
+
+### Check the files
+
+```bash
+git status --porcelain
+atomic status --short
+atomic conflicts
+atomic git shim verify
+```
+
+Expect a clean working copy, no conflicts, and **Git HEAD matches the current Atomic view**. Despite its name, `atomic git shim verify` is a read-only comparison of the Git tree, index, working copy, and Atomic view. It works without enabling the shim.
+
+Run your normal build and tests in the trial. Check representative paths with executable permissions, symlinks, generated files, or unusual filenames. If verification fails, [diagnose the mismatch](#recovery) before recording or publishing.
+
+:::warning A local record can move Git HEAD
+Recording on an imported shared view can advance the local Git branch even before you enable the shim. Always inspect `git status -sb` and `git log -1` after recording. Keep experiments in the trial checkout.
 :::
 
-To keep the original Git checkout synchronized going forward, prefer the colocated shim (`atomic git shim cutover`); see [git shim](../commands/git-shim.md).
+## 4. Decide where to share the import {#publishing}
 
-### Setting Up Your Identity
+If you are evaluating Atomic locally, you can stop here. To explore the imported history, [query the graph](/getting-started/querying-the-graph) using a path from your project.
 
-```bash
-atomic identity new default \
-  --email you@example.com \
-  -d "Your Name" \
-  --set-default
+### Move to Atomic Storage {#atomic-storage}
 
-atomic identity default default
-atomic identity list
-```
-
-If you created the identity without `--set-default`, switch to it with `atomic identity default default`. Verify with `atomic identity whoami`.
-
-### Remotes Configuration
-
-Remotes are managed with the `atomic remote` command (like `git remote`):
+Choose this path if your team will pull and push Atomic changes. Create an [empty project](/getting-started/quick-start#5-create-your-first-project) such as `playground/shop-migration`. Keep it separate from the earlier Quick Start project if that project already has a README.
 
 ```bash
-# Multiple remotes (like Git)
-atomic remote add origin https://acme.atomic.storage/workspaces/platform/projects/api/code
-atomic remote add upstream https://upstream.atomic.storage/workspaces/acme/fork/code
-atomic remote add backup https://backup.atomic.storage/workspaces/acme/archive/code
+atomic project show playground/shop-migration
+git remote -v
 atomic remote -v
 ```
 
-## Daily coexistence
-
-If you keep Git alongside Atomic, remember the essentials:
-
-- **Git shadows Atomic**: Atomic is the source of truth for content and provenance; the Git repo is a downstream mirror you publish with `atomic git push`.
-- **`atomic git hooks install`** enables the advisory shim dispatcher: Git-side events are noticed and reconciled, never rewritten silently.
-- **`atomic git push`** publishes the current Atomic state to Git with provenance trailers (`Atomic-View`, `Atomic-State`, `Atomic-Changes`).
-- Since 0.20.0, exporting a view with **unresolved Atomic conflicts** to a remote is refused by default. `atomic git push --allow-conflicts` exists as an explicit escape hatch (never for automation); the other gates (conflict-object pack, signing, trust, lease, publication policy) still apply.
-
-:::info Going deeper
-The full import/push walkthrough (hooks, squash-merge detection, ReviewGate tags, troubleshooting) is in [Git Import and Push](./git-import-push.md). The colocated shim (reconcile, verify, switch, publish, bindings, cutover) is documented in [git shim](./git-shim).
-:::
-
-## Command Translation Guide
-
-### Repository Setup
+Git and Atomic keep separate remote lists. We'll keep `origin` for Git and use `storage` for Atomic. Replace `VCS_URL` with the project's VCS URL ending in `/code`. If `storage` already exists, confirm its URL before proceeding.
 
 ```bash
-# Git
-git init
-git clone https://github.com/user/repo.git
-
-# Atomic
-atomic init
-atomic clone ssh://github.com/user/repo.git
+atomic remote add storage VCS_URL
+atomic remote -v
+atomic push storage --from-view main --to-view main --dry-run
 ```
 
-### Basic Workflow
+Check the destination and the proposed transfer. When you're ready to publish the imported view, run the push without the preview flag.
 
 ```bash
-# Git
-git add .
-git commit -m "Add feature"
-git push origin main
-
-# Atomic
-atomic add .
-atomic record -m "Add feature"
-atomic push origin
+atomic push storage --from-view main --to-view main
 ```
 
-### Viewing History
+Open the hosted `main` view. Verify it from a separate directory with a fresh clone, using the same project URL.
 
 ```bash
-# Git
-git log
-git log --oneline
-git log --graph --all
-
-# Atomic
-atomic log
-atomic log -n 10
-atomic log --full-hash
+atomic clone VCS_URL ../shop-atomic-check --view main
 ```
 
-### Branching
+Run the build and tests from that clone. Repeat the transfer and checks for each additional shared view your team needs. Before changing CI or closing Git writes, agree on a final Git revision, import any remaining commits, and verify the hosted result again.
+
+### Export a view to Git {#git-push}
+
+If you only need an occasional Git export, follow the [manual export example](/commands/git#manual-export). It covers choosing a local branch, inspecting outgoing commits, and selecting the remote destination.
+
+## Catch up before migration {#incremental-imports}
+
+Use an incremental import if teammates pushed more commits to Git during your migration. This example assumes a clean trial checkout on `main` without the shim enabled. For an active shim checkout, [sync after the merge](/getting-started/using-git-shim#after-merge).
 
 ```bash
-# Git
-git branch feature-branch
-git checkout feature-branch
-git checkout -b new-feature
-
-# Atomic
-atomic view create feature-branch
-atomic view switch feature-branch
-# Or combine: atomic view create feature-branch --switch
-```
-
-> **⚠️ Important**: Unlike `git checkout`, `atomic view switch` does NOT change untracked files in your working copy. Views share the same workspace - only the patch history is isolated. See [Views Share Working Copy](#views-share-working-copy-not-like-git-branches) above for details.
-
-### Merging
-
-```bash
-# Git
-git checkout main
-git merge feature-branch
-
-# Atomic
-atomic view switch main
-atomic insert view feature-branch
-# No merge conflicts - mathematically guaranteed!
-```
-
-### Viewing Changes
-
-```bash
-# Git
-git diff
-git diff --staged
-git show commit-hash
-
-# Atomic
-atomic diff
-# (No staging area needed)
-atomic change CHANGE-HASH --show-hunks
-```
-
-### Undoing Changes
-
-```bash
-# Git
-git reset --hard HEAD
-git reset HEAD~1
-git revert commit-hash
-
-# Atomic
-atomic restore                 # Discard working copy changes
-atomic unrecord                # Remove recorded changes
-atomic unrecord CHANGE-HASH    # Remove specific change
-```
-
-### Remote Operations
-
-```bash
-# Git
-git remote add origin url
 git fetch origin
-git pull origin main
-git push origin main
-
-# Atomic
-atomic remote add origin https://acme.atomic.storage/workspaces/platform/projects/api/code
-atomic pull origin
-atomic pull origin --from-view main
-atomic push origin
+git log --oneline main..origin/main
 ```
 
-Remotes are managed with `atomic remote`; you do not need to edit configuration files by hand.
-
-### Tagging
+Check the incoming history, then fast-forward and import the new commits.
 
 ```bash
-# Git
-git tag v1.0.0
-git tag -a v1.0.0 -m "Release 1.0"
-
-# Atomic
-atomic tag create v1.0.0 -m "Release 1.0"
-# This also consolidates dependencies!
+git merge --ff-only origin/main &&
+  atomic git import --incremental &&
+  atomic git shim verify
 ```
 
-### Stashing (Atomic Equivalent)
+An incremental import reads Git commits already present locally. Repeating it with no new Git revisions can report zero changes. If local and remote history diverged, preserve both tips and inspect the difference before choosing how to integrate them.
 
-```bash
-# Git
-git stash
-git stash pop
+If you already transferred the view to Atomic Storage, [repeat the transfer and verify the hosted view](#atomic-storage) before switching your team over.
 
-# Atomic (record as WIP)
-atomic record -m "WIP: save work"
-# ... do other work ...
-atomic unrecord  # Remove WIP change, keeps working copy
-```
+## Inspect imported history {#command-translation-guide}
 
-## Workflow Comparison
+| Git question | Atomic command |
+| --- | --- |
+| Which branches became views? | `atomic view list` |
+| Which changes are on the imported branch? | `atomic log --view main --short` |
+| What did one change modify? | `atomic change CHANGE_ID --show-hunks` |
+| Which files have local edits? | `atomic status --short` and `atomic diff` |
 
-### Git Workflow
+## Troubleshoot an import {#recovery}
 
-```bash
-# Feature branch workflow
-git checkout -b feature/auth
-# ... make changes ...
-git add .
-git commit -m "Add authentication"
-git push origin feature/auth
+| What you see | What to do next |
+| --- | --- |
+| Unexpected local edits or an import refusal | Keep the files. Inspect `git status`, `git diff`, and `git diff --cached`. Retry in a clean trial checkout. |
+| Missing branch after `--all` | Compare `git branch --list` with `git branch -r`. A remote-tracking ref alone does not create a local branch. |
+| Conflicts or stale worktree content | Inspect `atomic conflicts` and both diffs. [Resolve the conflict](/concepts/dual-layer-diff) and repeat verification before exporting. |
 
-# Create PR, get review, merge
-git checkout main
-git pull origin main
-git merge feature/auth
-# Resolve conflicts if any
-git push origin main
-
-# Tag release
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-### Atomic Workflow
-
-```bash
-# Feature view workflow
-atomic view create feature-auth --draft --switch
-# ... make changes ...
-atomic record -m "Add authentication"
-atomic push --from-view feature-auth
-
-# Review, then merge (no conflicts!)
-atomic view switch main
-atomic insert view feature-auth
-atomic push
-
-# Tag release (with consolidation!)
-atomic tag create v1.0.0 -m "First release"
-atomic push
-```
-
-## Advanced Features for Git Users
-
-### AI Attribution (Not Available in Git)
-
-Track AI contributions cryptographically:
-
-```bash
-# Record AI-assisted change
-atomic record -m "AI generated feature" \
-  --ai-assisted \
-  --ai-provider cursor \
-  --ai-model gpt-4
-
-# View AI contributions in the change itself
-atomic change <HASH>
-```
-
-:::note
-Manual AI attribution flags are a fallback. With an agent integration enabled (`atomic agent enable`), turn-level recording fills the `--ai-*` provenance fields automatically, so you don't need the flags at all. See [AI Agent Workflows](./ai-agent-workflows.md).
-:::
-
-### Consolidating Tags
-
-Unlike Git tags, Atomic tags reduce dependency complexity:
-
-```bash
-# Create consolidating tag
-atomic tag create v1.0.0 -m "Major release"
-
-# Now future changes depend on the tag, not all prior changes
-# Result: 96% reduction in dependencies!
-```
-
-### Concurrent Distributed Collaboration
-
-Multiple developers can work simultaneously; independent edits merge without conflicts, and genuine conflicts are surfaced honestly rather than silently auto-resolved:
-
-```bash
-# Alice and Bob both work on main
-# Alice: atomic record -m "Add feature A"
-# Bob:   atomic record -m "Add feature B"
-
-# Both push
-# Alice: atomic push
-# Bob:   atomic push
-
-# Bob pulls Alice's work
-# Bob:   atomic pull
-# Result: Independent changes apply cleanly; any true conflict is reported
-# and resolved explicitly (see Concepts: Merging and Conflicts)
-```
-
-### View Independence
-
-Views are truly independent (unlike Git branches):
-
-```bash
-# Work on multiple features simultaneously
-atomic view create feature-1
-atomic record -m "Work on feature 1"
-
-atomic view create feature-2
-atomic record -m "Work on feature 2"
-
-# Insert changes between views
-atomic view switch main
-atomic insert view feature-1
-atomic insert view feature-2
-# No merge conflicts!
-```
-
-## Common Git Scenarios in Atomic
-
-### Scenario 1: Feature Branch Workflow
-
-**Git:**
-```bash
-git checkout -b feature
-# work...
-git add .
-git commit -m "Feature"
-git checkout main
-git merge feature
-# resolve conflicts
-git branch -d feature
-```
-
-**Atomic:**
-```bash
-atomic view create feature
-# work...
-atomic record -m "Feature"
-atomic view switch main
-atomic insert view feature
-# no conflicts!
-atomic view delete feature
-```
-
-### Scenario 2: Hotfix Workflow
-
-**Git:**
-```bash
-git checkout -b hotfix v1.0.0
-# fix bug...
-git commit -m "Hotfix"
-git tag v1.0.1
-git checkout main
-git merge hotfix
-```
-
-**Atomic:**
-```bash
-# Create a view at the tagged state, then fix and record
-atomic view create hotfix --draft
-atomic insert tag v1.0.0 --to-view hotfix --from-view main
-atomic view switch hotfix
-# fix bug...
-atomic record -m "Hotfix"
-
-# Tag the hotfix state
-atomic tag create v1.0.1 -m "Hotfix"
-
-# Merge back to main
-atomic view switch main
-atomic insert view hotfix
-```
-
-### Scenario 3: Rebasing (Not Needed!)
-
-**Git:**
-```bash
-git checkout feature
-git rebase main  # Can cause conflicts
-```
-
-**Atomic:**
-```bash
-# Just pull changes - no rebasing needed!
-atomic view switch feature
-atomic insert view main
-```
-
-:::note
-Independent changes compose without manual intervention. When two changes genuinely edit the same content, Atomic materializes honest conflict markers instead of auto-resolving. Resolve them, then record. See [Merging and Conflicts](../concepts/merging-and-conflicts.md).
-:::
-
-## Performance at Scale
-
-### Git Performance Issues
-
-- O(n²) history growth with merges
-- Merge conflicts increase with project size
-- Large repositories become slow
-
-### Atomic Performance Benefits
-
-- O(n) history growth with tags
-- Honest conflict handling (see [Merging and Conflicts](../concepts/merging-and-conflicts.md))
-- Consolidating tags keep repos fast
-
-Example with 100 changes:
-- **Git**: ~5,050 potential merge points
-- **Atomic with tags**: ~200 dependencies (a 96% reduction)
-
-## Migration Checklist
-
-- [ ] Install Atomic: `curl -sSf https://atomic.storage/install.sh | sh`
-- [ ] Import Git repo: `atomic git import`
-- [ ] Verify import: `atomic log -n 20` and `atomic view list`
-- [ ] Configure identity: `atomic identity new default --email you@example.com -d "Your Name" --set-default`
-- [ ] Set up remotes: `atomic remote add`
-- [ ] Create consolidating tag: `atomic tag create v1.0.0 -m "Initial import from Git"`
-- [ ] Update team documentation
-- [ ] Train team on Atomic workflow
-- [ ] Set up CI/CD with Atomic
-- [ ] Adopt the review-and-promote workflow for agent work
-
-## Troubleshooting
-
-### Import Issues
-
-**Problem**: Import fails with "uncommitted changes"
-```bash
-# Solution: Commit or stash in Git first
-git status
-git commit -am "Pending changes"
-atomic git import
-```
-
-**Problem**: Not sure what an import would do
-```bash
-# Solution: Preview first (creates nothing)
-atomic git import --dry-run
-```
-
-### Working Copy Differences
-
-**Problem**: Files look different after import
-```bash
-# Solution: Restore working copy
-atomic restore
-```
-
-### Remote Push Issues
-
-**Problem**: Can't push to Git remotes
-```bash
-# Atomic uses its own protocol
-# Set up Atomic-compatible remotes with: atomic remote add <name> <url>
-# Or keep Git as a bridge via Git Import and Push (atomic git push)
-```
-
-**Problem**: Push refused because of unresolved Atomic conflicts
-```bash
-# Resolve the conflicts, then record and push
-atomic conflicts --short
-# ... resolve ...
-atomic push
-# Only if you truly must export a conflicted view (never in automation):
-atomic git push --allow-conflicts
-```
-
-## Getting Help
-
-- **Documentation**: [docs.atomic.dev](https://docs.atomic.dev)
-- **Discord**: [discord.gg/atomic-vcs](https://discord.gg/atomic-vcs)
-- **GitHub Issues**: [github.com/atomic-vcs/atomic/issues](https://github.com/atomic-vcs/atomic/issues)
-- **Community Forum**: [community.atomic.dev](https://community.atomic.dev)
-
-## Next Steps
-
-1. **Import your Git repository**: `atomic git import`
-2. **Keep working with Git and GitHub?** Set up the [Git Shim](./git-shim) for verified two-way sync
-3. **Create your first change**: `atomic record -m "First Atomic change"`
-4. **Explore AI attribution**: `atomic record --ai-assisted`
-5. **Create consolidating tags**: `atomic tag create v1.0.0`
-6. **Try concurrent development**: work in parallel views and pull changes together
-
-## Why Switch from Git?
-
-### Key Advantages
-
-- **Honest conflict handling** - independent changes compose cleanly; genuine conflicts are surfaced, not hidden
-- **AI attribution** - cryptographic tracking of AI contributions
-- **Consolidating tags** - O(n) instead of O(n²) dependency growth
-- **Semantic patches** - operations, not text diffs
-- **True distribution** - every repo is complete and independent
-
-You lose nothing you rely on in Git, and you gain provenance that Git cannot record.
-
----
-
-**Ready to make the switch?** Import your first Git repository:
-
-```bash
-cd your-git-repo
-atomic git import
-atomic log
-```
+If you pause the migration, keep the trial checkout until you have accounted for every local change. Your original checkout remains available.

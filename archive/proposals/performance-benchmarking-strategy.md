@@ -13,7 +13,7 @@ status: investigating
 
 ## Problem Statement
 
-Based on the mathematical analysis in [Hunks: Edit and Replacement Calculations](../concepts/hunks-edit-replacement.md), Atomic faces several performance challenges with large-scale usage:
+The proposed benchmarks examine the cost of recording [hunks](../../docs/concepts/hunks-edit-replacement.md) and querying large repositories.
 
 1. **Context Calculation**: O(contexts × edges) complexity per hunk
 2. **Write Amplification**: 2-5× overhead from copy-on-write B-trees
@@ -97,7 +97,7 @@ We maintain two coordinated B-tree indexes:
 
 ### Implementation Details
 
-See the full technical documentation: [Performance at Scale](/concepts/performance-at-scale)
+See the full technical documentation: [Performance at Scale](../../docs/concepts/performance-at-scale.md)
 
 Source code:
 - `atomic-core/src/pristine/inode_vertex.rs` — Composite key and file-scoped operations
@@ -474,7 +474,7 @@ let handles: Vec<_> = (0..100).map(|dev_id| {
 
 ## References
 
-- [Hunks: Edit and Replacement Calculations](../concepts/hunks-edit-replacement.md) - Mathematical foundations and complexity analysis
+- [Hunks](../../docs/concepts/hunks-edit-replacement.md) — Edit and replacement operations
 - [Manifest Nodes Proposal](./manifest-nodes.md) - Proposed optimization for query performance
 - [Virtual Working Copies](./virtual-working-copies.md) - AI agent optimization strategy
 

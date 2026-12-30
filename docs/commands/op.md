@@ -3,11 +3,15 @@ sidebar_position: 31
 title: op
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic op
 
 Inspect the immutable repository operation journal. Introduced in Atomic 0.20.0.
 
 > **Verified against CLI 0.21.0.**
+
+<CommandReference name="op" />
 
 ## Synopsis
 

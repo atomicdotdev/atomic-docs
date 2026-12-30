@@ -3,9 +3,13 @@ sidebar_position: 4
 title: log
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic log
 
 Show change history.
+
+<CommandReference name="log" />
 
 ## Synopsis
 

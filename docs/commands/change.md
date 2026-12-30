@@ -1,12 +1,16 @@
 ---
-title: atomic change
+title: change
 description: Inspect a recorded Atomic change, including files, graph statistics, inline AI attribution, token and cost metadata, and the causal Change Ledger.
 keywords: [atomic change, AI attribution, change ledger, provenance, tokens, cost]
 ---
 
-# `atomic change`
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
+# atomic change
 
 `atomic change <HASH>` is the primary command for answering **what changed, which AI metadata was recorded, and what observed activity led to the change**. The default output includes the change header, dependencies, graph and file summaries, the first embedded provenance entry rendered as `=== Attestation ===`, and the causal Change Ledger when those records are available.
+
+<CommandReference name="change" />
 
 ## Synopsis
 

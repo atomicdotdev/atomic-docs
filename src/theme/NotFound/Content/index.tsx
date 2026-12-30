@@ -46,10 +46,10 @@ export default function NotFoundContent({ className }: Props) {
           </Link>
           <ul aria-label="Suggested documentation">
             <li>
-              <Link to="/getting-started/installation">Installation</Link>
+              <Link to="/getting-started/quick-start">Quick Start</Link>
             </li>
             <li>
-              <Link to="/getting-started/quick-start">Quick Start</Link>
+              <Link to="/scenarios">Scenarios</Link>
             </li>
             <li>
               <Link to="/commands/overview">Command Reference</Link>

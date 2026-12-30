@@ -3,9 +3,13 @@ sidebar_position: 26
 title: provenance
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic provenance
 
 Project & trace W3C PROV over the provenance Atomic already captures.
+
+<CommandReference name="provenance" />
 
 ## Synopsis
 

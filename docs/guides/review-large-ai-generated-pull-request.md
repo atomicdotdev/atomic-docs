@@ -1,5 +1,5 @@
 ---
-title: "How to Review a Large AI-Generated Pull Request"
+title: "How do I review a large pull request written by an AI agent?"
 description: "Review large AI-generated changes with native semantic evidence, explicit risk evaluation, and attested accepted degradation."
 keywords:
   - AI-generated pull request
@@ -10,15 +10,15 @@ keywords:
 sidebar_position: 5
 ---
 
-# How to Review a Large AI-Generated Pull Request
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Review a large AI-generated pull request as a bounded set of changes, not one
-monolithic diff. Keep GitHub or GitLab for discussion and CI when that is your
-collaboration surface. Use native review to inspect intent, contracts, consumers,
-and coverage, then explicitly attest any accepted degradation. Neither review
-nor publication executes an agent or LLM or requires a particular provider.
-See [Review the shape, not the diff](/guides/review-the-shape-not-the-diff) for a
-draft-to-shared walkthrough.
+# How do I review a large pull request written by an AI agent?
+
+Start with the changes that would reach the shared view. Check which callers they affect and what evidence supports the requested behavior. You can keep discussion and CI in GitHub or GitLab while reviewing the draft in Atomic.
+
+<Scenario topic="review-large-ai-generated-pull-request" />
+
+[All scenarios](/scenarios) · [Git pull requests](/getting-started/using-git-shim) · [`atomic insert preview` reference](/commands/insert)
 
 ## Is this a GitHub/GitLab review or an Atomic-native review?
 
@@ -29,7 +29,7 @@ They are related workflows, but they answer different questions.
 | GitHub pull request or GitLab merge request | Conversation, line comments, approvals, and hosted CI | The hosting platform's branch diff and checks |
 | Atomic native review | Anti-slop, conformance, blast radius/risk, complete endpoint evidence, and optional attested insertion evaluation | Recorded changes/view states and signed review decisions |
 
-If Git remains the team's collaboration platform, continue the hosted review and use Atomic as the provenance and verification sidecar. See [Git Shim](/getting-started/git-shim) for the supported GitHub/GitLab workflow.
+If Git remains the team's collaboration platform, continue the hosted review and use Atomic as the provenance and verification sidecar. See [Git Shim](/getting-started/using-git-shim) for the supported GitHub/GitLab workflow.
 
 ## What would actually land?
 
@@ -134,33 +134,9 @@ For the full intent and review model, see [Atomic Vault](/getting-started/atomic
 
 ## When is the review ready to sign?
 
-Inspect every candidate and rerun required checks. Obtain the same native report
-with an evaluation template, keeping exports outside the working copy:
+Identify the governing source intent for each change. Compare the acceptance criteria with the observed results. If a change has no recorded governance, resolve that gap before relying on an intent approval.
 
-```bash
-atomic review publish --from <FEATURE> --to <TARGET> --dry-run --json \
-  > /path/outside/repository/review-plan.json
-# Evaluate report/issues and fill evaluation_template before signing:
-atomic review publish --from <FEATURE> --to <TARGET> \
-  --evaluation /path/outside/repository/review-plan.json --identity <IDENTITY> \
-  --yes --json > /path/outside/repository/attested-review.json
-```
-
-Every pass requires `evaluated: true`, a rationale, and `ready`,
-`accepted_degradation`, or `not_ready`. Accepted degradation requires every exact
-issue ID and a nonempty rationale; `--yes` only confirms a supplied evaluation.
-Findings, unmet/unknown criteria, elevated risk, and coverage gaps stay linked to
-the complete signed report. Evidence readiness remains `not_ready` when issues
-exist, even if the signer knowingly permits insertion. A `not_ready` disposition
-records rejection and blocks insertion. Integrity/provenance failures cannot be
-waived as code debt.
-
-Publication uses an existing trusted local identity, not a new agent or credential.
-It retains the attestation in the vault database without dirtying the working copy.
-If either endpoint or intent context changes, regenerate and evaluate again;
-supersede a current decision explicitly rather than overwriting it.
-See [publication options](/commands/review#publication) and
-[the audit guide](/guides/audit-trail-for-ai-generated-code) for trust limitations.
+For each source intent, [preview the review subject and evaluate the criteria](/guides/publish-evaluated-review). A draft comparison can include several intents. Check that the signed reviews cover what you intend to insert. On a Git host, also follow the project's pull request approval policy.
 
 ## How do you promote the reviewed changes?
 
@@ -174,12 +150,10 @@ atomic conflicts --short
 atomic status --short
 ```
 
-Run post-insert checks with the target current. Matching insertion revalidates the
-applicable native decision, surfaces accepted degradation, and retains its hash in
-operation evidence; original provenance and working-copy rules still apply.
+Run post-insert checks with the target current. Check approval coverage again if the target changed.
 Do not insert merely because a hosted PR has approval or a local check has no
 finding. See [`atomic insert`](/commands/insert) and
-[Merging and Conflicts](/concepts/merging-and-conflicts).
+[Merging and Conflicts](/concepts/dual-layer-diff#how-merging-works).
 
 ## Final review checklist
 
@@ -189,6 +163,6 @@ finding. See [`atomic insert`](/commands/insert) and
 - [ ] Provenance was traced without treating it as proof of correctness.
 - [ ] Intent, evidence, and signatures are current.
 - [ ] Hosted CI and required local checks passed.
-- [ ] All three native passes were evaluated at the final source/target state; every accepted issue has a signed rationale without hiding unready evidence.
+- [ ] Each required criterion has a judgment and evidence. Any accepted high or critical finding has a specific rationale.
 - [ ] Insert preview matched the reviewed candidate set.
 - [ ] Post-insert status and conflicts are clean.

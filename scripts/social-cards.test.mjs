@@ -29,6 +29,10 @@ test("published docs pages have crawlable page-specific share metadata and PNG c
   const cards = new Set();
   for (const file of files) {
     const head = await readHead(file);
+    const isNoindex = head.some((node) => node.tagName === "meta" &&
+      node.attrs.some(({ name, value }) => name === "name" && value === "robots") &&
+      node.attrs.some(({ name, value }) => name === "content" && /\bnoindex\b/i.test(value)));
+    if (isNoindex) continue;
     const image = new URL(readMeta(head, "og:image"));
     const title = readMeta(head, "og:title");
     const description = readMeta(head, "og:description");
@@ -53,11 +57,11 @@ test("published docs pages have crawlable page-specific share metadata and PNG c
 });
 
 test("cards use the page's own description and keep the canonical URL", async () => {
-  const installation = await readHead("getting-started/installation.html");
+  const quickStart = await readHead("getting-started/quick-start.html");
   const add = await readHead("commands/add.html");
-  assert.match(readMeta(installation, "og:description"), /Install the Atomic CLI on macOS, Linux, or WSL2/);
+  assert.match(readMeta(quickStart, "og:description"), /Install the Atomic CLI/);
   assert.equal(readMeta(add, "og:title"), "atomic add | Atomic");
   assert.match(readMeta(add, "og:description"), /Add files to be tracked/);
-  assert.equal(readMeta(installation, "og:image:alt"), "Installation — Getting started · Atomic Docs");
-  assert.equal(readMeta(installation, "og:url"), "https://docs.atomic.dev/getting-started/installation");
+  assert.equal(readMeta(quickStart, "og:image:alt"), "Quick Start — Getting started · Atomic Docs");
+  assert.equal(readMeta(quickStart, "og:url"), "https://docs.atomic.dev/getting-started/quick-start");
 });

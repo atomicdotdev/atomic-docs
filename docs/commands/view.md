@@ -3,9 +3,13 @@ sidebar_position: 10
 title: view
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic view
 
 Manage views (filtered perspectives on the repository graph).
+
+<CommandReference name="view" />
 
 ## Synopsis
 

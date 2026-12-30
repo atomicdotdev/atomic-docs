@@ -3,11 +3,15 @@ sidebar_position: 32
 title: blame
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic blame
 
 Show line-level ownership for a tracked text file. Introduced in Atomic 0.20.0.
 
 > **Verified against CLI 0.20.0.**
+
+<CommandReference name="blame" />
 
 ## Synopsis
 

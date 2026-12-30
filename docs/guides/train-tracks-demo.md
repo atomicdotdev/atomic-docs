@@ -1,27 +1,18 @@
 ---
+description: Build a Train Tracks solver and trace one change through the agent session, intent, review, and insertion.
 sidebar_position: 6
-title: Train Tracks Demo
+title: "How do I trace an agent-built feature end to end?"
 ---
 
-# Train Tracks: A Guided Tour You Build Yourself
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-This walkthrough builds a small **Train Tracks** puzzle solver end to end and
-tours what Atomic captures along the way that Git cannot: signed identities,
-views, intents, an agent session ledger, durable memories, and one queryable
-knowledge graph.
+# How do I trace an agent-built feature end to end?
 
-It is fully **self-contained and local**: no hosted server, no clone from
-Atomic Storage. Every command was executed against Atomic CLI 0.20.0 and the
-outputs you see are the real ones. The command surface has been re-verified
-against Atomic CLI 0.21.0.
+Build a small Train Tracks solver locally, then follow a change through the agent session, intent, review, and insertion. Allow about 15 minutes and start in a fresh directory. The sample output comes from Atomic 0.20 and 0.21, so your identifiers and output may differ.
 
-- **Time:** about 15 minutes.
-- **As a demo script.** Run the commands in order to show the story.
-- **As a hands-on tour.** Type along; you end with a working project *and* its
-  entire provenance chain.
+<Scenario topic="train-tracks-demo" />
 
-Everything is read-only until section 10, so you can explore freely without
-changing anything.
+[All scenarios](/scenarios) · [Your First Repository](/getting-started/first-repository) · [`atomic query graph` reference](/commands/query)
 
 ## 1. Build the demo project
 
@@ -637,156 +628,30 @@ Notice the **Derived From** section: the memory links back to the exact
 intent that produced it (`wasDerivedFrom` edges, in graph terms). Six months
 from now, the reasoning is still recoverable, so no tribal knowledge is lost.
 
-## 9. The knowledge graph is queryable
+## 9. How does the next agent find the solver?
 
-Everything above (changes, files, entities, intents, memories, views) is one
-connected graph. `atomic query` is how you interrogate it.
-
-```text
-  change:YRB6GECEWBZ3 ──MODIFIES──▶ file:src/solver.ts ──DEFINES──▶ entity:…:solve:29
-        │                                                        │
-     ON_VIEW                                                   CALLS
-        ▼                                                        ▼
-   view:hint-flag                                    entity:…:canPlaceTent:21
-
-  intent / memory ──REFERENCES──▶ file:src/solver.ts
-```
-
-The subcommands group by purpose:
-
-| Purpose | Subcommands |
-| --- | --- |
-| Find things | `search`, `code`, `entities` |
-| Follow relationships | `neighbors`, `callers` |
-| Visualize | `graph` |
-| Ask in English | `ask`, `plan` |
-| Maintain the index (mostly automatic) | `index`, `enrich`, `reindex`, `embed` |
-
-### Node IDs
-
-Every node has an ID of the form `kind:identifier`. The identifier is **not**
-the human-facing name. It is derived from where the node lives:
-
-| Node | ID format | Example (from this tour) |
-| --- | --- | --- |
-| File | `file:<path>` | `file:src/solver.ts` |
-| Entity | `entity:<path>:<name>:<line>` | `entity:src/solver.ts:solve:29` |
-| Change | `change:<hash-prefix>` | `change:LIXOUZNS3RRH` |
-| View | `view:<name>` | `view:dev` |
-| Intent | `intent:<ULID>` (upper-cased) | `intent:01M608E9JBW7ZWD93EYHDJFM8C` |
-| Memory | `memory:<ulid>` (as stored) | `memory:01m608gs2jy8k993peq213kseq` |
-
-:::warning
-These IDs must match **exactly**, and they are not the names you would guess:
-
-- An intent's node ID is its **ULID**, not its human key. We tried the human
-  key in this very project:
-
-  ```bash
-  $ atomic query neighbors "intent:TRAI::demo::1" -d 1
-  No neighbors found for 'intent:TRAI::demo::1'.
-  ```
-
-  `intent:TRAI::demo::1` silently resolves to nothing; the real ID is
-  `intent:01M608E9JBW7ZWD93EYHDJFM8C`.
-- An entity's node ID includes the **line number** where it is defined.
-  `entity:src/solver.ts:solve:1` will not resolve, because `solve` is defined
-  on line 29, not line 1.
-
-Because these IDs are not memorable, always **discover the exact ID first**
-(with `atomic query search` for intents/memories, or `atomic query entities`
-for code entities), then copy it verbatim into `neighbors` or `callers`.
-:::
-
-A demo flow with this project's real outputs:
+A new agent needs to change the hint behavior. Start with the recorded code and look for callers before editing.
 
 ```bash
-$ atomic query enrich
-Enriched knowledge graph: 42 item(s) processed.
-
-$ atomic query search "edge" -k 10
-  [change] change:YRB6GECEWBZ3  add prefersEdge helper: edge cells make better tent candi...
-  [acceptance_criterion] ac:01M608E9JBW7ZWD93EYHDJFM8C-AC-1  :::bullet{kind=criterion}
-`solve()` places each tent on a...
-  [intent] intent:01M608E9JBW7ZWD93EYHDJFM8C  Prefer edge cells when placing tents
-
-3 result(s).
-
-$ atomic query code "tent" -t ts -n 5
-src/main.ts:14: const tents = solve(puzzle);
-src/main.ts:15: if (!tents) {
-src/main.ts:19: for (const t of tents) {
-src/main.ts:20:   console.log(`tent at (${t.row}, ${t.col})`);
-
-4 match(es) in 1 file(s).
-
-# List code entities (functions, consts, types) in a file.
-# Copy the exact ids it prints — they include line numbers.
-$ atomic query entities src/solver.ts
-  function     adjacentCells                  L3-19  [exported]  function adjacentCells(p: Puzzle, tree: Cell): Cell[]
-  ...
-  function     canPlaceTent                   L21-27 [exported]  function canPlaceTent(p: Puzzle, row: number, col: number, placed: Cell[]): boolean
-  function     solve                          L29-37 [exported]  function solve(p: Puzzle): Cell[] | null
-  ...
-
-11 entity(ies) in src/solver.ts
-
-# Follow relationships around a file node
-$ atomic query neighbors "file:src/solver.ts" -d 2
-Nodes (53):
-  [constraint] constraint:01M608E9JBW7ZWD93EYHDJFM8C-CONSTRAINT-1  Keep the existing function signatures in `src/s...
-  [entity] entity:src/solver.ts:adjacentCells:3  function adjacentCells(p: Puzzle, tree: Cell): ...
-  [intent] intent:01M608E9JBW7ZWD93EYHDJFM8C  Prefer edge cells when placing tents
-  [memory] memory:01m608gs2jy8k993peq213kseq
-  [change] change:LIXOUZNS3RRH  initial commit: train tracks puzzle types, pars...
-  [file] file:src/types.ts
-  ...
-
-# The intent node resolves only by ULID:
-$ atomic query neighbors "intent:01M608E9JBW7ZWD93EYHDJFM8C" -d 2
-Nodes (30):
-  [scope] scope:01M608E9JBW7ZWD93EYHDJFM8C-SCOPE-IN-1  :::file-ref{path=src/solver.ts}
-  [entity] entity:src/solver.ts:solve:29  function solve(p: Puzzle): Cell[] | null
-  [change] change:YRB6GECEWBZ3  add prefersEdge helper: edge cells make better ...
-  [task] task:01M608E9JBW7ZWD93EYHDJFM8C-1  :::file-ref{path=src/solver.ts}
-Sort the adjace...
-  ...
-
-# Blast radius: who calls this entity? Use a real id from `entities` above.
-$ atomic query callers "entity:src/solver.ts:canPlaceTent:21"
-1 caller(s) of entity:src/solver.ts:canPlaceTent:21:
-
-  src/solver.ts:solve  [function solve(p: Puzzle): Cell[] | null]
-
-# Visualize a subgraph — opens an interactive HTML view by default
-$ atomic query graph "tents" -k 10 --depth 2
-Opening graph (52 nodes, 93 edges) in browser...
+atomic query code "tent" -t ts -n 5
+atomic query entities src/solver.ts
+atomic query callers 'src/solver.ts#canPlaceTent'
 ```
 
-`graph` can also emit Graphviz:
+Next, find the file in the [knowledge graph](/getting-started/querying-the-graph). The file and the functions use different identifiers.
 
 ```bash
-$ atomic query graph "tents" -k 10 --depth 2 --dot | dot -Tsvg -o graph.svg
-digraph query {
-  rankdir=LR;
-  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=10];
-  "change:LIXOUZNS3RRH" [label="LIXOUZNS3RRH\ninitial commit: train tracks p", fillcolor="#fadbd8", shape=note];
-  "entity:src/solver.ts:solve:29" [label="solve" ...];
-  ...
-}
+atomic query search solver.ts --kind 'https://atomic.dev/ns/workflow#File'
 ```
 
-:::note
-`atomic query ask` asks a question in plain English (RAG over the graph) but
-needs `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` set. Without a key it fails
-honestly (in this tour, with no keys configured):
+Run `read -r FILE_ID` in Bash or Zsh, paste the full ID ending in `:file:src/solver.ts`, and press Enter.
 
-```text
-✗ atomic:INVALID_ARGUMENT: No API key configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY.
+```bash
+atomic query neighbors "$FILE_ID" --depth 2
+atomic query graph "tents" --depth 2
 ```
 
-Set one of those variables and retry if you want the prose answers.
-:::
+Follow `modifiesFile` to changes and `touches` to planned tasks. Only an explicit implementation link establishes which intent governed a change. Return to [the Vault workflow](/getting-started/atomic-vault) if the task or criterion is missing.
 
 ## 10. The view lifecycle: review, insert, switch, delete
 
@@ -811,14 +676,7 @@ including unlinked intents and those without criteria. Missing governance or an
 unknown criterion is not an automatic pass. Review uses local semantic/audit
 engines, not a model, and does not run the project tests.
 
-If you need an attested insertion evaluation, start with
-`atomic review publish --from hint-flag --to dev --dry-run --json`, evaluate every
-pass and issue explicitly, then supply `--evaluation FILE` and an existing trusted
-signing identity. Accepted degradation stays linked to the unready evidence;
-publication never creates an agent or silently accepts risk. See
-[the complete walkthrough](/guides/review-the-shape-not-the-diff) and
-[publication reference](/commands/review#publication). Keep exports outside the
-working copy and regenerate after source/target or intent-context drift.
+If approval is required, [evaluate the source intent](/guides/publish-evaluated-review) and inspect the signed decision before continuing. Check that the final insertion preview still matches the reviewed work.
 
 **Insert** promotes a draft view's changes up into its parent. It is not a
 cherry-pick: it adds a change reference plus its full dependency closure, an

@@ -1,251 +1,83 @@
 ---
-title: "Evaluate and publish a review"
-description: "Inspect native review evidence, explicitly accept or refuse remaining risks, and attest the exact draft-to-shared insertion scope without an agent or LLM."
+title: "Who approves an AI change before it ships?"
+description: "Learn who can approve agent work, how to inspect findings and sign a review, and when to insert changes into a shared view."
 sidebar_position: 5
 ---
 
-# Evaluate and publish a review
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Publishing a review records **what was evaluated, what remains wrong or unknown,
-and which risks a signer knowingly accepts**. It does not erase findings or call
-unready code clean. It also does not run an agent, call an LLM, require a model
-provider, or create a temporary reviewer credential. Teams using Copilot or
-another supported recording integration use the same native CLI.
+# Who approves an AI change before it ships?
 
-Use this guide after recording the work. For an example that creates a change,
-finds a broken consumer, and repairs it first, follow
-[Review the shape, not the diff](/guides/review-the-shape-not-the-diff).
+**The reviewer authorized by your team makes the decision.** Atomic records which identity signed the judgments and what work they covered. Your team sets the approval policy, including whether the reviewer must be independent. Deployment authorization remains a separate decision.
 
-## The workflow and its artifacts
+<Scenario topic="publish-evaluated-review" />
 
-```mermaid
-flowchart LR
-    A["Recorded draft and shared target"] --> B["Inspect native review evidence"]
-    B --> C["Evaluate all three passes and outstanding issues"]
-    C --> D["Attest and retain the exact decision"]
-    D --> E["Insert separately: revalidate scope, trust and disposition"]
-```
+[All scenarios](/scenarios) · [Intent and verification](/getting-started/atomic-vault) · [`atomic review publish` reference](/commands/review#publication)
 
-| Artifact or action | Purpose |
-|---|---|
-| Local review report | Findings, criteria, metrics, static consumer relationships, and honest coverage gaps for recorded source |
-| Publication dry-run | The same native evidence plus exact scope/report digests, outstanding issue IDs, an unfilled evaluation template, and provenance preflight |
-| Evaluation | A responsible user's pass-by-pass assessment and explicit per-issue accepted-degradation rationales, or refusal |
-| Signed review decision | Immutable `atomic.review-decision.v1` document retaining the complete report, scope, issues, evaluation, signer, and proof |
-| Insertion operation | Separately changes target membership after revalidation and retains the applicable decision hash as evidence |
+## 1. Identify the change and its requirement
 
-Local HTML is an inspection surface, not signed approval. A native decision is
-an accountable evaluation, not a claim of independent approval or original
-session capture. Preserve any separately required independent review and CI.
-
-## 1. Select source and destination
-
-This guide uses `feature-shipping` as a recorded draft and `dev` as its shared
-destination. Use your actual names. Both review and insertion use **draft/source
-→ shared/destination**, matching a pull request:
+Suppose the agent fixed the $50 shipping boundary on a draft. Find the source intent and its recorded change. Substitute your own intent key for `SHOP::alice::2`.
 
 ```bash
-atomic insert preview feature-shipping --to dev
-atomic review --from feature-shipping --to dev --html
+atomic view list
+atomic intent list
+atomic intent graph SHOP::alice::2 --details
 ```
 
-Measurements use **target before / source after**. The v5 comparison report
-contains both `from`/`to` and explicit `before`/`after` pins. This compares the
-recorded endpoints, not a simulated merge result or dirty working-copy code.
+When the intent has a recorded governing change, inspect the implementation with `atomic review --intent SHOP::alice::2 --details`. For a manual change without a recorded plan link, inspect the change by hash instead. [Check the callers](/guides/review-the-shape-not-the-diff) and run the project tests.
 
-The source must incorporate the target's recorded state before native publication
-can accept that insertion. Inspect the preview and dependencies separately; if
-the target advanced, reconcile the draft and review the combined state first.
-
-### Read the viewer in this order
-
-1. **Summary:** both pins, report-wide coverage, file comparisons, and risk.
-2. **Anti-slop:** selected findings, local rule cards, source, and metric deltas.
-3. **Conformance:** source-view intents grouped with their acceptance criteria,
-   including unlinked intents and intents without criteria. Assignment, author
-   completion claims, and independent acceptance are different facts.
-4. **Blast radius:** changed declarations and statically bound consumers.
-   Cross-file calls need supported imports/module paths; a same-named function
-   elsewhere is not automatically a caller. Missing bindings remain uncertainty.
-
-Every JSON finding is available in HTML, not only the first 100. Source display
-has separate explicit budgets; unavailable source never removes its finding.
-Run the required compiler, runtime, security, and regression checks yourself:
-native review does not execute arbitrary project code or prove those outcomes.
-
-## 2. Generate the exact evaluation template
-
-Keep source-bearing exports outside the working copy so they do not obstruct a
-later clean-tree check. The command examples use a POSIX shell; in another shell,
-choose an external report directory and use the same CLI options. Save evaluation
-files as UTF-8 JSON.
+## 2. Preview the review subject
 
 ```bash
-REPORT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/atomic-review.XXXXXX")
-atomic review publish --from feature-shipping --to dev \
-  --dry-run --json > "$REPORT_DIR/review-plan.json"
+atomic review publish --source SHOP::alice::2 --dry-run --json
 ```
 
-Inspect these generated fields:
+Check the selected view, recorded state, change selection, and criteria. Atomic can fall back to the recorded view snapshot when there is no single unambiguous governing change. If that includes unrelated work, stop and resolve the scope. Use `--change` only when the recorded governance connects that change to the source intent.
 
-| Field | What to check |
-|---|---|
-| `scope.source`, `scope.target` | Correct view names, recorded states, and memberships |
-| `scope.changes` | Dependency-complete insertion closure |
-| `report` | Complete native evidence and publication-integrity preflight |
-| `issues` | Every outstanding finding, unknown/unmet criterion, risk, and grouped coverage limitation requiring evaluation; `waivable` distinguishes code debt from integrity blockers |
-| `scope_hash`, `report_hash` | Exact identities to preserve, not values to edit |
-| `evaluation_template` | The part the responsible evaluator must fill |
+## 3. Open the review and evaluate each criterion
 
-Dry-run does not sign, create identities, or retain a decision. Its template is
-deliberately **unfilled**: proposed entries are not consent to accept their risks.
-
-## 3. Evaluate every pass and outstanding issue
-
-Edit `evaluation_template` in the generated file. Alternatively save just that
-object as an `atomic.review-evaluation.v1` file. The publisher accepts either form.
-Keep its schema, digests, pass names, and exact issue IDs intact.
-
-For each of `anti_slop`, `intent_conformance`, and `blast_radius_risk`:
-
-- Set `evaluated: true` only after inspecting the pass, its sources, and limits.
-- Supply a meaningful pass `rationale`.
-- Select a disposition using the table below.
-- For accepted degradation, account for **every** outstanding issue in that pass
-  exactly once, with an individual nonempty rationale. Optional `evidence` and
-  `follow_up` fields link real checks and remediation work.
-
-| Pass disposition | Valid when | Effect |
-|---|---|---|
-| `ready` | No outstanding issue remains in that pass | Does not add an accepted-degradation claim |
-| `accepted_degradation` | All outstanding issues are waivable and each exact ID has an acceptance rationale | Records knowingly accepted debt or uncertainty; findings and unknown assessments stay visible |
-| `not_ready` | The pass is evaluated but not accepted; `accepted_degradations` is empty | Retains a negative decision that does not authorize insertion |
-
-An **illustrative single-pass excerpt**, not a complete evaluation file:
-
-```json
-{
-  "pass": "anti_slop",
-  "evaluated": true,
-  "disposition": "accepted_degradation",
-  "rationale": "Inspected the scoped implementation and the remaining limitations against the bounded rollout.",
-  "accepted_degradations": [
-    {
-      "issue": "<exact issue ID already generated in this pass>",
-      "rationale": "Accept this specific limitation for the internal rollout; the affected path is disabled for external callers until the follow-up is complete.",
-      "evidence": ["<reference to the actual check and result>"],
-      "follow_up": "<reference to the agreed remediation work>"
-    }
-  ]
-}
-```
-
-Do not paste those illustrative references into a real evaluation. Use the
-generated entries and your actual reasoning/evidence; include all three passes.
-Do not auto-fill rationales or mark a criterion met merely to permit insertion.
-
-:::warning Acceptance is not a clean bill of health
-If shortcomings remain, the signed report's evidence readiness stays
-`not_ready`. A separate insertion disposition can be `accepted_degradation`.
-An overall `not_ready` disposition blocks insertion. Original provenance and
-integrity failures, invalid signatures, and signer-trust failures are not
-waivable technical debt. `--yes` only confirms a supplied evaluation: it cannot
-evaluate passes or accept issues itself.
-:::
-
-## 4. Sign and retain the evaluated decision
-
-Choose an **existing local identity already trusted by repository policy**.
-Replace `reviewer` with its actual name. Selecting a name does not enroll a key,
-issue a delegation, or grant trust.
+When the preview matches the work, open the review with the same selectors.
 
 ```bash
-atomic review publish --from feature-shipping --to dev \
-  --evaluation "$REPORT_DIR/review-plan.json" --identity reviewer --yes --json \
-  > "$REPORT_DIR/attested-review.json"
+atomic review publish --source SHOP::alice::2
 ```
 
-The JSON receipt's `document` is the complete signed decision. It includes:
+Keep the returned **review intent key**. It identifies the assessment of the source intent. In the generated review, inspect each criterion, record the outcome, reasoning, and supporting evidence, and complete the corresponding tasks. Preserve the generated identifiers.
 
-- `scope`: project, both view pins, insertion closure, and current intent-context identities.
-- `report` and `report_hash`: the full native report and its normalized digest.
-- `issues`: exact outstanding evidence, including non-waivable integrity failures.
-- `evaluation`: all three pass evaluations and per-issue rationales.
-- `readiness`: evidence readiness, unchanged by accepting degradation.
-- `independent_approval: false`, `attributedTo`, `public_key`, `contentHash`, and `proof`.
+| What you found | Decision |
+| --- | --- |
+| The README states the rule, but nobody ran the calculator | Request a boundary test. The evidence only covers documentation. |
+| The test fails at exactly $50 | Return the change for correction and check the new recorded state. |
+| $49.99 and $50 both produce the expected results | Cite the tested revision and results. Evaluate the remaining criteria and findings before signing. |
 
-The receipt's `review.disposition` reports the derived insertion disposition.
-The decision is retained in the repository vault database without creating a
-working file. `vault_path` is a **vault address**, not a physical file path.
-Publication does not insert or push.
+After editing the review Markdown, run `atomic vault sync`. Check the source and review keys with `atomic intent list`.
 
-## 5. Inspect and export the attested report
+## 4. Approve the exact review
+
+Only an authorized reviewer who has completed the evaluation should run this command. Replace `SHOP::reviewer::1` with the **review** key and `reviewer` with the existing signing identity.
+
+```bash
+atomic review publish SHOP::reviewer::1 --approve --identity reviewer
+```
+
+Approval signs the judgments and completes the review and source intents. If an unresolved high or critical finding requires explicit acceptance, fix it or document the specific rationale permitted by your policy using [`--accept-finding`](/commands/review#publication). Never treat missing evidence as a pass.
+
+## 5. Record and check the result
 
 ```bash
 atomic review publish inspect
-atomic review publish --from feature-shipping --to dev \
-  --evaluation "$REPORT_DIR/review-plan.json" --identity reviewer --yes \
-  --html --no-open --output "$REPORT_DIR/attested-review.html"
-```
-
-An exact repeat reuses the same immutable decision. Summary shows the separate
-readiness/disposition, signer, report identity, all pass rationales, and a complete
-issue ledger. Findings and criteria link to their accepted-degradation rationales;
-their original evidence and unknown/not-ready states are not erased. **Download
-attested JSON** exports the full signed decision with original numeric precision.
-
-`inspect` includes retained native decisions and retrospective reviews, with
-current applicability/validation results. A retained old decision is historical
-evidence, not automatic authority for a later scope. Protect exports: they carry
-source and review evidence, even though the viewer itself works offline.
-
-## 6. Insert separately
-
-After required checks and review policy are satisfied:
-
-```bash
-atomic insert preview feature-shipping --to dev
-atomic view switch dev
-atomic insert view feature-shipping --to dev
-atomic conflicts --short
 atomic status --short
 ```
 
-Insertion revalidates the applicable decision under its evidence boundary: exact
-source/target state, membership and change closure, current intent context,
-signature, trust, and evaluation. It surfaces accepted degradation and retains
-the decision hash in operation evidence. Original provenance, working-copy,
-dependency, and conflict checks still apply.
+Inspect the signed artifacts and applicability. [Record the review files](/commands/record) in your normal workflow. In an integrated agent session, let the recording hook finish and check the log. If recorded content changes, reassess coverage before relying on an earlier signature.
 
-Choosing hashes/cherry-pick instead of a view is not a way around a known review
-decision. Conversely, a repository with no applicable native decision retains
-its existing provenance policy; installing this workflow is not a claim that all
-historical code has been reviewed. Run post-insert tests yourself. Push remains
-an explicitly separate operation.
+## 6. Check what would ship
 
-## When the scope or decision changes
-
-| Situation | Response |
-|---|---|
-| Either endpoint or relevant intent context changed | Generate a fresh dry-run and evaluate its new evidence/digests; do not edit hashes to reuse an old acceptance |
-| A current evaluation should be replaced | Generate/evaluate the desired report, then publish with repeatable `--supersedes <DECISION_HASH>` for the head(s) being replaced |
-| A pass remains `not_ready` | Retain the refusal, fix the work or deliberately reevaluate the actual remaining debt; never turn `--yes` into a waiver |
-| Original capture/provenance or signature/trust fails | Resolve that integrity/authority problem under repository policy, not as accepted code degradation |
-| Insert reports dirty working-copy files | Preserve and record or move the work appropriately; keep report exports outside the checkout rather than weakening the clean-tree check |
-
-For example, after explicitly revising the evaluation:
+Use the current draft and destination names. Compare the preview with the work the reviewer evaluated.
 
 ```bash
-atomic review publish --from feature-shipping --to dev \
-  --evaluation "$REPORT_DIR/review-plan.json" --identity reviewer \
-  --supersedes <DECISION_HASH> --yes
+atomic insert preview shipping-trial --to dev
+atomic review --from shipping-trial --to dev --html
 ```
 
-Supersession appends a new signed decision; older reports remain immutable.
-Native publication has no agent-job resume, runner, provider, or collection
-execution path. Explicit retrospective `prepare`, `sign`, and `record` primitives
-retain their separate independent-review-intent requirements; they are not extra
-steps required for this native workflow.
-
-See the [`review` reference](/commands/review) for every supported option and
-[`insert`](/commands/insert) for promotion mechanics.
+If the scope has changed, resolve the difference first. Approval leaves insertion, push, and deployment to their respective workflows. Continue with [inserting the draft](/getting-started/ai-agent-workflows#5-share-the-edit) or [creating a local Git branch](/getting-started/using-git-shim#branch).

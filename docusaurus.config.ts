@@ -1,20 +1,6 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
-// GA4 bootstrap, production-host guard, website handoff, and CTA clicks.
-// The gtag.js and AttriFast tags below stay the only copies of each script.
-const docsAnalytics = readFileSync(
-  join(__dirname, "src/analytics/docs-analytics.js"),
-  "utf8",
-);
-
-// Links to Atomic's own sites keep the referrer so atomic.dev can tell a visit
-// came from the docs (Docusaurus adds noreferrer to every absolute link).
-// Markdown links get the same rel from src/theme/MDXComponents/A.
-const ownSiteRel = "noopener";
 
 const algoliaAppId = process.env.ALGOLIA_APP_ID ?? "WZS81GGIUF";
 const algoliaSearchApiKey =
@@ -32,25 +18,14 @@ const config: Config = {
     v4: true,
   },
 
-  url: "https://docs.atomic.dev/",
+  url: process.env.DOCS_SITE_URL || "https://docs.atomic.dev/",
   baseUrl: "/",
 
   organizationName: "atomicdotdev",
   projectName: "atomic-docs",
   trailingSlash: false,
 
-  // Analytics scripts — injected into the <head> of every page.
-  scripts: [
-    {
-      src: "https://api.attrifast.com/af.js",
-      defer: true,
-      "data-tracking-id": "af_TqLkS1bL5WTnDiNe",
-    },
-    {
-      src: "https://www.googletagmanager.com/gtag/js?id=G-NWP8LGDP27",
-      async: true,
-    },
-  ],
+  // Use Cloudflare Web Analytics at the edge to avoid duplicate browser tags.
   headTags: [
     {
       tagName: "meta",
@@ -58,11 +33,6 @@ const config: Config = {
         name: "algolia-site-verification",
         content: "3894BB5FA41C71AB",
       },
-    },
-    {
-      tagName: "script",
-      attributes: {},
-      innerHTML: docsAnalytics,
     },
   ],
 
@@ -125,9 +95,10 @@ const config: Config = {
         },
         {
           href: "https://atomic.dev",
+          rel: "noopener",
+          referrerPolicy: "strict-origin",
           label: "Platform",
           position: "right",
-          rel: ownSiteRel,
         },
         {
           href: "https://github.com/atomicdotdev/atomic",
@@ -147,20 +118,20 @@ const config: Config = {
               to: "/",
             },
             {
-              label: "Installation",
-              to: "/getting-started/installation",
-            },
-            {
               label: "Quick Start",
               to: "/getting-started/quick-start",
             },
             {
-              label: "First Repository",
+              label: "Your First Repository",
               to: "/getting-started/first-repository",
             },
             {
-              label: "Migrating from Git",
+              label: "Git Fundamentals and Import",
               to: "/getting-started/migrating-from-git",
+            },
+            {
+              label: "Scenarios",
+              to: "/scenarios",
             },
             {
               label: "Command Reference",
@@ -208,17 +179,20 @@ const config: Config = {
             {
               label: "Platform",
               href: "https://atomic.dev",
-              rel: ownSiteRel,
+              rel: "noopener",
+              referrerPolicy: "strict-origin",
             },
             {
               label: "Careers",
               href: "https://atomic.dev/careers",
-              rel: ownSiteRel,
+              rel: "noopener",
+              referrerPolicy: "strict-origin",
             },
             {
               label: "About",
               href: "https://atomic.dev/about",
-              rel: ownSiteRel,
+              rel: "noopener",
+              referrerPolicy: "strict-origin",
             },
           ],
         },

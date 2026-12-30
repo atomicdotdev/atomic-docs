@@ -1,14 +1,20 @@
 ---
 sidebar_position: 3
-title: Hook Health and Troubleshooting
+title: "Why is an agent turn missing from history?"
 description: Check whether Atomic agent hooks are working, inspect session-level failures, and understand concurrent parent/child diagnostics and outage recovery.
 ---
 
-# Hook Health and Troubleshooting
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
+
+# Why is an agent turn missing from history?
 
 Agent hooks can be installed and still fail when they run. Use the observed
 dispatch outcomes to find parsing, recording, and transport failures that a
 hook's shell guard may otherwise hide.
+
+<Scenario topic="hook-health" />
+
+[All scenarios](/scenarios) · [Check the draft](/getting-started/ai-agent-workflows) · [`atomic agent status` reference](/commands/agent)
 
 :::note Availability
 This page describes the session-scoped diagnostics introduced by

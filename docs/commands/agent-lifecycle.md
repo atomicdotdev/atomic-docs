@@ -3,9 +3,13 @@ sidebar_position: 20
 title: agent lifecycle
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic agent lifecycle
 
 Declare managed runs for orchestrated agents.
+
+<CommandReference name="agent lifecycle" />
 
 ## Synopsis
 
@@ -13,6 +17,9 @@ Declare managed runs for orchestrated agents.
 atomic agent lifecycle <SUBCOMMAND>
 atomic agent lifecycle begin --owner <OWNER> --session <SESSION> [OPTIONS]
 atomic agent lifecycle renew --run-id <RUN_ID> [--ttl-seconds <TTL_SECONDS>]
+atomic agent lifecycle stop --run-id <RUN_ID> [--cause <CAUSE>] [--json]
+atomic agent lifecycle resume --run-id <RUN_ID> [--ttl-seconds <TTL_SECONDS>] [--json]
+atomic agent lifecycle abandon --run-id <RUN_ID> [--json]
 atomic agent lifecycle end --run-id <RUN_ID> [--json]
 atomic agent lifecycle status [--json]
 ```
@@ -93,6 +100,23 @@ atomic agent lifecycle renew --run-id <RUN_ID> [OPTIONS]
 ```bash
 atomic agent lifecycle renew --run-id run_9f3c --ttl-seconds 3600
 ```
+
+### Pause or resume a managed run
+
+Use the run ID from `begin`. Stopping preserves the pending turn for a later restart.
+
+```bash
+atomic agent lifecycle stop --run-id RUN_ID
+atomic agent lifecycle status --json
+```
+
+When the executor is ready, resume the run. Atomic prevents prior writers from continuing to write to that run.
+
+```bash
+atomic agent lifecycle resume --run-id RUN_ID
+```
+
+Use `atomic agent lifecycle abandon --run-id RUN_ID` only when you intend to seal the pending turn and give up resuming it.
 
 ### `lifecycle end` — End the Run
 

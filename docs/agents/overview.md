@@ -1,59 +1,39 @@
 ---
 sidebar_position: 1
-title: How Atomic Records What Your AI Coding Agent Did
+title: "How do I know which AI agent made a change?"
 description: See how Atomic turns file-changing AI agent activity into isolated, reviewable changes with provenance and session audit data.
 ---
 
-# How Atomic Records What Your AI Coding Agent Did
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Atomic uses agent lifecycle hooks to record each supported file-changing turn as a content-addressed change, connect it to observed prompts and tool activity, and summarize the session with model attribution and available usage data. Read-only turns are skipped, and token or cost fields remain empty when an integration does not report them.
+# How do I know which AI agent made a change?
 
-## How It Works
+**Start with the change ID and match it to the recorded session.** An author label can help you locate the work. The change ledger and session coverage tell you which events the integration reported.
 
-When you enable agent hooks, Atomic automatically records supported file-changing turns with the metadata supplied by the integration. No manual record flags or wrapper scripts are required.
+<Scenario topic="overview" />
 
+[All scenarios](/scenarios) · [AI attribution](/concepts/ai-attribution) · [`atomic session show` reference](/commands/session)
+
+## How do I identify the session?
+
+Suppose a teammate asks who changed the shipping policy. Find the README edit on the relevant view and compare the recent sessions.
+
+```bash
+atomic view list
+atomic log --path README.md --short
+atomic session show
 ```
-You prompt the agent → agent modifies files → Atomic records the turn
-                                                │
-                                                ├── Change: "Turn 3: Fix the auth bug"
-                                                ├── Provenance: anthropic/claude-sonnet-4-5, session, turn #3
-                                                ├── Envelope: timing, files touched, model info
-                                                ├── Provenance Graph: goal → explorations → commitments → verification
-                                                └── Attestation: session cost, token breakdown, model usage (at session end)
-```
 
-### The Agent Lifecycle
+Run [`atomic change`](/commands/change) with the change ID. Compare the reported agent and session ID with the ledger. Then check the [session attestation](/agents/attestations) for coverage of this exact change. If attribution is absent, report it as unknown. A filename or a familiar coding style cannot identify an agent.
 
-Each agent session follows a well-defined lifecycle managed by the **TurnOrchestrator**:
+| When | What to inspect |
+| --- | --- |
+| The session starts | The draft view and the parent it inherited |
+| The agent works | The observed request, tools, and checks available through the integration |
+| A file-changing turn ends | The recorded change and its provenance, if captured |
+| The session ends | The changes covered by any attestation and the usage data the agent supplied |
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         Agent Session                               │
-│                                                                     │
-│  session-start                                                      │
-│    ├── Create isolated agent view (Draft, parent: current)          │
-│    ├── Initialize provenance accumulator                            │
-│    └── Switch working copy to agent view                            │
-│                                                                     │
-│  Turn 1:                                                            │
-│    ├── user-prompt  → Goal node in provenance graph                 │
-│    ├── after-tool   → Exploration/Commitment/Verification nodes     │
-│    ├── after-tool   → (more tool nodes...)                          │
-│    └── stop         → record change → PatchProposal node            │
-│                       → save ProvenanceGraph to repository          │
-│                                                                     │
-│  Turn 2:                                                            │
-│    ├── user-prompt  → New goal node (chains to previous)            │
-│    ├── after-tool   → ...                                           │
-│    └── stop         → record change → save ProvenanceGraph          │
-│                                                                     │
-│  session-end                                                        │
-│    ├── Flush any pending file-changing turn                         │
-│    ├── Create Attestation when changes were recorded                │
-│    └── Leave working copy on the agent view for review              │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
-```
+To investigate a missing edit, [check hook health](/agents/hook-health). To reconstruct the sequence, [trace the change](/guides/track-ai-agent-changes-and-reasoning).
 
 ## Setup
 
@@ -162,36 +142,17 @@ The `+tag` is a short hash of the session ID used for display attribution. It is
 | Grok Build | `grok+019f <lee@atomic.dev>` |
 | OpenCode | `opencode+9876 <lee@atomic.dev>` |
 
-## Agent Isolation with Views
+## Agent isolation with views
 
-When a session starts, Atomic attempts to create an **isolated agent view** (Draft, parent: current view) and align the working copy to it. Recording uses that session view; failure to prepare or align the required view is reported rather than silently attributing the work to another view:
-
-```bash
-# Before session: you're on "dev"
-# Session starts: Atomic creates "agent-ses_3781fc..." (Draft, parent: dev)
-# Agent works on its isolated view
-# Session ends: the working copy remains on the agent view for review
-```
-
-Agent views use the single canonical graph with view filters:
-- All edges are written directly to `GRAPH` (single source of truth)
-- The agent view's filter chain (agent → dev → main) determines which edges are visible
-- The agent sees the full project context plus its own isolated changes
-
-When you're done, review the agent view, insert approved changes, switch to the target, and then delete the draft:
+A typical new session creates a draft with a generated name like `bold-creek-4821`. The `*` in `atomic view list` marks the current view. After the session, review the work on that draft. Substitute your own draft name and parent.
 
 ```bash
-# Review while the agent view is current
-atomic log
-atomic diff
-
-# Insert approved changes into dev
-atomic insert change <change-hash> --to dev
-
-# A current view cannot be deleted, so leave the agent view first
-atomic view switch dev
-atomic view delete agent-ses_3781fc... --force
+atomic log --view bold-creek-4821 --short
+atomic diff --from dev --to bold-creek-4821
+atomic insert preview bold-creek-4821 --to dev
 ```
+
+A view isolates recorded work. Use [separate sandboxes](/guides/multiple-ai-agents-without-merge-conflicts) when several agents write files concurrently. After checking the evidence, [review the proposed changes](/guides/review-large-ai-generated-pull-request) before insertion.
 
 ## Supported Agent Integrations
 

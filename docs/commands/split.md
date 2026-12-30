@@ -2,9 +2,13 @@
 title: split
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic split
 
 Create a new view by forking from an existing one.
+
+<CommandReference name="split" />
 
 ## Synopsis
 

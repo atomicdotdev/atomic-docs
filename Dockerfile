@@ -16,6 +16,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Build the static site
+ARG DOCS_SITE_URL
 RUN npm run build
 
 # Production image, copy all the files and run nginx

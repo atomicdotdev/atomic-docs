@@ -1,29 +1,20 @@
 ---
+description: Give each agent the same edit in a clean checkout. Verify the draft, recorded change, and session evidence before rolling out the integration.
 sidebar_position: 2
-title: Installing Agent Integrations
+title: "How do we standardize agent workflows across a team?"
 ---
 
-# Installing Agent Integrations
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Atomic agent integrations live in small, agent-specific packages. Each package adapts one AI coding tool to Atomic's shared provenance and attestation pipeline:
+# How do we standardize agent workflows across a team?
 
-- Start or resume an agent session
-- Create an isolated draft view for the session or task
-- Capture prompts, tool calls, edits, commands, and model metadata
-- Record changes automatically with AI provenance
-- Create session attestations that summarize model usage, cost, timing, and covered changes
+**Standardize the check each agent must pass.** Pick one tracked test file, ask each supported integration for the same small edit in its own clean checkout, and verify the resulting draft, change ID, and session evidence. Recording boundaries vary across editors.
 
-You install any of them with a single command:
+<Scenario topic="installing-agent-integrations" />
 
-```bash
-atomic agent enable --agent <name>
-```
+[All scenarios](/scenarios) · [First agent workflow](/getting-started/ai-agent-workflows) · [`atomic agent enable` reference](/commands/agent)
 
-`enable` fetches the integration package from Atomic storage, installs its files, hooks, and skills into the right places, and records a receipt so it can be cleanly removed later. There is nothing to clone, no `npm`/`npx`, and no shell script to run.
-
-:::note
-The storage-based install flow described here is available as of Atomic **0.12.0**. On earlier releases, `atomic agent enable` only wired up built-in adapter hooks; integration packages were installed by cloning the repo and running `./install.sh`. Run `atomic --version` to check.
-:::
+For each editor, record the integration name, version, expected hook events, and which usage fields it reports. Repeat the check after upgrades. If the change never appears, use [hook diagnostics](/agents/hook-health) before rolling out the setup to the rest of the team.
 
 ## Before You Start
 

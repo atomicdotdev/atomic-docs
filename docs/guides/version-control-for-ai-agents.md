@@ -1,5 +1,5 @@
 ---
-title: "Version Control for AI Agents: A Technical Guide"
+title: "What is agent-native version control?"
 description: A technical guide to version control requirements for AI coding agents, including isolation, semantic changes, provenance, attestations, and selective promotion.
 keywords:
   - version control for AI agents
@@ -10,9 +10,17 @@ keywords:
 sidebar_position: 3
 ---
 
-# Version Control for AI Agents: A Technical Guide
+import {Scenario} from '@site/src/components/PatchStory/Scenarios';
 
-Version control for AI agents must isolate concurrent work, preserve stable change identity, expose reviewable semantics, and attach verifiable evidence to each promoted change. Atomic implements those requirements with semantic changes, filtered views, provenance graphs, session attestations, signed intents, and durable memories.
+# What is agent-native version control?
+
+**Agent-native version control lets people and agents inspect a unit of work together with its intent, dependencies, and execution evidence.** Try a practical test. Give the next agent a change ID and ask it to find the requirement, the affected code, and what was verified.
+
+<Scenario topic="version-control-for-ai-agents" />
+
+[All scenarios](/scenarios) · [The graph model](/concepts/graph-model-explained) · [`atomic change` reference](/commands/change)
+
+Start with a [recorded agent edit](/getting-started/ai-agent-workflows). Inspect its hunks and ledger, then follow the plan into [Atomic Vault](/getting-started/atomic-vault). If the requirement only exists in a previous conversation, [bind the next intent before editing](/scenarios/capture-intent).
 
 ## What does an AI-agent version control system need?
 

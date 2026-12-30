@@ -1,16 +1,22 @@
 ---
 sidebar_position: 24
 title: query
+description: Search the knowledge graph and follow links between files, changes, intents, and agent sessions.
 ---
+
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
 
 # atomic query
 
 Query the knowledge graph.
 
+<CommandReference name="query" />
+
 ## Synopsis
 
 ```bash
 atomic query <SUBCOMMAND>
+atomic query validate [--profile <PROFILE>] [--format text|json]
 atomic query search <QUERY> [-k <LIMIT>] [-t <KIND>] [--json]
 atomic query neighbors <NODE_ID> [-d <DEPTH>] [--json]
 atomic query callers <ENTITY_ID> [--json]
@@ -20,7 +26,7 @@ atomic query graph <QUERY> [--depth <DEPTH>] [-o <FILE>] [--json | --dot]
 atomic query index [--rebuild] [--stats]
 atomic query embed [-p <PATH>]
 atomic query enrich [--change <FULL_HASH>] [--rebuild]
-atomic query reindex
+atomic query reindex [--full]
 atomic query plan [--json]
 atomic query ask <QUESTION> [-t <MAX_TURNS>] [--json]
 ```
@@ -35,15 +41,25 @@ atomic query ask <QUESTION> [-t <MAX_TURNS>] [--json]
 
 ### Identifier Requirements
 
-Several subcommands take node or entity IDs. IDs are **namespaced** — use the right namespace and the right discovery command:
+Choose the identifier for the command you want to run.
 
-| ID type | Format | Where to find it |
-|---------|--------|------------------|
-| KG node ID | `change:abc123`, `file:src/auth.rs`, `intent:PIMO-1`, `memory:…`, `view:…` | [`query search`](#query-search--search-the-graph) |
-| Entity ID | `entity:src/auth.rs:verify:42` (file : name : line) | [`query entities <PATH>`](#query-entities--list-entities-in-a-file) or `query search --kind entity` |
+| Input | Format | Where to find it |
+| --- | --- | --- |
+| Graph node for `neighbors` | Full resource IRI, such as `urn:atomic:project:…:file:README.md` | Copy the entire `id` from `atomic query search README.md --json`. The ellipsis here abbreviates the project ID. |
+| Symbol for `callers` | `shipping.js#shipsFree` or a bare symbol name | Use the path and function name from `atomic query entities shipping.js`. |
 | Change hash | full hash only for `enrich --change` | `atomic log --full-hash` |
 
 ## Subcommands
+
+### Validate a workflow snapshot
+
+Evaluate built-in and local SHACL shapes. Use `--profile` to select `projection`, `publication`, `review`, or `kind`. The default is `projection`.
+
+```bash
+atomic query validate --profile projection --format json
+```
+
+Use [atomic intent validate](intent.md) to check an individual intent.
 
 ### Search & Exploration
 
@@ -66,7 +82,7 @@ atomic query search <QUERY> [OPTIONS]
 | Option | Description |
 |--------|-------------|
 | `-k, --limit <LIMIT>` | Maximum results (default: 10) |
-| `-t, --kind <KIND>` | Filter by node kind (`change`, `entity`, `file`, `view`, `memory`, `intent`, `goal`) |
+| `-t, --kind <KIND>` | Filter by full class IRI, such as `https://atomic.dev/ns/workflow#File` |
 | `-p, --pool <POOL>` | Candidate pool size |
 | `--json` | Output as JSON |
 
@@ -76,8 +92,8 @@ atomic query search <QUERY> [OPTIONS]
 # Find nodes related to authentication
 atomic query search "authentication tokens"
 
-# Find entity nodes only, as JSON
-atomic query search "verify" --kind entity --json
+# Find file nodes only, as JSON
+atomic query search README.md --kind 'https://atomic.dev/ns/workflow#File' --json
 ```
 
 ### `query neighbors` — Get a Node's Neighborhood
@@ -90,7 +106,7 @@ atomic query neighbors <NODE_ID> [OPTIONS]
 
 #### Arguments
 
-**`<NODE_ID>`** — A namespaced KG node ID, e.g. `change:abc123`, `file:src/auth.rs`, `intent:PIMO-1` (see [Identifier Requirements](#identifier-requirements)).
+**`<NODE_ID>`** is the full resource IRI from [query search](#query-search--search-the-graph) or graph JSON.
 
 #### Options
 
@@ -101,12 +117,15 @@ atomic query neighbors <NODE_ID> [OPTIONS]
 
 #### Examples
 
-```bash
-# What is connected to this intent?
-atomic query neighbors intent:PIMO-1
+Copy the full resource ID from the search results. Run `read`, paste the ID, and press Enter.
 
-# Two hops out, machine-readable
-atomic query neighbors file:src/auth.rs --depth 2 --json
+```bash
+read -r NODE_ID
+```
+
+```bash
+atomic query neighbors "$NODE_ID"
+atomic query neighbors "$NODE_ID" --depth 2 --json
 ```
 
 ### `query callers` — Find Callers of an Entity
@@ -119,7 +138,7 @@ atomic query callers <ENTITY_ID> [OPTIONS]
 
 #### Arguments
 
-**`<ENTITY_ID>`** — Full entity node ID, e.g. `entity:src/auth.rs:verify:42`. Get entity IDs with `atomic query entities <path>`.
+**`<ENTITY_ID>`** — Use `<path>#<name>` or a bare symbol name. Include the path when multiple files define the same name.
 
 #### Options
 
@@ -130,8 +149,8 @@ atomic query callers <ENTITY_ID> [OPTIONS]
 #### Examples
 
 ```bash
-atomic query entities src/auth.rs        # list entities and their IDs
-atomic query callers entity:src/auth.rs:verify:42
+atomic query entities shipping.js
+atomic query callers 'shipping.js#shipsFree'
 ```
 
 ### `query entities` — List Entities in a File
@@ -170,7 +189,7 @@ atomic query entities src/auth.rs
 
 Search the recorded source in your current view (regex supported). Atomic renders file bytes straight from the graph, so no index build or checkout is required.
 
-Only files the current view contains are searched. **Ignored files and folders are intentionally excluded** — anything matching `.gitignore`, `.ignore`, `.atomicignore`, the global ignore file, or an Atomic-internal path (`.atomic/`, `.git/`, `.vault/`, `.atomic-sandbox*`), plus files over 10 MiB and binary files, produces no results here. See [What's Indexed — and What's Intentionally Excluded](/getting-started/querying-the-graph#whats-indexed--and-whats-intentionally-excluded) for the full policy.
+Only files the current view contains are searched. **Ignored files and folders are intentionally excluded** — anything matching `.gitignore`, `.ignore`, `.atomicignore`, the global ignore file, or an Atomic-internal path (`.atomic/`, `.git/`, `.vault/`, `.atomic-sandbox*`), plus files over 10 MiB and binary files, produces no results here. See [Which files source search skips](/getting-started/querying-the-graph#whats-indexed--and-whats-intentionally-excluded) for the full policy.
 
 #### Synopsis
 
@@ -265,7 +284,7 @@ atomic query ask <QUESTION> [OPTIONS]
 
 ```bash
 atomic query ask "which changes touched the token refresh flow?"
-atomic query ask "what does intent PIMO-1 cover?" --json
+atomic query ask "what does intent SHOP::alice::1 cover?" --json
 ```
 
 ## Index Maintenance
@@ -336,12 +355,12 @@ atomic query enrich --change 3f9c2ab1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a
 
 ### `query reindex` — Rebuild the KG Index
 
-Rebuild the KG index from all vault entries.
+Rebuild the graph index from Vault entries. Add `--full` to rebuild the complete workflow graph from canonical objects.
 
 #### Synopsis
 
 ```bash
-atomic query reindex
+atomic query reindex [--full]
 ```
 
 ## Advanced

@@ -1,39 +1,105 @@
 ---
-title: Atomic Sherpa Quickstart
-sidebar_label: Atomic Sherpa for VS Code
-description: Install the Atomic Sherpa extension, open your first intent ticket, and connect an Atomic repository to review changes in VS Code.
+sidebar_position: 7
+pagination_next: scenarios/index
+title: Atomic Sherpa for VS Code
+description: Install the Atomic Sherpa VSIX in a compatible editor, then explore intent tickets, recorded changes, agent provenance, and the knowledge graph in a review.
 ---
 
-# Atomic Sherpa Quickstart
+import {SherpaTour} from '@site/src/components/PatchStory/GettingStarted';
 
-Atomic Sherpa is an extension for VS Code and compatible editors. Use it to browse and edit intent tickets, inspect recorded changes, and manage Atomic views without leaving your editor. You can try the ticket editor without installing Atomic or opening an Atomic repository.
+# Atomic Sherpa for VS Code
 
-## 1. Install the extension
+In [Querying the Graph](/getting-started/querying-the-graph), you followed a file back to the task and acceptance criterion that explained it. **Atomic Sherpa** lets you explore those relationships inside your editor. Start with the `shop` folder you already have.
 
-Use VS Code 1.101 or later, or a compatible editor such as VSCodium. Search for **Atomic Sherpa** (`atomicdotdev.atomic-sherpa`) in the Extensions view if your editor uses Open VSX. Microsoft VS Code uses a different marketplace by default; install the VSIX instead:
+## 1. Install the VSIX
 
-1. Download the `.vsix` from [Open VSX](https://open-vsx.org/extension/atomicdotdev/atomic-sherpa) or from **Assets** on the [GitHub release](https://github.com/atomicdotdev/sherpa-vscode/releases/latest). Do not choose the source archive.
-2. Open the Command Palette and run **Extensions: Install from VSIX…**. Select the downloaded file.
-3. Reload the editor window if prompted.
+[Download Atomic Sherpa from Open VSX](https://open-vsx.org/extension/atomicdotdev/atomic-sherpa) or choose the **.vsix** file under **Assets** on the [GitHub release](https://github.com/atomicdotdev/sherpa-vscode/releases/latest).
 
-## 2. Open your first intent ticket
+1. Open VS Code 1.101 or later, or an editor compatible with that extension API, such as Cursor, Windsurf, or VSCodium.
+2. Press **Cmd+Shift+P** on macOS or **Ctrl+Shift+P** on Windows or Linux.
+3. Run **Extensions: Install from VSIX…** and select the downloaded file.
+4. Reload the window if prompted. Open **Extensions** and confirm that **Atomic Sherpa** is enabled.
 
-1. Open a folder containing an `intent.md` or `*.intent.md` file. To try Sherpa without a project, save the [sample intent](https://raw.githubusercontent.com/atomicdotdev/sherpa-vscode/v0.2.0/examples/sherpa.intent.md) as `sherpa.intent.md` in a scratch folder and open that folder.
-2. Select **Intents** in the Activity Bar, then select the ticket. The panel discovers workspace files, including intents under `.vault`, and lets you search by title or ID and filter by declared status.
-3. Use **Ticket** to read the description and acceptance criteria, or **Source** to see the underlying Markdown and YAML. To edit a field, use **Edit**, apply the change, then save the document as usual.
+If your editor uses Open VSX, you can install directly from **Extensions** by searching for `atomicdotdev.atomic-sherpa`.
 
-If the file is already open in the text editor, run **Atomic: Open Intent as Ticket** from the Command Palette, or use **Reopen Editor With… → Atomic Intent Ticket**. Markdown Preview does not render Atomic ticket fields. Sherpa does not validate intents or attest that acceptance criteria were met.
+## 2. Open your shop repository
 
-## 3. Connect an Atomic repository
+Open the folder you created in [Your First Repository](/getting-started/first-repository). Use a trusted workspace for repository features.
 
-Skip this step if you only want to browse and edit tickets. For version control, follow [Installing Atomic](./installation) to install the **complete runtime**, including the CLI and native library, on the machine running the extension host. In Remote SSH, WSL, or a dev container, install it there rather than on your desktop. Sherpa 0.2.0 supports ordinary source control and history with Atomic **0.22.0**; **Review Change** requires a compatible review runtime, available starting in Atomic **0.23.0**.
+**Find the plan.** Select **Intents** in the Activity Bar. Search for the free shipping intent from [Atomic Vault](/getting-started/atomic-vault). Open **Ticket** to read the criteria and tasks. Switch to **Source** to see the Markdown behind the ticket.
 
-1. Open a trusted filesystem workspace in an Atomic repository. If you need one, follow [Your First Repository](./first-repository).
-2. Open **Source Control** to see tracked and untracked files. Click a tracked change to compare it with the recorded baseline.
-3. Under **Atomic History & Views**, expand a view and select a recorded change to inspect it without switching your working copy. To start a review on a compatible runtime, right-click a recorded change and select **Review Change**.
+**Find the change.** Open **Source Control → Atomic History & Views**. Expand the draft or shared view containing your work. Select a change ID to inspect it without switching your working copy. Compare the recorded files with the task's planned files.
 
-If Sherpa can't find a compatible runtime, run **Atomic: Installation Guide** from the Command Palette. After installing or upgrading Atomic, fully restart the editor so the extension host can discover it.
+**Check the evidence.** Right-click the recorded change and choose **Review Change**. If the change has a governing intent, compare its criteria with the recorded evidence. For the shipping example, check whether the agent verified the wording in the README or ran the calculator at exactly $50.
 
-## Analytics and privacy
+## 3. See the knowledge graph in the editor
 
-Sherpa shows a one-time notice before sending any usage events. Select **Disable Analytics** there, or turn off the **Sherpa › Telemetry: Enabled** setting (`sherpa.telemetry.enabled`) later. Sherpa also respects the editor's usage-telemetry setting. Events do not contain source code, document text, or repository details. See the [Sherpa analytics privacy notice](https://github.com/atomicdotdev/sherpa-vscode/blob/release/README.md#adoption-analytics) for the complete event and field list.
+These screenshots follow the Wordle example from [Atomic Vault](/getting-started/atomic-vault#follow-one-rule-through-the-code). The first intent builds the board. The second adds scoring when the player presses Enter. Both changes live on the draft `dark-thunder-fa18`.
+
+Select a screenshot to follow the work. Click the image to inspect it at full size.
+
+<SherpaTour />
+
+## 4. Connect the editor to the CLI
+
+| What you explored | Where to look in Sherpa | What to compare |
+| --- | --- | --- |
+| [Your First Repository](/getting-started/first-repository) | **Source Control** | Select a tracked edit to see the diff against the recorded baseline. |
+| [AI Agent Workflows](/getting-started/ai-agent-workflows) | **Atomic History & Views** → change → **Provenance** | Match the change ID to the recorded request and the events the integration captured. |
+| [Atomic Vault](/getting-started/atomic-vault) | **Intents** → **Ticket** | Follow a task to its criterion and check the evidence behind its status. |
+| [Querying the Graph](/getting-started/querying-the-graph) | **Open change graph** | Select a node and inspect its relationships. Compare its ID with the detailed intent graph. |
+| [Reviewing a change](/guides/review-the-shape-not-the-diff) | **Review Change** → **Blast radius** | Inspect the recorded call relationships and any gaps in coverage. |
+
+To compare the ticket and history with the terminal, run these commands from the same repository.
+
+```bash
+atomic view list
+atomic intent list
+atomic log --short -n 5
+```
+
+The log defaults to your current view. If you're inspecting another view in Sherpa, use `atomic log --view VIEW_NAME --short` with its name. To explore the plan, substitute your own intent key below.
+
+```bash
+atomic intent graph SHOP::alice::1 --details
+```
+
+## If something is missing
+
+<details>
+<summary>The Intents panel is empty or the file opens as Markdown</summary>
+
+Open a workspace containing an `intent.md` or `*.intent.md` file. Sherpa discovers files in the current working copy, including `.vault/intents/`. Inspecting another view's history leaves the files on disk unchanged.
+
+With the intent file open, run **Atomic: Open Intent as Ticket**. You can also use **Reopen Editor With… → Atomic Intent Ticket**. To try just the editor, save the [sample ticket](https://raw.githubusercontent.com/atomicdotdev/sherpa-vscode/v0.2.0/examples/sherpa.intent.md) as `sherpa.intent.md` and open its folder.
+
+</details>
+
+<details>
+<summary>Tickets open, but history or review is unavailable</summary>
+
+Ticket editing works without the Atomic runtime. Source control requires a compatible CLI, native library, and runtime manifest on the machine running the extension. With Remote SSH, WSL, or a dev container, install Atomic in that environment.
+
+Run **Atomic: Installation Guide** to identify the extension host and check the runtime. Follow [Quick Start](/getting-started/quick-start#1-install-atomic) and restart the editor after installing or updating Atomic. Sherpa 0.3.0 supports ordinary history with a compatible Atomic 0.22.0 runtime. **Review Change** requires review capabilities available from Atomic 0.23.0.
+
+</details>
+
+<details>
+<summary>The change opens, but the intent or agent timeline is missing</summary>
+
+Check whether the agent [bound the intent to the turn](/getting-started/atomic-vault#4-bind-the-plan-before-editing) and whether its [hooks ran successfully](/agents/hook-health). A matching filename alone cannot establish which intent governed a change. Installing Sherpa later cannot recover events the integration never captured.
+
+</details>
+
+<details>
+<summary>Manage usage analytics</summary>
+
+Choose **Disable Analytics** in the initial notice or turn off **Sherpa › Telemetry: Enabled** in Settings. Sherpa also respects the editor's usage telemetry setting. See [Sherpa's analytics notice](https://github.com/atomicdotdev/sherpa-vscode/blob/release/README.md#adoption-analytics).
+
+</details>
+
+## Try a review on your own
+
+Open the shipping change in Sherpa. Can you explain whether an order of exactly **$50** qualifies and point to the evidence behind your answer?
+
+[Check which callers a change could affect](/guides/review-the-shape-not-the-diff), [trace an agent’s work](/agents/overview), or [find a scenario](/scenarios) for your team.

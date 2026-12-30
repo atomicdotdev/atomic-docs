@@ -1,52 +1,151 @@
 ---
-title: "Software Supply Chain: How Atomic Maps to the Standards"
-description: "How Atomic's signed changes, intents, grants, provenance and exports map to RFC 8785, W3C Data Integrity, DIDs, W3C PROV, DSSE and in-toto, and which CI job holds each one."
-keywords:
-  - software supply chain
-  - AI-generated code provenance
-  - RFC 8785
-  - DSSE
-  - in-toto
-  - signed changes
-sidebar_position: 8
+title: Software Supply Chain
+description: Trace a reviewed change to a release. Check agent grants, signed records, build provenance, and download checksums, and learn what each can establish.
+keywords: [software supply chain, AI agent provenance, signed changes, DSSE, in-toto, SLSA]
+sidebar_position: 9
 ---
 
-# Software Supply Chain: How Atomic Maps to the Standards
+import {SupplyChainChecks} from '@site/src/components/PatchStory/SupplyChain';
 
-Supply-chain security asks three questions about any artifact: who produced it, from what, and whether the bytes you hold are the bytes they signed. Atomic answers them for each change, intent, grant and review an AI agent or a person makes, and it uses a published standard wherever one exists. This page maps each Atomic record to the standard behind it, gives the command that shows it, and names the CI job that keeps it honest.
+# Software Supply Chain
 
-## What maps to what
+You reviewed the [Hint button](/concepts/provenance-and-evidence). A teammate sends you a release candidate. **How do you know the download contains the change you reviewed?**
 
-| Supply-chain piece | Standard | What Atomic does | See it |
-|---|---|---|---|
-| Canonical bytes before hashing or signing | [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) (JCS) | Intents, memories, grants, provenance projections, and native review decisions use canonical bytes before hashing/signing | [`atomic-canonical/src/jcs.rs`](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/jcs.rs) |
-| Admitting JSON that arrives as bytes | [RFC 7493](https://www.rfc-editor.org/rfc/rfc7493) (I-JSON), integers only, depth 128 | A grant certificate that arrives as bytes (from disk, stdin or a request header) is admitted by `jcs::admit_document` before it is parsed: repeated member names, nesting past 128, integers outside the safe range, fractional numbers and ill-formed strings are refused, through the [`jcs-admit`](https://crates.io/crates/jcs-admit) crate | Same file, `admit_document` |
-| Content addressing | BLAKE3 | Changes, session attestations and provenance graphs are stored under their BLAKE3 hash; a canonical node's `contentHash` is `blake3:` of its JCS bytes | [`atomic-canonical/src/hash.rs`](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/hash.rs), [Change Identity](/concepts/change-identity) |
-| Signed changes | Ed25519 | `atomic record --identity <IDENTITY>` signs the change's content hash under a domain separator, so a change signature cannot be replayed as a signature over anything else. Verification takes the public key from outside the change; the embedded `signer_did` is only a hint | [`atomic-core/src/change/signing.rs`](https://github.com/atomicdotdev/atomic/blob/dev/atomic-core/src/change/signing.rs) |
-| Signed records | [W3C Data Integrity](https://www.w3.org/TR/vc-data-integrity/), cryptosuite `eddsa-jcs-2022` | Intents, memories, grants, native review decisions, and signed provenance projections carry a `DataIntegrityProof` over their JCS bytes | [`atomic-canonical/src/proof.rs`](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/proof.rs) |
-| Signer identifiers | [DIDs](https://www.w3.org/TR/did-core/): `did:atomic` and `did:key` | `did:atomic` is the BLAKE3 fingerprint Atomic already uses as an identity ID; `did:key` encodes the same Ed25519 key for tools that resolve it natively. Verification accepts either for the same key | [`atomic-canonical/src/did.rs`](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/did.rs) |
-| Agent authority | Signed grants (`AgentDelegation`, `AgentDelegationRequest`, `DelegationRevocation`) | A person signs a narrow, expiring grant for an agent key; the grant carries both DIDs so a clone can verify it offline | `atomic identity grant new`, [`atomic-canonical/src/delegation.rs`](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/delegation.rs) |
-| Provenance | [W3C PROV](https://www.w3.org/TR/prov-o/) as JSON-LD | Each turn's provenance graph is content addressed and links to the previous turn's hash; `provenance show` projects it as PROV JSON-LD, signed on request | `atomic provenance show <HASH> --sign`, [Provenance](/agents/provenance) |
-| Portable signed envelope | [DSSE](https://github.com/secure-systems-lab/dsse) v1 | An optional build wraps provenance projections in a DSSE envelope, and an offline reader checks it against a key you pin | `atomic provenance show <HASH> --dsse`, `atomic provenance verify-dsse` ([atomic#235](https://github.com/atomicdotdev/atomic/pull/235)) |
-| Release downloads | SHA-256 | Each GitHub release publishes `checksums-sha256.txt` for every archive | [Releases](https://github.com/atomicdotdev/atomic/releases) |
+Start with the change identifier. The [Change Ledger](/commands/change#what-the-default-output-contains) can take you back to the agent's request, decisions, and checks. To follow the change forward into a download, you also need a record from the build system connecting its source inputs to the package it produced.
 
-### Where in-toto and SLSA fit
+## Follow the change into a release
 
-Atomic does not emit [in-toto](https://in-toto.io/) Statements or [SLSA](https://slsa.dev/) build provenance. Two parts of it meet them. The DSSE export uses the envelope in-toto uses, with Atomic's own payload type, `application/vnd.atomic.provenance-export.v1+json`: a DSSE verifier that supports Ed25519 can check the signature, and the payload is read as Atomic's export schema rather than as an in-toto Statement. The JSON admission layer is tested in CI against the conformance suite for the in-toto `ai-agent-action` predicate (next section), so Atomic agrees with that suite's verdict on each byte fault the suite tests.
+The Hint button record identifies change `UL4BRU2YUOSZ` and Cursor's second turn. It contains no build record or release digest. Explore the four checks below to see what else a release reviewer would need.
 
-## How CI holds each piece
+<SupplyChainChecks />
 
-Each row is a job that fails the build when the property breaks. A row that names a pull request describes the job that pull request adds; it runs on `dev` once that pull request merges. Versions are pinned, so a new release of a dependency changes CI only through a reviewed pull request.
+If the source review and download checksum both check out, but the build record is missing, you still have an open question. **Which source did the builder use?** Ask for the build inputs and output digest before claiming the downloaded package contains the reviewed change.
 
-| Job | Workflow | What it checks | Pinned to |
-|---|---|---|---|
-| `Test` | `ci.yml` | The JCS, depth and ingest-boundary tests in `atomic-canonical/tests/`, on Linux, macOS and Windows | `jcs-admit` in `Cargo.toml` |
-| `Conformance vectors` | `ci.yml` ([atomic#228](https://github.com/atomicdotdev/atomic/pull/228)) | Replays the `ai-agent-action` suite from [agent-evidence-vectors](https://github.com/probityai/agent-evidence-vectors) through `jcs::admit_document` and `jcs::canonicalize`. A document rejected for a byte fault must be refused, every other document admitted, and every record line of an accepting vector must already be canonical, byte for byte | The suite at its `v0.25.0` commit; `jcs-admit` 0.1.1 |
-| `Evidence replay checker` | `ci.yml` ([atomic#234](https://github.com/atomicdotdev/atomic/pull/234), [atomic#284](https://github.com/atomicdotdev/atomic/pull/284)) | Installs the optional evidence checker with hashes and runs its controls: the installed release is the pinned one, a supported claim keeps its binding and scope, changed bytes give `not_established`, a missing passage gives `contradicted`, and a request cannot choose the executable | [`probity-verify`](https://pypi.org/project/probity-verify/) in `docs/examples/evidence-replay/requirements.txt`, proposed weekly by Dependabot |
-| `export-consumer` | `provenance-dsse.yml` ([atomic#235](https://github.com/atomicdotdev/atomic/pull/235)) | Exports a real provenance graph as DSSE, verifies it with the CLI and with an independent Python reader, compares the two outputs byte for byte, and checks that wrong keys, payload types and payloads are refused | [`dsse`](https://crates.io/crates/dsse) 0.1.1 in `atomic-canonical/Cargo.toml`, behind the optional `dsse-export` feature |
-| `native-delegation-consumer` | `native-delegation.yml` ([atomic#236](https://github.com/atomicdotdev/atomic/pull/236)) | Runs grant persistence, revocation and recovery cases in fresh processes, then checks the retained packet with an installed offline reader that never runs the Atomic binary | The reader's reviewed source commit, in the workflow |
+## What each record establishes
 
-Run the conformance replay locally:
+| Record | What you can check |
+| --- | --- |
+| Agent grant | Who authorized an agent key, for which actions, and until when |
+| Signed change | Whether a trusted key signed this exact [change hash](/concepts/change-identity) |
+| Signed intent or memory | Which version of a requirement or decision the signer attested to |
+| Signed review | What the reviewer evaluated, the outcome, and any risks they accepted |
+| Provenance export | Which captured events and inferred connections the export includes |
+| Build provenance | Which inputs a builder reports using to produce a specific artifact |
+| Release checksum | Whether the downloaded bytes match the published digest |
+
+For a signature check, choose the trusted key independently of the record you're inspecting. Then check whether that signer had authority to make the claim. A valid signature can cover a rejection just as easily as an approval.
+
+## Verify it yourself
+
+Replace the uppercase identifiers with values from your own project. Open the checks that apply to your review.
+
+<details>
+<summary>Check an agent grant and a signed intent</summary>
+
+Use the grant ID or a path to its certificate. Check the grant's proof, expiry, and revocation, then compare its scope with the action under review. The `--offline` option skips the revocation check.
+
+```bash
+atomic identity grant verify GRANT_ID
+atomic intent verify INTENT_ID --identity IDENTITY
+```
+
+Select the expected signer for the intent. If the requirement changed after signing, inspect the current record and its proof again. See [Identity](/commands/identity) and [Intent](/commands/intent).
+
+</details>
+
+<details>
+<summary>Inspect a change and export its provenance</summary>
+
+```bash
+atomic change HASH --full-hash
+atomic provenance trace HASH
+atomic provenance show HASH --identity IDENTITY --sign
+```
+
+Compare the full identifier with the [review decision](/guides/publish-evaluated-review). The trace follows recorded activity. The last command signs a [W3C PROV](https://www.w3.org/TR/prov-o/) JSON-LD projection using the selected identity. Without `--sign`, the projection is unsigned.
+
+The exporter's signature covers the projection. Check the original change and its review separately. Review prompts, paths, and tool output for sensitive information before sharing an export.
+
+</details>
+
+<details>
+<summary>Replay evidence for an acceptance criterion</summary>
+
+Suppose a reviewer wants to check whether a retained report mentions the Hint button test. Choose a checker you trust and a manifest that identifies the claim and the evidence.
+
+```bash
+atomic intent validate INTENT_ID --json \
+  --replay-evidence manifest.json --evidence-checker ./checker
+```
+
+Finding a passage establishes that the report contains it. A passing test requires evidence of the actual result. Replay can reject unsupported claims but never marks a criterion met on its own.
+
+The [evidence replay example](https://github.com/atomicdotdev/atomic/tree/dev/docs/examples/evidence-replay) includes the manifest format, checker contract, and supported claim types.
+
+</details>
+
+<details>
+<summary>Verify a portable DSSE export with the optional CLI feature</summary>
+
+Check `atomic provenance --help` for `verify-dsse`. If it is absent, build the optional feature from the Atomic source repository.
+
+```bash
+cargo build -p atomic-cli --features dsse-export
+```
+
+In the repository containing the change, set `ATOMIC` to the absolute path of the newly built `target/debug/atomic` binary. Obtain the exporter's public key through a trusted channel.
+
+```bash
+"$ATOMIC" provenance show HASH --identity IDENTITY --dsse > export.dsse.json
+"$ATOMIC" provenance verify-dsse export.dsse.json \
+  --public-key PINNED_BASE32_KEY > verified.json
+```
+
+The verifier can run offline without a repository or local identity store. Check that it exits successfully before using the verified payload. The envelope authenticates the exporter's payload and its type. It doesn't verify every referenced change.
+
+</details>
+
+<details>
+<summary>Check a downloaded Atomic release</summary>
+
+Download the archive and `checksums-sha256.txt` from the same [Atomic release](https://github.com/atomicdotdev/atomic/releases). In their directory, run the following with GNU Coreutils.
+
+```bash
+sha256sum --check --ignore-missing checksums-sha256.txt
+```
+
+Confirm that the exact archive you downloaded appears with `OK`. This checks the archive against the published checksum. To connect it to the reviewed source, compare it with the output digest in trusted build provenance.
+
+</details>
+
+:::warning Development signing keys
+Atomic can store local signing keys unencrypted on disk. Protect the key files and treat signatures from those keys as development signatures. Publishing a review records the signer's evaluation. It does not run a second reviewer or establish independent approval.
+:::
+
+## Where in-toto and SLSA fit
+
+Atomic describes activity around a source change. [SLSA build provenance](https://slsa.dev/spec/v1.2/provenance) describes how a builder produced an artifact. Keep both records and the identifier that connects them.
+
+Atomic's optional [DSSE](https://github.com/dsse-lf/dsse) envelope carries the payload type `application/vnd.atomic.provenance-export.v1+json`. The payload follows Atomic's export schema. It is neither an [in-toto Statement](https://in-toto.io/) nor a SLSA build provenance attestation.
+
+<details>
+<summary>Standards and implementation references</summary>
+
+| Mechanism | How Atomic uses it |
+| --- | --- |
+| [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) and [RFC 7493](https://www.rfc-editor.org/rfc/rfc7493) | [Canonical JSON and input checks](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/jcs.rs) give structured records a consistent representation. Atomic's input profile adds integer and depth limits. |
+| BLAKE3 and Ed25519 | [Content hashes](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/hash.rs) identify records. [Change signatures](https://github.com/atomicdotdev/atomic/blob/dev/atomic-core/src/change/signing.rs) cover the change hash in a change-specific signing context. |
+| [W3C Data Integrity](https://www.w3.org/TR/vc-data-integrity/) | [Structured proofs](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/proof.rs) use `eddsa-jcs-2022` for signed records such as intents and reviews. |
+| [Decentralized identifiers](https://www.w3.org/TR/did-core/) | [Signer identifiers](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/did.rs) can represent the same key as `did:atomic` or `did:key`. [Delegations](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/src/delegation.rs) associate agent keys with grants. |
+
+</details>
+
+<details>
+<summary>Conformance tests and CI references</summary>
+
+The [CI workflow](https://github.com/atomicdotdev/atomic/blob/dev/.github/workflows/ci.yml) includes canonicalization tests and a conformance job that replays the [agent evidence vectors](https://github.com/probityai/agent-evidence-vectors). The replay checks JSON admission and canonical bytes. It doesn't evaluate whether an agent's claims are true.
+
+To replay the published fixture from the Atomic source repository, use an unused destination for the suite.
 
 ```bash
 git clone --depth 1 --branch v0.25.0 https://github.com/probityai/agent-evidence-vectors /tmp/aev
@@ -54,66 +153,12 @@ AEV_SUITE=/tmp/aev/vectors-ai-agent-action \
   cargo test -p atomic-canonical --test conformance_corpus -- --ignored
 ```
 
-One accepting vector is skipped, and the test says why: it counts its depth limit inside one member, while `admit_document` counts from the document root. The rejecting side of the same limit is still checked.
+The [test harness](https://github.com/atomicdotdev/atomic/blob/dev/atomic-canonical/tests/conformance_corpus.rs) documents a depth-counting difference for one accepting vector. Additional implementation work covers [evidence replay](https://github.com/atomicdotdev/atomic/pull/234), [checker installation](https://github.com/atomicdotdev/atomic/pull/284), [DSSE export](https://github.com/atomicdotdev/atomic/pull/235), and [delegation verification](https://github.com/atomicdotdev/atomic/pull/236).
 
-## Verify it yourself
+</details>
 
-These commands check a record against a key you chose, not against a key the record carries.
+## Keep the review trail
 
-**A signed intent.** The proof covers the canonical intent; a later edit makes it stale:
+Retain the full change identifier, the [review decision](/guides/publish-evaluated-review), the build's source reference, and the output digest together. For the Hint button, that gives the next reviewer a way to trace the downloaded package back to the exact version they evaluated.
 
-```bash
-atomic intent verify <INTENT> --identity <IDENTITY>
-```
-
-**A provenance export.** Build with the optional feature, export, and verify against the exporter's public key, pinned out of band:
-
-```bash
-cargo build -p atomic-cli --features dsse-export
-atomic provenance show <HASH> --identity <IDENTITY> --dsse > export.dsse.json
-atomic provenance verify-dsse export.dsse.json --public-key <PINNED_BASE32_KEY> > verified.json
-```
-
-`verify-dsse` writes the authenticated payload bytes only after the signature and profile checks pass. It needs no repository and no local identity store.
-
-**A criterion's retained evidence.** Replay a narrowly defined claim with a checker you selected; replay can add refusals but never marks a criterion met:
-
-```bash
-atomic intent validate <INTENT> --json \
-  --replay-evidence manifest.json --evidence-checker ./checker
-```
-
-See `docs/examples/evidence-replay/README.md` in the repository for the manifest, the checker contract and the four supported claim types.
-
-**A release download.** Fetch the checksum file from the same release and check the archive you downloaded:
-
-```bash
-sha256sum --check --ignore-missing checksums-sha256.txt
-```
-
-## What each record establishes
-
-| Record | Establishes | Does not establish |
-|---|---|---|
-| Change signature | The holder of a key you trust signed this change's content hash | That the change is correct, or that the key holder wrote it |
-| Intent, memory or native review proof | An identity signed this exact canonical record, including explicitly accepted review degradation when present | That work met its intent, code is clean/independently approved, or evidence remains current after an edit |
-| Grant | A person authorized an agent key, within the grant's scope and expiry | That the agent stayed in scope, or server-side enforcement |
-| Provenance projection | The selected, observed events and inferred links for a change | Hidden reasoning, a complete session, or authorship beyond what was captured |
-| DSSE export | The exporter signed these projection bytes | Original authorship, that the exporter was authorized, or that referenced changes were verified |
-| Release checksum | The archive matches the bytes the release published | Who built the archive or from which source |
-
-:::warning Development signing keys
-Atomic stores local signing keys unencrypted on disk. Treat change, intent,
-memory, provenance, and review signatures as development signatures until
-key-at-rest encryption lands, and protect key files. Native review publication
-does not execute an agent/model or create credentials; it records an existing
-signer's evaluation, not fabricated independent approval. See
-[How to Build an Audit Trail for AI-Generated Code](/guides/audit-trail-for-ai-generated-code).
-:::
-
-## See also
-
-- [How to Build an Audit Trail for AI-Generated Code](/guides/audit-trail-for-ai-generated-code)
-- [How to See Why an AI Agent Changed Your Code](/agents/provenance)
-- [AI Agent Session Audit Trails](/agents/attestations)
-- [`atomic identity`](/commands/identity) and [`atomic provenance`](/commands/provenance)
+See [How to Build an Audit Trail for AI-Generated Code](/guides/audit-trail-for-ai-generated-code) for a team workflow.

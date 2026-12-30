@@ -3,9 +3,13 @@ sidebar_position: 22
 title: sandbox
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic sandbox
 
 Provision concurrent agent sandboxes (copy-on-write working trees).
+
+<CommandReference name="sandbox" />
 
 ## Synopsis
 

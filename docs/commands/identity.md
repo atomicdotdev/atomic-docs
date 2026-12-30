@@ -3,14 +3,21 @@ sidebar_position: 13
 title: identity
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic identity
 
 Manage identities for signing changes.
+
+<CommandReference name="identity" />
 
 ## Synopsis
 
 ```bash
 atomic identity <COMMAND> [OPTIONS]
+atomic identity agent <COMMAND>
+atomic identity grant <COMMAND>
+atomic identity lookup-key <PUBLIC_KEY> [--server <SERVER>]
 
 atomic identity new <NAME> [OPTIONS]
 atomic identity list [OPTIONS]
@@ -274,6 +281,25 @@ echo -n "hello" | atomic identity verify \
   --signature "BASE64_SIGNATURE" \
   --public-key "BASE32_PUBLIC_KEY"
 ```
+
+## Agent identities and grants
+
+An agent identity identifies a delegated actor. A grant defines what it can do and for how long. Start by inspecting existing identities and certificates.
+
+```bash
+atomic identity agent list --json
+atomic identity grant list --include-expired
+```
+
+Use `atomic identity agent show` to check a delegation’s scope and `atomic identity grant verify TARGET` to check a delegation ID or certificate file. Offline verification skips the network revocation check.
+
+To resolve a registered public key, replace `PUBLIC_KEY` with the 52-character unpadded Base32 public key.
+
+```bash
+atomic identity lookup-key PUBLIC_KEY
+```
+
+For the identity used by recording hooks, see [atomic agent identity](agent.md).
 
 ## Examples
 

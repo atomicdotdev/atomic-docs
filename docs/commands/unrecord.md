@@ -3,9 +3,13 @@ sidebar_position: 27
 title: unrecord
 ---
 
+import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
+
 # atomic unrecord
 
 Remove the last change from the current view.
+
+<CommandReference name="unrecord" />
 
 ## Synopsis
 
