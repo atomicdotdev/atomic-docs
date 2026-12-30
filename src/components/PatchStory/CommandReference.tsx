@@ -61,7 +61,9 @@ export function CommandReference({name}: {name: string}) {
     <div className={styles.lab}>
       <div className={css.heading}>
         <strong>{index ? 'Find a command' : 'Explore atomic ' + name}</strong>
-        <span>CLI {snapshot.version} · {snapshot.channel}</span>
+        <span>{docFor(selected ?? name) === 'git-shim'
+          ? 'Requires CLI 0.25.0+'
+          : `CLI ${snapshot.version} · ${snapshot.channel}`}</span>
       </div>
       {choices.length > 1 && <div className={css.picker}>
         {choices.length > 8 && <input type="search" aria-label="Filter commands by name, purpose, or flag"

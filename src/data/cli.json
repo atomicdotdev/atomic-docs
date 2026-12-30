@@ -547,72 +547,72 @@
       "summary": "Reconcile or verify a clean Git checkout with the current Atomic view",
       "usage": "atomic git shim [OPTIONS] <COMMAND>",
       "children": [
-        "reconcile",
-        "verify",
-        "switch",
-        "status",
-        "publish",
         "enable",
-        "mirror-ignores",
+        "status",
+        "reconcile",
+        "switch",
+        "publish",
         "disable",
-        "binding",
+        "verify",
         "review",
+        "binding",
         "verify-receive",
         "watch",
+        "mirror-ignores",
         "cutover"
       ],
-      "help": "Reconcile or verify a clean Git checkout with the current Atomic view\n\nusage: atomic git shim [OPTIONS] <COMMAND>\n\nCommands:\n  reconcile       Incrementally import Git HEAD, verify it, and record shim metadata\n  verify          Read-only comparison of Git HEAD and the current Atomic view\n  switch          Switch Git and Atomic together to an existing view\n  status          Report per-view ref-mapping reconciliation status (CB-10A)\n  publish         Explicitly publish a Draft view to a Git branch (RFC §8.1)\n  enable          Enable the advisory Git checkout event shim and anchor shim state\n  mirror-ignores  Mirror .atomicignore into the managed .git/info/exclude block (explicit consent)\n  disable         Roll the shim back: record `[git.shim] enabled = false` in the repository\n                  configuration (review R4: the tested rollback path)\n  binding         Sign, publish, and verify immutable Git state bindings\n  review          Review squash/rewrite candidates with their evidence and identity limits (CB-9B)\n  verify-receive  Trusted receiving-side verifier (CB-12B, RFC §10.4/§12.10)\n  watch           Watch Git metadata and reconcile reactively (CB-13D, optional)\n  cutover         Cut the repository over to the colocated shim (CB-13B)\n  help            Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
-    },
-    "git shim reconcile": {
-      "summary": "Incrementally import Git HEAD, verify it, and record shim metadata",
-      "usage": "atomic git shim reconcile [OPTIONS]",
-      "children": [],
-      "help": "Incrementally import Git HEAD, verify it, and record shim metadata\n\nusage: atomic git shim reconcile [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
-    },
-    "git shim verify": {
-      "summary": "Read-only comparison of Git HEAD and the current Atomic view",
-      "usage": "atomic git shim verify [OPTIONS]",
-      "children": [],
-      "help": "Read-only comparison of Git HEAD and the current Atomic view\n\nusage: atomic git shim verify [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
-    },
-    "git shim switch": {
-      "summary": "Switch Git and Atomic together to an existing view",
-      "usage": "atomic git shim switch [OPTIONS] <VIEW>",
-      "children": [],
-      "help": "Switch Git and Atomic together to an existing view\n\nusage: atomic git shim switch [OPTIONS] <VIEW>\n\nArguments:\n  <VIEW>\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
-    },
-    "git shim status": {
-      "summary": "Report per-view ref-mapping reconciliation status (CB-10A)",
-      "usage": "atomic git shim status [OPTIONS]",
-      "children": [],
-      "help": "Report per-view ref-mapping reconciliation status (CB-10A)\n\nusage: atomic git shim status [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
-    },
-    "git shim publish": {
-      "summary": "Explicitly publish a Draft view to a Git branch (RFC §8.1)",
-      "usage": "atomic git shim publish [OPTIONS] --branch <BRANCH> <VIEW>",
-      "children": [],
-      "help": "Explicitly publish a Draft view to a Git branch (RFC §8.1)\n\nusage: atomic git shim publish [OPTIONS] --branch <BRANCH> <VIEW>\n\nArguments:\n  <VIEW>  The Draft view to publish\n\nOptions:\n      --branch <BRANCH>  The branch to publish it on\n  -v, --verbose          Emit extra diagnostic output\n      --no-color         Disable ANSI color in output\n  -h, --help             Print help\n  -V, --version          Print version"
+      "help": "Reconcile or verify a clean Git checkout with the current Atomic view\n\nusage: atomic git shim [OPTIONS] <COMMAND>\n\nCommands:\n  enable          Enable the Git shim, install advisory hooks, and anchor the baseline\n  status          Show sync status for each mapped Git branch and Atomic view\n  reconcile       Sync Git HEAD and the current Atomic view (import Git commits or export Atomic\n                  changes)\n  switch          Switch Git and Atomic together to an existing mapped view\n  publish         Publish a Draft view to a local Git branch for pull requests\n  disable         Turn off the Git shim and remove Atomic-owned Git hooks\n  verify          Run a read-only multi-layer check confirming Git HEAD, index, worktree, and Atomic\n                  match\n  review          Inspect imported merge, squash, and rewrite candidates with their evidence limits\n  binding         Sign, verify, fetch, resurrect, and queue immutable Git state bindings\n  verify-receive  Server/CI receiving-side verifier for protected Git ref updates\n  watch           Watch Git metadata and reconcile reactively in the background (optional)\n  mirror-ignores  Mirror .atomicignore patterns into the managed .git/info/exclude block\n  cutover         Cut over a legacy shadow-sync repository to the colocated Git shim\n  help            Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version\n\nDaily workflow:\n  atomic git shim enable      Connect this Git checkout to Atomic (imports if needed)\n  atomic git shim status      See whether Git and Atomic are in sync\n  atomic git shim sync        Sync Git HEAD and the current Atomic view (alias: reconcile)\n  atomic git shim switch      Switch Git and Atomic together to a view\n  atomic git shim publish     Publish a Draft view to a local Git branch\n  atomic git shim disable     Turn off the Git shim and uninstall hooks"
     },
     "git shim enable": {
-      "summary": "Enable the advisory Git checkout event shim and anchor shim state",
+      "summary": "Enable the Git shim, install advisory hooks, and anchor the baseline",
       "usage": "atomic git shim enable [OPTIONS]",
       "children": [],
-      "help": "Enable the advisory Git checkout event shim and anchor shim state\n\nusage: atomic git shim enable [OPTIONS]\n\nOptions:\n      --mirror-ignores\n          Consent to mirroring .atomicignore into .git/info/exclude\n  -v, --verbose\n          Emit extra diagnostic output\n      --adopt-atomic\n          Explicit remediation: project the current Atomic state onto Git HEAD through the safe\n          Atomic-origin path before anchoring. Refuses dirty worktrees; never silently merges\n      --no-color\n          Disable ANSI color in output\n      --adopt-git\n          Explicitly unavailable until Phase 9 foreign synthesis (CB-9B/9C)\n      --binding-key-file <BINDING_KEY_FILE>\n          File holding the hex-encoded 32-byte Ed25519 secret key that signs the Anchor binding.\n          Without it the Anchor cannot be created\n      --with-changes-pack\n          Attach the bounded `changes.pack` fallback to the Anchor's binding tree (RFC §8.6,\n          CB-10B): the hash-verified V3 change files of the effective closure, for receivers that\n          cannot reach an Atomic remote. Private sidecars and unhashed bodies never enter the pack;\n          assembly refuses them closed\n      --remote <REMOTE>\n          Remote to configure the RFC §8.6 fetch refspecs on [default: origin]\n      --no-refspecs\n          Skip the RFC §8.6 fetch-refspec configuration (local-only repos)\n  -h, --help\n          Print help\n  -V, --version\n          Print version"
+      "help": "Enable the Git shim, install advisory hooks, and anchor the baseline\n\nusage: atomic git shim enable [OPTIONS]\n\nOptions:\n      --mirror-ignores\n          Mirror .atomicignore entries into .git/info/exclude\n  -v, --verbose\n          Emit extra diagnostic output\n      --adopt-atomic\n          Project the current Atomic view onto Git HEAD before anchoring\n      --no-color\n          Disable ANSI color in output\n      --adopt-git\n          Unavailable: foreign Git adoption is not yet implemented\n      --binding-key-file <BINDING_KEY_FILE>\n          Path to a hex-encoded 32-byte Ed25519 secret key file used to sign the Anchor binding. If\n          omitted, uses (or creates) a local key at `<config-dir>/shim-binding.key`\n      --no-anchor\n          Skip creating a signed Anchor binding (install hooks and opt in only)\n      --with-changes-pack\n          Attach a hash-verified changes.pack fallback to the Anchor binding for receivers without\n          an Atomic remote\n      --remote <REMOTE>\n          Git remote to configure binding/view fetch refspecs on [default: origin]\n      --no-refspecs\n          Skip fetch-refspec configuration (for local-only repositories)\n  -h, --help\n          Print help\n  -V, --version\n          Print version"
     },
-    "git shim mirror-ignores": {
-      "summary": "Mirror .atomicignore into the managed .git/info/exclude block (explicit consent)",
-      "usage": "atomic git shim mirror-ignores [OPTIONS]",
+    "git shim status": {
+      "summary": "Show sync status for each mapped Git branch and Atomic view",
+      "usage": "atomic git shim status [OPTIONS]",
       "children": [],
-      "help": "Mirror .atomicignore into the managed .git/info/exclude block (explicit consent)\n\nusage: atomic git shim mirror-ignores [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+      "help": "Show sync status for each mapped Git branch and Atomic view\n\nusage: atomic git shim status [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+    },
+    "git shim reconcile": {
+      "summary": "Sync Git HEAD and the current Atomic view (import Git commits or export Atomic changes)",
+      "usage": "atomic git shim reconcile [OPTIONS]",
+      "children": [],
+      "help": "Sync Git HEAD and the current Atomic view (import Git commits or export Atomic changes)\n\nusage: atomic git shim reconcile [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+    },
+    "git shim switch": {
+      "summary": "Switch Git and Atomic together to an existing mapped view",
+      "usage": "atomic git shim switch [OPTIONS] <VIEW>",
+      "children": [],
+      "help": "Switch Git and Atomic together to an existing mapped view\n\nusage: atomic git shim switch [OPTIONS] <VIEW>\n\nArguments:\n  <VIEW>\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+    },
+    "git shim publish": {
+      "summary": "Publish a Draft view to a local Git branch for pull requests",
+      "usage": "atomic git shim publish [OPTIONS] [VIEW]",
+      "children": [],
+      "help": "Publish a Draft view to a local Git branch for pull requests\n\nusage: atomic git shim publish [OPTIONS] [VIEW]\n\nArguments:\n  [VIEW]  Draft view to publish (defaults to the current view)\n\nOptions:\n      --branch <BRANCH>  Local Git branch name to create or update (defaults to this view's\n                         already-published branch)\n  -v, --verbose          Emit extra diagnostic output\n      --no-color         Disable ANSI color in output\n  -h, --help             Print help\n  -V, --version          Print version"
     },
     "git shim disable": {
-      "summary": "Roll the shim back: record `[git.shim] enabled = false` in the repository configuration (review R4: the tested rollback path)",
+      "summary": "Turn off the Git shim and remove Atomic-owned Git hooks",
       "usage": "atomic git shim disable [OPTIONS]",
       "children": [],
-      "help": "Roll the shim back: record `[git.shim] enabled = false` in the repository configuration (review R4:\nthe tested rollback path)\n\nusage: atomic git shim disable [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+      "help": "Turn off the Git shim and remove Atomic-owned Git hooks\n\nusage: atomic git shim disable [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+    },
+    "git shim verify": {
+      "summary": "Run a read-only multi-layer check confirming Git HEAD, index, worktree, and Atomic match",
+      "usage": "atomic git shim verify [OPTIONS]",
+      "children": [],
+      "help": "Run a read-only multi-layer check confirming Git HEAD, index, worktree, and Atomic match\n\nusage: atomic git shim verify [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+    },
+    "git shim review": {
+      "summary": "Inspect imported merge, squash, and rewrite candidates with their evidence limits",
+      "usage": "atomic git shim review [OPTIONS]",
+      "children": [],
+      "help": "Inspect imported merge, squash, and rewrite candidates with their evidence limits\n\nusage: atomic git shim review [OPTIONS]\n\nOptions:\n  -v, --verbose      Emit extra diagnostic output\n      --view <VIEW>  Restrict the review to one view's imported history\n      --no-color     Disable ANSI color in output\n  -h, --help         Print help\n  -V, --version      Print version"
     },
     "git shim binding": {
-      "summary": "Sign, publish, and verify immutable Git state bindings",
+      "summary": "Sign, verify, fetch, resurrect, and queue immutable Git state bindings",
       "usage": "atomic git shim binding [OPTIONS] <COMMAND>",
       "children": [
         "publish",
@@ -621,61 +621,61 @@
         "resurrect",
         "queue"
       ],
-      "help": "Sign, publish, and verify immutable Git state bindings\n\nusage: atomic git shim binding [OPTIONS] <COMMAND>\n\nCommands:\n  publish    Sign and publish a binding for the current Git HEAD and Atomic view\n  verify     Verify a published binding: signature, bound fields, and Git content\n  fetch      Fetch a published binding's change closure: Atomic remote first, bounded `changes.pack`\n             fallback (RFC §8.6, CB-6B)\n  resurrect  Resurrect a published binding's exact original state into a view (RFC §5.2, CB-6C):\n             closure fetch (remote first, pack fallback), isolated projection proof against the\n             bound Git tree and SetId, then exact membership restoration in binding Merkle order\n  queue      CB-10B bounded create-only publication queue (RFC §8.6, §8.5)\n  help       Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+      "help": "Sign, verify, fetch, resurrect, and queue immutable Git state bindings\n\nusage: atomic git shim binding [OPTIONS] <COMMAND>\n\nCommands:\n  publish    Sign and publish a binding for the current Git HEAD and Atomic view\n  verify     Verify a binding's signature, bound Git content, and trust policy\n  fetch      Fetch a published binding's change closure (Atomic remote first, changes.pack fallback)\n  resurrect  Restore a published binding's exact original Atomic state into a view\n  queue      Publish any local bindings missing their create-only refs (and optionally push them to\n             a remote)\n  help       Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
     },
     "git shim binding publish": {
       "summary": "Sign and publish a binding for the current Git HEAD and Atomic view",
-      "usage": "atomic git shim binding publish [OPTIONS] --key-file <KEY_FILE>",
+      "usage": "atomic git shim binding publish [OPTIONS]",
       "children": [],
-      "help": "Sign and publish a binding for the current Git HEAD and Atomic view\n\nusage: atomic git shim binding publish [OPTIONS] --key-file <KEY_FILE>\n\nOptions:\n      --key-file <KEY_FILE>  File holding the hex-encoded 32-byte Ed25519 secret key\n  -v, --verbose              Emit extra diagnostic output\n      --no-color             Disable ANSI color in output\n      --with-changes-pack    Attach the bounded `changes.pack` fallback to the binding tree (RFC\n                             §8.6): the hash-verified V3 change files of the effective closure, for\n                             receivers that cannot reach an Atomic remote. Private sidecars and\n                             unhashed bodies never enter the pack\n      --with-conflicts-pack  Attach the complete conflict-object pack to the binding tree (RFC §8.3,\n                             CB-8B). Requires the current view to have persisted unresolved\n                             conflicts; the pack is the canonical conflict object and is\n                             identity-verified against the conflict snapshot's `atomic-conflict\n                             <hash>` header at restore time\n  -h, --help                 Print help\n  -V, --version              Print version"
+      "help": "Sign and publish a binding for the current Git HEAD and Atomic view\n\nusage: atomic git shim binding publish [OPTIONS]\n\nOptions:\n      --key-file <KEY_FILE>  File holding the hex-encoded 32-byte Ed25519 secret key. Defaults to\n                             the managed local key at `<config-dir>/shim-binding.key`\n  -v, --verbose              Emit extra diagnostic output\n      --no-color             Disable ANSI color in output\n      --with-changes-pack    Attach a hash-verified changes.pack fallback to the binding tree for\n                             receivers that cannot reach an Atomic remote\n      --with-conflicts-pack  Attach the complete conflict-object pack to the binding tree (requires\n                             persisted unresolved conflicts on the current view)\n  -h, --help                 Print help\n  -V, --version              Print version"
     },
     "git shim binding verify": {
-      "summary": "Verify a published binding: signature, bound fields, and Git content",
+      "summary": "Verify a binding's signature, bound Git content, and trust policy",
       "usage": "atomic git shim binding verify [OPTIONS] <ID>",
       "children": [],
-      "help": "Verify a published binding: signature, bound fields, and Git content\n\nusage: atomic git shim binding verify [OPTIONS] <ID>\n\nArguments:\n  <ID>  Binding id (64 hex characters) or an unambiguous prefix\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+      "help": "Verify a binding's signature, bound Git content, and trust policy\n\nusage: atomic git shim binding verify [OPTIONS] <ID>\n\nArguments:\n  <ID>  Binding id (64 hex characters) or an unambiguous prefix\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
     },
     "git shim binding fetch": {
-      "summary": "Fetch a published binding's change closure: Atomic remote first, bounded `changes.pack` fallback (RFC §8.6, CB-6B)",
+      "summary": "Fetch a published binding's change closure (Atomic remote first, changes.pack fallback)",
       "usage": "atomic git shim binding fetch [OPTIONS] <ID>",
       "children": [],
-      "help": "Fetch a published binding's change closure: Atomic remote first, bounded `changes.pack` fallback\n(RFC §8.6, CB-6B)\n\nusage: atomic git shim binding fetch [OPTIONS] <ID>\n\nArguments:\n  <ID>  Binding id (64 hex characters) or an unambiguous prefix\n\nOptions:\n      --remote <REMOTE>    Atomic remote name or URL to prefer for change objects. Without it, only\n                           the binding's own changes.pack fallback is available\n  -v, --verbose            Emit extra diagnostic output\n      --no-color           Disable ANSI color in output\n      --timeout <TIMEOUT>  Remote request timeout in seconds [default: 30]\n  -k, --insecure           Skip TLS certificate verification (testing only)\n  -h, --help               Print help\n  -V, --version            Print version"
+      "help": "Fetch a published binding's change closure (Atomic remote first, changes.pack fallback)\n\nusage: atomic git shim binding fetch [OPTIONS] <ID>\n\nArguments:\n  <ID>  Binding id (64 hex characters) or an unambiguous prefix\n\nOptions:\n      --remote <REMOTE>    Atomic remote name or URL to prefer for change objects\n  -v, --verbose            Emit extra diagnostic output\n      --no-color           Disable ANSI color in output\n      --timeout <TIMEOUT>  Remote request timeout in seconds [default: 30]\n  -k, --insecure           Skip TLS certificate verification (testing only)\n  -h, --help               Print help\n  -V, --version            Print version"
     },
     "git shim binding resurrect": {
-      "summary": "Resurrect a published binding's exact original state into a view (RFC §5.2, CB-6C): closure fetch (remote first, pack fallback), isolated projection proof against the bound Git tree and SetId, then exact membership restoration in binding Merkle order",
+      "summary": "Restore a published binding's exact original Atomic state into a view",
       "usage": "atomic git shim binding resurrect [OPTIONS] <ID>",
       "children": [],
-      "help": "Resurrect a published binding's exact original state into a view (RFC §5.2, CB-6C): closure fetch\n(remote first, pack fallback), isolated projection proof against the bound Git tree and SetId, then\nexact membership restoration in binding Merkle order\n\nusage: atomic git shim binding resurrect [OPTIONS] <ID>\n\nArguments:\n  <ID>  Binding id (64 hex characters) or an unambiguous prefix\n\nOptions:\n      --remote <REMOTE>    Atomic remote name or URL to prefer for change objects\n  -v, --verbose            Emit extra diagnostic output\n      --no-color           Disable ANSI color in output\n      --timeout <TIMEOUT>  Remote request timeout in seconds [default: 30]\n  -k, --insecure           Skip TLS certificate verification (testing only)\n      --to-view <TO_VIEW>  Target view (defaults to the working copy's desired view)\n  -h, --help               Print help\n  -V, --version            Print version"
+      "help": "Restore a published binding's exact original Atomic state into a view\n\nusage: atomic git shim binding resurrect [OPTIONS] <ID>\n\nArguments:\n  <ID>  Binding id (64 hex characters) or an unambiguous prefix\n\nOptions:\n      --remote <REMOTE>    Atomic remote name or URL to prefer for change objects\n  -v, --verbose            Emit extra diagnostic output\n      --no-color           Disable ANSI color in output\n      --timeout <TIMEOUT>  Remote request timeout in seconds [default: 30]\n  -k, --insecure           Skip TLS certificate verification (testing only)\n      --to-view <TO_VIEW>  Target view (defaults to the working copy's desired view)\n  -h, --help               Print help\n  -V, --version            Print version"
     },
     "git shim binding queue": {
-      "summary": "CB-10B bounded create-only publication queue (RFC §8.6, §8.5)",
+      "summary": "Publish any local bindings missing their create-only refs (and optionally push them to a remote)",
       "usage": "atomic git shim binding queue [OPTIONS]",
       "children": [],
-      "help": "CB-10B bounded create-only publication queue (RFC §8.6, §8.5)\n\nusage: atomic git shim binding queue [OPTIONS]\n\nOptions:\n      --remote <REMOTE>         Remote to transfer the binding namespace to (optional; local\n                                publication always runs)\n  -v, --verbose                 Emit extra diagnostic output\n      --max <MAX>               Maximum number of bindings to publish locally per run [default: 64]\n      --no-color                Disable ANSI color in output\n      --degraded-head-fallback  Explicit opt-in to the DEGRADED `refs/heads/atomic/bindings/*`\n                                fallback when the host rejects the binding namespace. Never\n                                automatic and not semantically equivalent (RFC §8.6)\n  -h, --help                    Print help\n  -V, --version                 Print version"
-    },
-    "git shim review": {
-      "summary": "Review squash/rewrite candidates with their evidence and identity limits (CB-9B)",
-      "usage": "atomic git shim review [OPTIONS]",
-      "children": [],
-      "help": "Review squash/rewrite candidates with their evidence and identity limits (CB-9B)\n\nusage: atomic git shim review [OPTIONS]\n\nOptions:\n  -v, --verbose      Emit extra diagnostic output\n      --view <VIEW>  Restrict the review to one view's imported history\n      --no-color     Disable ANSI color in output\n  -h, --help         Print help\n  -V, --version      Print version"
+      "help": "Publish any local bindings missing their create-only refs (and optionally push them to a remote)\n\nusage: atomic git shim binding queue [OPTIONS]\n\nOptions:\n      --remote <REMOTE>         Remote to push the binding namespace to (optional; local publication\n                                always runs)\n  -v, --verbose                 Emit extra diagnostic output\n      --max <MAX>               Maximum number of bindings to publish locally per run [default: 64]\n      --no-color                Disable ANSI color in output\n      --degraded-head-fallback  Explicit opt-in to the degraded refs/heads/atomic/bindings/*\n                                fallback when a Git host rejects refs/atomic/bindings/*\n  -h, --help                    Print help\n  -V, --version                 Print version"
     },
     "git shim verify-receive": {
-      "summary": "Trusted receiving-side verifier (CB-12B, RFC §10.4/§12.10)",
+      "summary": "Server/CI receiving-side verifier for protected Git ref updates",
       "usage": "atomic git shim verify-receive [OPTIONS]",
       "children": [],
-      "help": "Trusted receiving-side verifier (CB-12B, RFC §10.4/§12.10)\n\nusage: atomic git shim verify-receive [OPTIONS]\n\nOptions:\n      --unprotected <UNPROTECTED>  Ref prefixes to exempt from managed-provenance verification\n                                   (explicit deployment choice; everything else fails closed)\n  -v, --verbose                    Emit extra diagnostic output\n      --no-color                   Disable ANSI color in output\n  -h, --help                       Print help\n  -V, --version                    Print version"
+      "help": "Server/CI receiving-side verifier for protected Git ref updates\n\nusage: atomic git shim verify-receive [OPTIONS]\n\nOptions:\n      --unprotected <UNPROTECTED>  Ref prefixes to exempt from verification (everything else fails\n                                   closed)\n  -v, --verbose                    Emit extra diagnostic output\n      --no-color                   Disable ANSI color in output\n  -h, --help                       Print help\n  -V, --version                    Print version"
     },
     "git shim watch": {
-      "summary": "Watch Git metadata and reconcile reactively (CB-13D, optional)",
+      "summary": "Watch Git metadata and reconcile reactively in the background (optional)",
       "usage": "atomic git shim watch [OPTIONS]",
       "children": [],
-      "help": "Watch Git metadata and reconcile reactively (CB-13D, optional)\n\nusage: atomic git shim watch [OPTIONS]\n\nOptions:\n      --once               Run exactly one reactive pass and exit (test/equivalence mode)\n  -v, --verbose            Emit extra diagnostic output\n      --no-color           Disable ANSI color in output\n      --poll-ms <POLL_MS>  Metadata re-observation interval in milliseconds [default: 500]\n  -h, --help               Print help\n  -V, --version            Print version"
+      "help": "Watch Git metadata and reconcile reactively in the background (optional)\n\nusage: atomic git shim watch [OPTIONS]\n\nOptions:\n      --once               Run one reactive pass and exit\n  -v, --verbose            Emit extra diagnostic output\n      --no-color           Disable ANSI color in output\n      --poll-ms <POLL_MS>  Metadata polling interval in milliseconds [default: 500]\n  -h, --help               Print help\n  -V, --version            Print version"
+    },
+    "git shim mirror-ignores": {
+      "summary": "Mirror .atomicignore patterns into the managed .git/info/exclude block",
+      "usage": "atomic git shim mirror-ignores [OPTIONS]",
+      "children": [],
+      "help": "Mirror .atomicignore patterns into the managed .git/info/exclude block\n\nusage: atomic git shim mirror-ignores [OPTIONS]\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
     },
     "git shim cutover": {
-      "summary": "Cut the repository over to the colocated shim (CB-13B)",
+      "summary": "Cut over a legacy shadow-sync repository to the colocated Git shim",
       "usage": "atomic git shim cutover [OPTIONS]",
       "children": [],
-      "help": "Cut the repository over to the colocated shim (CB-13B)\n\nusage: atomic git shim cutover [OPTIONS]\n\nOptions:\n      --rollback  Roll the verified cutover back (shared-head gated)\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+      "help": "Cut over a legacy shadow-sync repository to the colocated Git shim\n\nusage: atomic git shim cutover [OPTIONS]\n\nOptions:\n      --rollback  Roll back the most recent verified cutover\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
     },
     "git import": {
       "summary": "Import a Git repository into Atomic",

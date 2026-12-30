@@ -237,7 +237,7 @@ export function QueryWalkthrough() {
 
 const gitModes = [
   ['Atomic Storage', 'Atomic view', 'atomic push', 'Your team will share Atomic changes and their dependencies. Verify the import, then connect an empty Atomic project.'],
-  ['Git Shim', 'Git review branch', 'atomic git shim publish', 'Your team still uses Git pull requests. Publish a draft to a local branch, inspect it, then push that branch with Git.'],
+  ['Git Shim', 'Git review branch', 'atomic git shim enable', 'Start in a clean Git clone. The shim imports the branch if needed. You or your agent can work on a draft and publish a local review branch.'],
   ['Manual export', 'Git remote branch', 'atomic git push', 'You need an occasional Git export. Inspect the current branch and its outgoing commits before sending them.'],
 ];
 
@@ -417,20 +417,32 @@ export function SherpaTour() {
   );
 }
 
-const shimSteps = [
-  ['Record', 'shipping-trial contains the edit', 'HEAD may be detached', 'No review branch yet', 'Check the draft with atomic diff before recording. After recording, verify the projection.'],
-  ['Publish', 'shipping-trial stays a draft', 'review/free-shipping exists locally', 'No review branch yet', 'Inspect the commits and diff against main. Publishing creates a local branch.'],
-  ['Push', 'The draft stays separate', 'The review branch points to the proposed change', 'review/free-shipping is ready for a pull request', 'Open a pull request into main. Your Git host runs the existing checks and collects approvals.'],
-  ['Reconcile', 'Verify main against Git HEAD', 'Fast-forward main after the merge', 'main contains the reviewed edit', 'If the host squashed or rebased the work, check the rewrite evidence before inserting the draft again.'],
-];
-
 export function GitShimWorkflow() {
+  const [agent, setAgent] = useState(false);
   const [step, setStep] = useState(0);
+  const shimSteps = [
+    ['Record', agent ? 'Session draft created by the agent' : 'shipping-trial created from main',
+      'HEAD may be detached', 'No review branch yet',
+      agent ? 'The turn hook records the edit. Inspect the change before asking for another turn.' : 'Inspect atomic diff, then run atomic record. The shim uses your message for the Git commit.'],
+    ['Publish', 'The current view stays a draft', 'review/free-shipping exists locally', 'No review branch yet',
+      'Run atomic git shim publish --branch review/free-shipping once. Further records advance this local branch.'],
+    ['Review', agent ? 'End the session to sign the attestation' : 'Review the recorded change',
+      'Compare the branch with main', 'No review branch yet',
+      agent ? 'A turn can be complete while the session is still open. Check atomic agent attest --verbose before pushing.' : 'Review the diff and run tests. Record any corrections on the same draft.'],
+    ['Push', 'The draft stays separate', 'The branch points to the reviewed commits', 'Open a pull request into main',
+      'Use git push -u origin review/free-shipping. Your Git host runs checks and collects approvals.'],
+    ['Sync', agent ? 'The next session reconciles clean main' : 'Sync the main view', 'Fast-forward main after the merge', 'main contains the reviewed edit',
+      agent ? 'Check out main and pull with --ff-only before starting a fresh OpenCode session.' : 'Run atomic git shim switch main, pull with --ff-only, then run atomic git shim sync and verify.'],
+  ];
   const [, view, branch, remote, action] = shimSteps[step];
   return (
     <div className={styles.lab}>
       <strong>Where is the shipping change?</strong>
-      <div className={styles.controls}>
+      <div className={styles.controls} role="group" aria-label="Who makes the change">
+        <button type="button" aria-pressed={!agent} onClick={() => setAgent(false)}>Human</button>
+        <button type="button" aria-pressed={agent} onClick={() => setAgent(true)}>Agent</button>
+      </div>
+      <div className={styles.controls} role="group" aria-label="Workflow step">
         {shimSteps.map(([label], i) => (
           <button key={label} type="button" aria-pressed={step === i}
             onClick={() => setStep(i)}>{label}</button>

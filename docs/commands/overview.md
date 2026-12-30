@@ -113,7 +113,7 @@ atomic restore --dry-run README.md  # Preview file restoration
 - **[`restore`](restore.md)** — Restore the working copy to the last recorded state
 - **[`split`](split.md)** — Create a new view from an existing one
 - **[`git`](git.md)** — Import Git repositories into Atomic and sync back to Git
-- **[`git shim`](git-shim.md)** — Colocated Git shim: reconcile, verify, switch, publish, and bind Git HEAD ↔ Atomic view state (0.20.0+)
+- **[`git shim`](git-shim.md)** — Colocated Git shim: reconcile, verify, switch, publish, and bind Git HEAD ↔ Atomic view state (human and agent workflows require Atomic CLI 0.25.0 or later)
 - **[`stage`](stage.md)** / **[`unstage`](unstage.md)** — Project the Git index from Atomic state in colocated mode
 
 ### Knowledge Graph & Vault

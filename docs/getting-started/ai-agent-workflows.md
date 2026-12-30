@@ -10,6 +10,8 @@ import {AgentWalkthrough} from '@site/src/components/PatchStory/GettingStarted';
 
 In [Your First Repository](/getting-started/first-repository), you recorded a README with one line, `# Shop`, and pushed it to Atomic Storage. Now give your coding agent one small edit. You'll follow that edit from the agent's draft to the shared `dev` view.
 
+**Using Git pull requests?** With Atomic CLI 0.25.0 or later, follow the [Git shim agent workflow](/getting-started/using-git-shim#agent) to publish a local review branch and sign the session before pushing. This walkthrough uses Atomic Storage.
+
 <AgentWalkthrough />
 
 ## 1. Connect your agent

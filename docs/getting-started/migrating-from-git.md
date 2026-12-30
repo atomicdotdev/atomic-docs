@@ -28,7 +28,7 @@ You can try Atomic on a copy of a Git repository while your team keeps working o
 
 <GitPaths />
 
-All three paths start with the [same import](#prepare). After verification, choose **one** workflow.
+For Git pull requests with Atomic CLI 0.25.0 or later, [enable the shim directly in a clean clone](/getting-started/using-git-shim#enable). It imports the current branch automatically. Use the [manual import steps](#prepare) below to preview history or select branches yourself.
 
 - [Move to Atomic Storage](#atomic-storage) when Atomic will hold the shared history.
 - [Keep Git pull requests with the Git Shim](/getting-started/using-git-shim) when developers and agents will work in the same Git checkout.
@@ -177,7 +177,7 @@ The two status commands should be quiet, and Atomic should report no conflicts. 
 Run your normal build and tests in the trial. Check representative paths with executable permissions, symlinks, generated files, or unusual filenames. If verification fails, [diagnose the mismatch](#recovery) before recording or publishing.
 
 :::warning A local record can move Git HEAD
-In a colocated checkout on Atomic 0.24.0, recording a change on the imported shared view advanced the local Git branch even before explicit shim enablement. Always inspect `git status -sb` and `git log -1` after recording. Keep experiments in the trial checkout.
+Recording on an imported shared view can advance the local Git branch even before you enable the shim. Always inspect `git status -sb` and `git log -1` after recording. Keep experiments in the trial checkout.
 :::
 
 ## 4. Choose one publishing workflow {#publishing}
@@ -227,8 +227,9 @@ Run the build and tests from that clone. Repeat the transfer and checks for each
 
 Follow [Using Git and Atomic together](/getting-started/using-git-shim) if your team reviews work on a Git host. Start at the step that matches your checkout.
 
-- <span id="enable-the-shim-on-the-verified-checkout">[Enable the shim on a verified checkout](/getting-started/using-git-shim#enable)</span>
-- <span id="record-a-small-change-on-a-draft">[Record a change on a draft](/getting-started/using-git-shim#record)</span>
+- <span id="enable-the-shim-on-the-verified-checkout">[Enable the shim in a clean clone](/getting-started/using-git-shim#enable)</span>
+- <span id="record-a-small-change-on-a-draft">[Record a change yourself](/getting-started/using-git-shim#record)</span>
+- [Record turns with an agent](/getting-started/using-git-shim#agent)
 - <span id="publish-the-draft-locally-then-push-the-branch">[Publish a branch for review](/getting-started/using-git-shim#publish)</span>
 - <span id="after-merge">[Reconcile after the merge](/getting-started/using-git-shim#after-merge)</span>
 - <span id="squash-merge-detection">[Check whether a squash or rebase already landed the change](/getting-started/using-git-shim#squash-merge-detection)</span>
