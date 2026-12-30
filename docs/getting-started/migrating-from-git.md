@@ -1,21 +1,18 @@
 ---
 sidebar_position: 8
 title: Git Fundamentals and Import
-description: Learn how Git commits and branches map to Atomic changes and views. Preview, import, and verify a repository before publishing.
+description: Preview Git history, select local branches, verify imported changes and files, and migrate shared views to Atomic Storage.
 ---
 
-import {GitPaths, GitHistory} from '@site/src/components/PatchStory/GettingStarted';
+import {GitHistory} from '@site/src/components/PatchStory/GettingStarted';
 
 # Git Fundamentals and Import
 
-<a className="cheatsheet-download" href="/workflows/atomic-git-shim-workflow-letter.pdf" download="atomic-git-shim-workflow-letter.pdf">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
-  </svg>
-  <span>Download the Git Shim cheat sheet <small>PDF · 1 page</small></span>
-</a>
+Use `atomic git import` to bring Git history into Atomic. You can preview the import, choose which branches become views, and verify the result locally before moving your team to Atomic Storage.
 
-You can try Atomic on a copy of a Git repository while your team keeps working on the original. **Start with one branch, verify the files, then decide where the next change should go.** If your checkout is already imported and verified, go straight to [Using Git and Atomic together](/getting-started/using-git-shim).
+<span id="git-shim" /><span id="enable-the-shim-on-the-verified-checkout" /><span id="record-a-small-change-on-a-draft" /><span id="publish-the-draft-locally-then-push-the-branch" /><span id="after-merge" /><span id="squash-merge-detection" />
+
+**Keeping Git pull requests and CI?** Go straight to [Using Git and Atomic together](/getting-started/using-git-shim). With Atomic CLI 0.25.0 or later, the shim imports the current branch during setup. You can skip this walkthrough.
 
 ## What carries over from Git?
 
@@ -26,15 +23,7 @@ You can try Atomic on a copy of a Git repository while your team keeps working o
 | Merge | The default import follows the first parent. The merged edits arrive with the merge, even when the side branch has no separate view. |
 | Pull request and CI | Keep the Git host available for review comments, approvals, and checks. Those records live outside the Git commits. |
 
-<GitPaths />
-
-For Git pull requests with Atomic CLI 0.25.0 or later, [enable the shim directly in a clean clone](/getting-started/using-git-shim#enable). It imports the current branch automatically. Use the [manual import steps](#prepare) below to preview history or select branches yourself.
-
-- [Move to Atomic Storage](#atomic-storage) when Atomic will hold the shared history.
-- [Keep Git pull requests with the Git Shim](/getting-started/using-git-shim) when developers and agents will work in the same Git checkout.
-- [Export to Git manually](#git-push) when you occasionally need to send a reviewed state to a Git branch.
-
-Still evaluating? [Is Git Good Enough?](/getting-started/comparison-with-git) covers what changes when agents contribute code.
+For a comparison of Git and Atomic review workflows, see [Is Git Good Enough?](/getting-started/comparison-with-git).
 
 ## 1. Start with a clean copy {#prepare}
 
@@ -83,7 +72,7 @@ The default follows the first parent of each merge on the selected branch. In th
 
 ### Preview the current branch
 
-For the [manual export workflow](#git-push), you may want a dedicated local branch so the trial's `main` stays put. In that case, run `git switch -c export/shipping` in the clean trial now. Use `export/shipping` as the imported view for the rest of the trial.
+Compare the first-parent history with the import preview.
 
 ```bash
 git log --first-parent --oneline -10
@@ -172,7 +161,7 @@ atomic conflicts
 atomic git shim verify
 ```
 
-The two status commands should be quiet, and Atomic should report no conflicts. Look for **Git HEAD matches the current Atomic view**. You can run this read-only check before enabling the shim. It compares the Git tree, index, and working copy with the Atomic projection.
+Expect a clean working copy, no conflicts, and **Git HEAD matches the current Atomic view**. Despite its name, `atomic git shim verify` is a read-only comparison of the Git tree, index, working copy, and Atomic view. It works without enabling the shim.
 
 Run your normal build and tests in the trial. Check representative paths with executable permissions, symlinks, generated files, or unusual filenames. If verification fails, [diagnose the mismatch](#recovery) before recording or publishing.
 
@@ -180,18 +169,11 @@ Run your normal build and tests in the trial. Check representative paths with ex
 Recording on an imported shared view can advance the local Git branch even before you enable the shim. Always inspect `git status -sb` and `git log -1` after recording. Keep experiments in the trial checkout.
 :::
 
-## 4. Choose one publishing workflow {#publishing}
+## 4. Decide where to share the import {#publishing}
 
-| Command | Local effect | Sends work to a server? |
-| --- | --- | --- |
-| `atomic push storage --dry-run` | Previews an Atomic transfer | No |
-| `atomic push storage` | Reads the selected Atomic view | Yes, to Atomic Storage |
-| `atomic git shim publish` | Creates or updates a local Git branch for a draft | No |
-| `git push origin …` | Uses the Git ref you select | Yes, to the Git remote |
-| `atomic git push --no-push` | Can create a local Git commit | No |
-| `atomic git push` | Can create a commit and send outgoing Git history | Yes, to the Git remote |
+If you are evaluating Atomic locally, you can stop here. To explore the imported history, [query the graph](/getting-started/querying-the-graph) using a path from your project.
 
-### A. Move to Atomic Storage {#atomic-storage}
+### Move to Atomic Storage {#atomic-storage}
 
 Choose this path if your team will pull and push Atomic changes. Create an [empty project](/getting-started/quick-start#5-create-your-first-project) such as `playground/shop-migration`. Keep it separate from the earlier Quick Start project if that project already has a README.
 
@@ -223,63 +205,20 @@ atomic clone VCS_URL ../shop-atomic-check --view main
 
 Run the build and tests from that clone. Repeat the transfer and checks for each additional shared view your team needs. Before changing CI or closing Git writes, agree on a final Git revision, import any remaining commits, and verify the hosted result again.
 
-### B. Keep Git pull requests {#git-shim}
+### Export a view to Git {#git-push}
 
-Follow [Using Git and Atomic together](/getting-started/using-git-shim) if your team reviews work on a Git host. Start at the step that matches your checkout.
+If you only need an occasional Git export, follow the [manual export example](/commands/git#manual-export). It covers choosing a local branch, inspecting outgoing commits, and selecting the remote destination.
 
-- <span id="enable-the-shim-on-the-verified-checkout">[Enable the shim in a clean clone](/getting-started/using-git-shim#enable)</span>
-- <span id="record-a-small-change-on-a-draft">[Record a change yourself](/getting-started/using-git-shim#record)</span>
-- [Record turns with an agent](/getting-started/using-git-shim#agent)
-- <span id="publish-the-draft-locally-then-push-the-branch">[Publish a branch for review](/getting-started/using-git-shim#publish)</span>
-- <span id="after-merge">[Reconcile after the merge](/getting-started/using-git-shim#after-merge)</span>
-- <span id="squash-merge-detection">[Check whether a squash or rebase already landed the change](/getting-started/using-git-shim#squash-merge-detection)</span>
+## Catch up before migration {#incremental-imports}
 
-### C. Export to Git manually {#git-push}
-
-Use this path for occasional exports from an imported checkout. If you already published a draft through the shim, stay on that workflow.
-
-**Before editing**, confirm which local branch you intend to advance. For a dedicated export branch, create it in the clean Git trial **before the initial import** and import that branch. Keep your team's shared checkout separate.
-
-```bash
-git status -sb
-git branch --show-current
-git remote -v
-atomic view list
-```
-
-After recording and reviewing your work, check `atomic conflicts`, `git status -sb`, and `atomic git shim verify`. Resolve any mismatches first.
-
-```bash
-atomic git push --no-push -m "Document free shipping"
-```
-
-**`--no-push` can create a local Git commit.** It prevents remote transfer. If the record already produced a projection commit, the CLI may report “Nothing to commit” while you still have outgoing commits.
-
-```bash
-git fetch origin
-git log --oneline origin/main..HEAD
-git diff origin/main...HEAD
-git show --stat -1
-```
-
-When the outgoing history is ready, choose a new remote review branch.
-
-```bash
-atomic git push --remote origin --branch review/free-shipping
-```
-
-`--branch` selects the **remote destination**. It leaves you on the current local branch. Check the new branch on the Git host before opening a pull request.
-
-## Bring later Git commits into Atomic {#incremental-imports}
-
-For a clean, imported branch that can fast-forward to its matching Git upstream, update Git first. The following example assumes the local branch and view are both `main`.
+Use an incremental import if teammates pushed more commits to Git during your migration. This example assumes a clean trial checkout on `main` without the shim enabled. For an active shim checkout, [sync after the merge](/getting-started/using-git-shim#after-merge).
 
 ```bash
 git fetch origin
 git log --oneline main..origin/main
 ```
 
-After checking the incoming history, run the update. With the shim enabled, use [reconcile](/getting-started/using-git-shim#after-merge) instead.
+Check the incoming history, then fast-forward and import the new commits.
 
 ```bash
 git merge --ff-only origin/main &&
@@ -289,19 +228,18 @@ git merge --ff-only origin/main &&
 
 An incremental import reads Git commits already present locally. Repeating it with no new Git revisions can report zero changes. If local and remote history diverged, preserve both tips and inspect the difference before choosing how to integrate them.
 
-## Git commands you'll reach for {#command-translation-guide}
+If you already transferred the view to Atomic Storage, [repeat the transfer and verify the hosted view](#atomic-storage) before switching your team over.
 
-| If you normally use | In Atomic | What to check |
-| --- | --- | --- |
-| `git status` and `git diff` | `atomic status --short` and `atomic diff` | Pending edits in the current working copy |
-| `git add` | `atomic add PATH` | Start tracking a new file. For Git index operations see [stage and unstage](/commands/git-shim#colocated-mode-atomic-stage--atomic-unstage). |
-| `git commit` | `atomic record -m "Message" PATH` | Select the intended paths and inspect the resulting change. |
-| `git log` and `git show` | `atomic log --short` and `atomic change ID --show-hunks` | The change, dependencies, affected files, and available attribution |
-| `git switch` | `atomic view switch VIEW` | Use `atomic git shim switch VIEW` for an existing mapped Git branch and view. |
-| `git cherry-pick` | `atomic insert change ID --to main` | Confirm required dependencies and review checks first. |
-| `git merge` | `atomic insert preview DRAFT --to main` | Inspect the draft's changes and their closure before [inserting](/commands/insert). Check `atomic conflicts` afterward. |
+## Inspect imported history {#command-translation-guide}
 
-## If the two sides disagree {#recovery}
+| Git question | Atomic command |
+| --- | --- |
+| Which branches became views? | `atomic view list` |
+| Which changes are on the imported branch? | `atomic log --view main --short` |
+| What did one change modify? | `atomic change CHANGE_ID --show-hunks` |
+| Which files have local edits? | `atomic status --short` and `atomic diff` |
+
+## Troubleshoot an import {#recovery}
 
 | What you see | What to do next |
 | --- | --- |
@@ -309,14 +247,4 @@ An incremental import reads Git commits already present locally. Repeating it wi
 | Missing branch after `--all` | Compare `git branch --list` with `git branch -r`. A remote-tracking ref alone does not create a local branch. |
 | Conflicts or stale worktree content | Inspect `atomic conflicts` and both diffs. [Resolve the conflict](/concepts/dual-layer-diff) and repeat verification before exporting. |
 
-For a Git branch and view that have drifted apart, [troubleshoot the shim mapping](/getting-started/using-git-shim#recovery).
-
-### Pause or roll back the trial
-
-If you only imported locally, return to the original checkout. Keep the trial until you have accounted for every local change. If you enabled the shim, see [how to disable it](/getting-started/using-git-shim#disable-the-shim).
-
-**Next steps**
-
-- [Use Git Shim](/getting-started/using-git-shim) to send an Atomic draft through your existing pull request workflow.
-- [Connect your coding agent](/getting-started/ai-agent-workflows#1-connect-your-agent) in the imported repository. Use your own file and view names in place of the shop example.
-- [Query the imported graph](/getting-started/querying-the-graph) using a path from your project. Imported commits may lack the intent and agent evidence shown in the walkthrough.
+If you pause the migration, keep the trial checkout until you have accounted for every local change. Your original checkout remains available.

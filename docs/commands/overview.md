@@ -54,7 +54,7 @@ Run `atomic --version` to compare your installation with this reference. The exa
 | [`doctor`](doctor.md) | Verify working-copy consistency and repair indexes |
 | [`diagnostics`](diagnostics.md) | Collect a read-only support report |
 | [`git`](git.md) | Git interoperability (import, push, hooks) |
-| [`git shim`](git-shim.md) | Colocated Git shim (reconcile, verify, publish, bindings) |
+| [`git shim`](git-shim.md) | Colocated Git shim (reconcile, verify, branch, bindings) |
 | [`sandbox`](sandbox.md) | Provision concurrent agent sandboxes (copy-on-write working trees) |
 | [`session`](session.md) | Inspect the agent session ledger |
 | [`query`](query.md) | Query the knowledge graph |
@@ -113,7 +113,7 @@ atomic restore --dry-run README.md  # Preview file restoration
 - **[`restore`](restore.md)** — Restore the working copy to the last recorded state
 - **[`split`](split.md)** — Create a new view from an existing one
 - **[`git`](git.md)** — Import Git repositories into Atomic and sync back to Git
-- **[`git shim`](git-shim.md)** — Colocated Git shim: reconcile, verify, switch, publish, and bind Git HEAD ↔ Atomic view state (human and agent workflows require Atomic CLI 0.25.0 or later)
+- **[`git shim`](git-shim.md)** — Colocated Git shim: reconcile, verify, switch, branch, and bind Git HEAD ↔ Atomic view state (human and agent workflows require Atomic CLI 0.25.0 or later)
 - **[`stage`](stage.md)** / **[`unstage`](unstage.md)** — Project the Git index from Atomic state in colocated mode
 
 ### Knowledge Graph & Vault

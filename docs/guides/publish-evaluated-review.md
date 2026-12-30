@@ -80,4 +80,4 @@ atomic insert preview shipping-trial --to dev
 atomic review --from shipping-trial --to dev --html
 ```
 
-If the scope has changed, resolve the difference first. Approval leaves insertion, push, and deployment to their respective workflows. Continue with [inserting the draft](/getting-started/ai-agent-workflows#5-share-the-edit) or [publishing a Git branch](/getting-started/using-git-shim#publish).
+If the scope has changed, resolve the difference first. Approval leaves insertion, push, and deployment to their respective workflows. Continue with [inserting the draft](/getting-started/ai-agent-workflows#5-share-the-edit) or [creating a local Git branch](/getting-started/using-git-shim#branch).

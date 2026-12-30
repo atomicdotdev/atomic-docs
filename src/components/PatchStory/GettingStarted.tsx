@@ -235,36 +235,6 @@ export function QueryWalkthrough() {
   );
 }
 
-const gitModes = [
-  ['Atomic Storage', 'Atomic view', 'atomic push', 'Your team will share Atomic changes and their dependencies. Verify the import, then connect an empty Atomic project.'],
-  ['Git Shim', 'Git review branch', 'atomic git shim enable', 'Start in a clean Git clone. The shim imports the branch if needed. You or your agent can work on a draft and publish a local review branch.'],
-  ['Manual export', 'Git remote branch', 'atomic git push', 'You need an occasional Git export. Inspect the current branch and its outgoing commits before sending them.'],
-];
-
-export function GitPaths() {
-  const [selected, select] = useState(1);
-  const [, destination, command, explanation] = gitModes[selected];
-  return (
-    <div className={styles.lab}>
-      <strong>Where will your team review the next change?</strong>
-      <div className={styles.controls}>
-        {gitModes.map(([label], i) =>
-          <button key={label} type="button" aria-pressed={selected === i}
-            onClick={() => select(i)}>{label}</button>
-        )}
-      </div>
-      <div aria-live="polite" aria-atomic="true">
-        <p>{explanation}</p>
-        <div className={styles.lines}>
-          <span>Start locally</span><code>atomic git import</code>
-          <span>Destination</span><strong>{destination}</strong>
-          <span>Publish with</span><code><b>{command}</b></code>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function GitHistory() {
   const [all, select] = useState(false);
   const pink = '#ff80b9';
@@ -424,8 +394,8 @@ export function GitShimWorkflow() {
     ['Record', agent ? 'Session draft created by the agent' : 'shipping-trial created from main',
       'HEAD may be detached', 'No review branch yet',
       agent ? 'The turn hook records the edit. Inspect the change before asking for another turn.' : 'Inspect atomic diff, then run atomic record. The shim uses your message for the Git commit.'],
-    ['Publish', 'The current view stays a draft', 'review/free-shipping exists locally', 'No review branch yet',
-      'Run atomic git shim publish --branch review/free-shipping once. Further records advance this local branch.'],
+    ['Branch', 'The current view stays a draft', 'review/free-shipping exists locally', 'No review branch yet',
+      'Run atomic git shim branch review/free-shipping once. Further records advance this local branch.'],
     ['Review', agent ? 'End the session to sign the attestation' : 'Review the recorded change',
       'Compare the branch with main', 'No review branch yet',
       agent ? 'A turn can be complete while the session is still open. Check atomic agent attest --verbose before pushing.' : 'Review the diff and run tests. Record any corrections on the same draft.'],

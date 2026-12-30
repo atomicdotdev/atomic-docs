@@ -79,7 +79,7 @@ atomic git import --all --dry-run
 atomic git push [OPTIONS]
 ```
 
-Exports the current Atomic state to Git. A local projection commit may already exist after `atomic record`. If a commit is needed, Atomic creates it locally before pushing. Check `git log` for outgoing commits even when the command reports nothing to commit. See the [manual export walkthrough](/getting-started/migrating-from-git#git-push).
+Exports the current Atomic state to Git. A local projection commit may already exist after `atomic record`. If a commit is needed, Atomic creates it locally before pushing. Check `git log` for outgoing commits even when the command reports nothing to commit.
 
 #### Options
 
@@ -92,17 +92,33 @@ Exports the current Atomic state to Git. A local projection commit may already e
 | `--allow-conflicts` | Explicitly allow exporting a view with unresolved Atomic conflicts to a remote (RFC §8.3, CB-8B). **Refused by default for every remote export.** The flag does NOT bypass any other gate: the complete conflict-object pack must already be published and verify against the current conflict set, and signing, trust, lease, and publication policy all still apply. Never passed by automation |
 | `--allow-conflict-markers` | Commit even if the working copy still contains unresolved conflict markers. Off by default, mirroring `atomic record`; the shadow-sync turn-end hook must never pass this |
 
-#### Examples
+#### Manual export {#manual-export}
+
+Use this for an occasional export from an imported checkout. If you’re working on a shim draft, [create a local review branch](/getting-started/using-git-shim#branch) instead.
+
+Choose the local branch before editing. To keep `main` unchanged in a fresh trial, create a dedicated branch with `git switch -c export/shipping` before [importing it](/getting-started/migrating-from-git#git-import). After recording, confirm the branch, view, and remote. Resolve conflicts or verification failures before continuing.
 
 ```bash
-atomic git push --no-push -m "sync checkpoint"
-git log -1 --oneline
+git status -sb
+git remote -v
+atomic view list
+atomic conflicts
+atomic git shim verify
 ```
 
-After checking the outgoing commits and Git remote, push to a specific remote review branch.
+**`--no-push` can create a local commit.** Inspect outgoing history even if Git reports nothing to commit. This example compares the result with `origin/main`.
 
 ```bash
-atomic git push --remote origin --branch feature/token-refresh
+atomic git push --no-push -m "Document free shipping"
+git fetch origin
+git log --oneline origin/main..HEAD
+git diff origin/main...HEAD
+```
+
+When ready, choose an unused remote branch. The `--branch` option selects the destination and leaves your current local branch unchanged.
+
+```bash
+atomic git push --remote origin --branch review/free-shipping
 ```
 
 ### `git hooks` — Manage the Advisory Shim Dispatchers
@@ -131,7 +147,7 @@ The dispatchers are advisory: they notice Git checkout events so the shim can re
 
 ## See Also
 
-- [git shim](git-shim.md) — colocated shim: reconcile, verify, publish, bindings
+- [git shim](git-shim.md) — colocated shim: reconcile, verify, branch, bindings
 - [op](op.md) — the immutable operation journal shim metadata is recorded into
 - [pull](pull.md) / [push](push.md) — Atomic-native remote sync
 - [clone](clone.md) — Clone a remote Atomic repository

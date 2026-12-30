@@ -1,7 +1,7 @@
 ---
 sidebar_position: 30
 title: git shim
-description: Keep a Git branch and an Atomic view in sync, verify their contents, and publish a draft for review.
+description: Keep a Git branch and an Atomic view in sync, verify their contents, and create a local branch for review.
 ---
 
 import {CommandReference} from '@site/src/components/PatchStory/CommandReference';
@@ -32,7 +32,7 @@ atomic git shim sync          # alias for reconcile
 atomic git shim verify
 atomic git shim status
 atomic git shim switch <VIEW>
-atomic git shim publish [VIEW] [--branch <BRANCH>]
+atomic git shim branch [NAME] [--view <VIEW>]
 
 # Bindings
 atomic git shim binding <SUBCOMMAND>
@@ -105,7 +105,7 @@ Read-only comparison of Git HEAD against the current Atomic view. Clean output p
 
 ## The development workflow
 
-Start a draft from the imported view. A record on a draft can leave Git at a detached HEAD. Use [shim publish](#git-shim-publish--publish-a-draft-view-to-a-git-branch) to name a local Git branch for review. Push the named branch separately when ready.
+Start a draft from the imported view. A record on a draft can leave Git at a detached HEAD. Use [`atomic git shim branch`](#branch) to name a local Git branch for review. Push the named branch separately when ready.
 
 ### Keeping both sides in sync
 
@@ -116,17 +116,6 @@ Start a draft from the imported view. A record on a draft can leave Git at a det
 | `atomic git shim status` | Per-view ref-mapping status: `Synchronized`, `GitAhead`, `AtomicAhead`, `Diverged`, or `Unrepresentable`, with explicit remediation for each |
 | `atomic git shim switch <view>` | Switch Git and Atomic together to an existing view. Requires an already-mapped branch; it does not create one |
 | `atomic status --git` | Git-style staging status for the supported subset of Git semantics (`--json` available). Not full porcelain compatibility |
-
-### Publishing a Draft view
-
-From the current draft, create a local review branch after the first record.
-
-```bash
-atomic git shim publish --branch feature-auth
-git diff main...feature-auth
-```
-
-Later records on that draft advance the mapped local branch. Repeat `atomic git shim publish` without arguments to reuse the mapping. Only a Git push sends the branch to the remote. For agent work, end the session and check `atomic agent attest --verbose` before pushing.
 
 ## Hooks are advisory
 
@@ -184,20 +173,24 @@ Report per-view ref-mapping reconciliation status (CB-10A). Use this to answer "
 
 Each view reports one of: `Synchronized`, `GitAhead`, `AtomicAhead`, `Diverged`, or `Unrepresentable`, with explicit remediation for each state.
 
-### `git shim publish` — Publish a Draft View to a Git Branch
+<span id="git-shim-publish--publish-a-draft-view-to-a-git-branch" />
+
+### `git shim branch` — Create or update a local Git branch {#branch}
 
 ```bash
-atomic git shim publish [VIEW] [--branch <BRANCH>]
+atomic git shim branch [NAME] [--view <VIEW>]
 ```
 
-Publish a draft view to a **local** Git branch. The view defaults to the current view. Specify `--branch` on first publication. Later publications default to the mapped branch. The view remains a draft. Record or reconcile first to create the projection commit. Inspect the branch before [pushing it to your Git host](/getting-started/using-git-shim#publish).
+Creates or fast-forwards a **local Git branch** to the draft’s verified Git commit. The Atomic view stays a draft. Nothing is sent to a remote.
 
-#### Examples
+| Starting point | Command |
+| --- | --- |
+| Current draft, first time | `atomic git shim branch review/auth` |
+| Specific draft, first time | `atomic git shim branch review/auth --view feature-auth` |
+| Current draft with a mapped branch | `atomic git shim branch` |
+| Specific draft with a mapped branch | `atomic git shim branch --view feature-auth` |
 
-```bash
-# Publish the feature-auth draft view to a Git branch for review
-atomic git shim publish feature-auth --branch atomic/feature-auth
-```
+Record or sync first so the draft has a Git commit. Later records advance the mapped branch automatically. [Review the local diff](/getting-started/using-git-shim#branch) before [pushing with Git](/getting-started/using-git-shim#push). For agent work, end the session before pushing so the hook can sign the attestation.
 
 ### `git shim enable` — Enable the Advisory Checkout Shim
 

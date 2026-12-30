@@ -551,7 +551,7 @@
         "status",
         "reconcile",
         "switch",
-        "publish",
+        "branch",
         "disable",
         "verify",
         "review",
@@ -561,7 +561,7 @@
         "mirror-ignores",
         "cutover"
       ],
-      "help": "Reconcile or verify a clean Git checkout with the current Atomic view\n\nusage: atomic git shim [OPTIONS] <COMMAND>\n\nCommands:\n  enable          Enable the Git shim, install advisory hooks, and anchor the baseline\n  status          Show sync status for each mapped Git branch and Atomic view\n  reconcile       Sync Git HEAD and the current Atomic view (import Git commits or export Atomic\n                  changes)\n  switch          Switch Git and Atomic together to an existing mapped view\n  publish         Publish a Draft view to a local Git branch for pull requests\n  disable         Turn off the Git shim and remove Atomic-owned Git hooks\n  verify          Run a read-only multi-layer check confirming Git HEAD, index, worktree, and Atomic\n                  match\n  review          Inspect imported merge, squash, and rewrite candidates with their evidence limits\n  binding         Sign, verify, fetch, resurrect, and queue immutable Git state bindings\n  verify-receive  Server/CI receiving-side verifier for protected Git ref updates\n  watch           Watch Git metadata and reconcile reactively in the background (optional)\n  mirror-ignores  Mirror .atomicignore patterns into the managed .git/info/exclude block\n  cutover         Cut over a legacy shadow-sync repository to the colocated Git shim\n  help            Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version\n\nDaily workflow:\n  atomic git shim enable      Connect this Git checkout to Atomic (imports if needed)\n  atomic git shim status      See whether Git and Atomic are in sync\n  atomic git shim sync        Sync Git HEAD and the current Atomic view (alias: reconcile)\n  atomic git shim switch      Switch Git and Atomic together to a view\n  atomic git shim publish     Publish a Draft view to a local Git branch\n  atomic git shim disable     Turn off the Git shim and uninstall hooks"
+      "help": "Reconcile or verify a clean Git checkout with the current Atomic view\n\nusage: atomic git shim [OPTIONS] <COMMAND>\n\nCommands:\n  enable          Enable the Git shim, install advisory hooks, and anchor the baseline\n  status          Show sync status for each mapped Git branch and Atomic view\n  reconcile       Sync Git HEAD and the current Atomic view (import Git commits or export Atomic\n                  changes)\n  switch          Switch Git and Atomic together to an existing mapped view\n  branch          Create or update a local Git branch for a Draft view\n  disable         Turn off the Git shim and remove Atomic-owned Git hooks\n  verify          Run a read-only multi-layer check confirming Git HEAD, index, worktree, and Atomic\n                  match\n  review          Inspect imported merge, squash, and rewrite candidates with their evidence limits\n  binding         Sign, verify, fetch, resurrect, and queue immutable Git state bindings\n  verify-receive  Server/CI receiving-side verifier for protected Git ref updates\n  watch           Watch Git metadata and reconcile reactively in the background (optional)\n  mirror-ignores  Mirror .atomicignore patterns into the managed .git/info/exclude block\n  cutover         Cut over a legacy shadow-sync repository to the colocated Git shim\n  help            Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version\n\nDaily workflow:\n  atomic git shim enable      Connect this Git checkout to Atomic (imports if needed)\n  atomic git shim status      See whether Git and Atomic are in sync\n  atomic git shim sync        Sync Git HEAD and the current Atomic view (alias: reconcile)\n  atomic git shim switch      Switch Git and Atomic together to a view\n  atomic git shim branch      Create or update a local Git branch for a Draft view\n  atomic git shim disable     Turn off the Git shim and uninstall hooks"
     },
     "git shim enable": {
       "summary": "Enable the Git shim, install advisory hooks, and anchor the baseline",
@@ -587,11 +587,11 @@
       "children": [],
       "help": "Switch Git and Atomic together to an existing mapped view\n\nusage: atomic git shim switch [OPTIONS] <VIEW>\n\nArguments:\n  <VIEW>\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
     },
-    "git shim publish": {
-      "summary": "Publish a Draft view to a local Git branch for pull requests",
-      "usage": "atomic git shim publish [OPTIONS] [VIEW]",
+    "git shim branch": {
+      "summary": "Create or update a local Git branch for a Draft view",
+      "usage": "atomic git shim branch [OPTIONS] [NAME]",
       "children": [],
-      "help": "Publish a Draft view to a local Git branch for pull requests\n\nusage: atomic git shim publish [OPTIONS] [VIEW]\n\nArguments:\n  [VIEW]  Draft view to publish (defaults to the current view)\n\nOptions:\n      --branch <BRANCH>  Local Git branch name to create or update (defaults to this view's\n                         already-published branch)\n  -v, --verbose          Emit extra diagnostic output\n      --no-color         Disable ANSI color in output\n  -h, --help             Print help\n  -V, --version          Print version"
+      "help": "Create or update a local Git branch for a Draft view\n\nusage: atomic git shim branch [OPTIONS] [NAME]\n\nArguments:\n  [NAME]  Local Git branch name to create or update (defaults to this view's existing published Git\n          branch)\n\nOptions:\n  -v, --verbose      Emit extra diagnostic output\n      --view <VIEW>  Draft view to branch (defaults to the current view)\n      --no-color     Disable ANSI color in output\n  -h, --help         Print help\n  -V, --version      Print version"
     },
     "git shim disable": {
       "summary": "Turn off the Git shim and remove Atomic-owned Git hooks",

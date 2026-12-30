@@ -10,7 +10,7 @@ import {ProjectAddress} from '@site/src/components/PatchStory/GettingStarted';
 
 By the end of this guide, you'll have a private project called **shop** in your own namespace on [Atomic Storage](https://atomic.storage). You'll use the project's **VCS URL** to connect your first local repository.
 
-**Already have a Git repository?** Complete [installation](#1-install-atomic) and [identity setup](#2-create-your-identity), then [import a copy of your repository](/getting-started/migrating-from-git#prepare). You can keep your Git remote and pull requests.
+**Already have a Git repository?** Complete [installation](#1-install-atomic) and [identity setup](#2-create-your-identity). To keep Git pull requests and CI, follow [Using Git and Atomic together](/getting-started/using-git-shim). To preview history, select branches, or move to Atomic Storage, see [Git Fundamentals and Import](/getting-started/migrating-from-git).
 
 ## 1. Install Atomic
 

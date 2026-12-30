@@ -78,7 +78,7 @@ git log -1 --format=%B
 atomic git shim verify
 ```
 
-Continue to [publish the current draft](#publish). You do not need a second `git commit`.
+Continue to [create a local review branch](#branch). You do not need a second `git commit`.
 
 ### Already working on a Git branch? {#git-first}
 
@@ -124,14 +124,16 @@ atomic git shim verify
 
 The `*` marks the session draft. Its generated name may look like `bold-creek-4821`. The hook records the edit and the shim projects it into Git. Skip manual draft creation, `atomic record`, and `git commit`. If the record is missing, inspect the hook status and working copy before continuing.
 
-**A finished turn and a finished session are different.** Keep the session open if you want another turn. You can publish locally and inspect the branch now. The session-end hook signs the attestation needed for the push.
+**A finished turn and a finished session are different.** Keep the session open if you want another turn. You can create and inspect a local branch now. The session-end hook signs the attestation needed for the push.
 
-## Publish and review locally {#publish}
+<span id="publish" />
 
-From either draft, pick an unused branch name. The first publish uses the current draft, so you can leave out the generated view name.
+## Create a local review branch {#branch}
+
+Pick an unused Git branch name. `atomic git shim branch` uses the current draft by default, so you can skip typing the agent’s generated view name.
 
 ```bash
-atomic git shim publish --branch review/free-shipping
+atomic git shim branch review/free-shipping
 git log --oneline main..review/free-shipping
 git diff main...review/free-shipping
 ```
@@ -145,10 +147,10 @@ For example, suppose a reviewer asks whether a $50 order qualifies.
 - **Human** — Edit the sentence to say “Free shipping starts at $50, including orders of exactly $50.” Check `atomic diff README.md`, then run `atomic record -m "Clarify the shipping threshold" README.md`.
 - **Agent** — In the same session, ask “Clarify that an order of exactly $50 qualifies. Edit only README.md and show the diff.” Wait for the turn to finish.
 
-Later records advance the mapped local branch. Running `publish` again without arguments reuses that mapping. It is safe to repeat.
+Later records advance the same local branch automatically. Running `atomic git shim branch` again without a name reuses the mapping.
 
 ```bash
-atomic git shim publish
+atomic git shim branch
 git log --oneline main..review/free-shipping
 git diff main...review/free-shipping
 atomic git shim verify
@@ -237,7 +239,7 @@ In the shop trial, Git squashed the review branch into one commit on `main`. Her
 | Session start refused with an active Git lock | Let the Git operation finish. Inspect `git status` and preserve any edits before retrying. |
 | Missing same-session attestation | End the agent session, check `atomic agent attest --verbose` and the configured signing identity, then retry the push. |
 | Git ahead | Inspect the new commits. Reconcile a clean mapped checkout and verify again. |
-| Atomic ahead | Inspect the view and its Git projection. Publish the intended draft explicitly if it needs a review branch. |
+| Atomic ahead | Inspect the view and its Git projection. Use `atomic git shim branch NAME` if the draft needs a local review branch. |
 | Diverged or unrepresentable | Preserve both histories. Inspect `atomic git shim status` and the failed verification layer. Avoid force pushes and destructive resets. |
 | Conflicts or stale worktree content | Inspect `atomic conflicts` and both diffs. [Resolve the conflict](/concepts/dual-layer-diff) and repeat verification before exporting. |
 
@@ -251,4 +253,4 @@ atomic git shim disable
 
 Disabling removes the shim’s Atomic-owned Git hooks and the shim status line. It leaves the imported history, Git commits, and any remote branches in place. See [recovery operations](/commands/git-shim#recovery-operations) for interrupted operations and [Git commands](/commands/git) for the full import and export options.
 
-For another pull request, [start a fresh draft](#record) or [begin a new agent session](#agent) and choose a new review branch. For a larger change, [review the affected callers](/guides/review-the-shape-not-the-diff) before publishing.
+For another pull request, [start a fresh draft](#record) or [begin a new agent session](#agent) and choose a new review branch. For a larger change, [review the affected callers](/guides/review-the-shape-not-the-diff) before pushing.
