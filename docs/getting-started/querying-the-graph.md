@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 title: Querying the Graph
 description: Search recorded source, trace a file to its tasks and changes, and follow the intent and evidence behind a shipping rule with atomic query.
 ---

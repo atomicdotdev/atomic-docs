@@ -178,12 +178,13 @@ Your project now exists on Atomic Storage. You can run [`atomic project show pla
 
 ## What you’ll do in shop
 
-Use the same local folder for the next five steps.
+Use the same local folder for the next six steps.
 
 | Step | What you can verify |
 | --- | --- |
 | [Connect the repository](/getting-started/first-repository) | The first README appears on the shared `dev` view. |
 | [Connect an agent](/getting-started/ai-agent-workflows) | You can inspect the agent’s draft before sharing the edit. |
 | [Capture intent in Atomic Vault](/getting-started/atomic-vault) | The free shipping rule has an acceptance criterion and a task. |
+| [Enable custom kinds](/getting-started/custom-kinds) | Repository-specific records like ADRs validate against a schema and link into the graph. |
 | [Query the graph](/getting-started/querying-the-graph) | You can trace the README wording back to the rule. |
 | [Inspect the evidence in Sherpa](/getting-started/sherpa-quickstart) | You can follow those same links in your editor. |

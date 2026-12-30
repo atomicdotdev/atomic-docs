@@ -54,6 +54,11 @@ const sidebars: SidebarsConfig = {
       id: "getting-started/atomic-vault",
       label: "Atomic Vault",
     },
+    {
+      type: "doc",
+      id: "getting-started/custom-kinds",
+      label: "Custom Kinds",
+    },
     "getting-started/querying-the-graph",
     "getting-started/sherpa-quickstart",
     {

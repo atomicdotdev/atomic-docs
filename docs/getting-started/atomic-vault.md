@@ -282,4 +282,4 @@ If the agent saved a relevant memory, inspect its origin before relying on it. T
 
 See the [intent](/commands/intent), [memory](/commands/memory), and [Vault](/commands/vault) references for authoring options.
 
-**Next:** [Querying the Graph](/getting-started/querying-the-graph)
+**Next:** [Custom Kinds](/getting-started/custom-kinds)

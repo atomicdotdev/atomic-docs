@@ -141,7 +141,7 @@ atomic vault kind show decision
 atomic vault kind list decision
 ```
 
-Use `atomic vault kind init` to scaffold a declaration and `atomic vault kind validate` to check it. Create an instance with `atomic vault new`, supplying the fields required by that declaration. For example, a kind that declares a status field can accept `--set status=accepted`.
+Use `atomic vault kind init` to scaffold a declaration and `atomic vault kind validate` to check it. Create an instance with `atomic vault new`, supplying the fields required by that declaration. For example, a kind that declares a status field can accept `--set status=accepted`. See [Custom Kinds](/getting-started/custom-kinds) for a step-by-step guide to defining, enabling, and querying custom kinds.
 
 ### `vault goal` — Manage Goals
 

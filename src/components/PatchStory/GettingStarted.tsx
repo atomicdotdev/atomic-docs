@@ -447,3 +447,113 @@ export function GitShimWorkflow() {
     </div>
   );
 }
+
+const customKindParts = [
+  [
+    'Definition',
+    '.vault/kinds/adr/_kind.md',
+    'YAML frontmatter + guidance Markdown',
+    'Declares the kind name, schema version, fields, defaults, and optional guidance body.',
+    'Record this file as its own change first so every instance change depends on its schema.',
+  ],
+  [
+    'Schema',
+    'fields · body · embed · context',
+    'Closed-world field & SHACL rules',
+    'Supports string, integer, boolean, enum, ref, and [] list variants. Rejects unknown keys and fails closed on errors.',
+    'Setting embed: true opts instances into Vault semantic embeddings; context: true marks them for agent context.',
+  ],
+  [
+    'Instance',
+    '.vault/kinds/adr/<ULID>.md',
+    'Validated frontmatter + body',
+    'Created with atomic vault new so Atomic mints the ULID, applies defaults, and checks every field before writing.',
+    'On any violation, nothing is written to disk and the command exits with code 2.',
+  ],
+  [
+    'Graph',
+    'urn:atomic:project:<pid>:concept:adr.<ULID>',
+    'Kind hub + labeled references',
+    'Projects each instance under a project-scoped class linked to its kind hub (@kind) and every resolved ref target.',
+    'Query neighbors from the hub to list every ADR, or from an instance to follow supersedes and implements links.',
+  ],
+] as const;
+
+export function CustomKindAnatomy() {
+  const [selected, select] = useState(0);
+  const [, location, contains, summary, detail] = customKindParts[selected];
+  return (
+    <div className={styles.lab}>
+      <strong>Inside a custom kind</strong>
+      <div className={styles.controls}>
+        {customKindParts.map(([label], i) => (
+          <button key={label} type="button" aria-pressed={selected === i}
+            onClick={() => select(i)}>{label}</button>
+        ))}
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div className={styles.lines}>
+          <span>Location</span><code><b>{location}</b></code>
+          <span>Contains</span><strong>{contains}</strong>
+          <span>Role</span><div>{summary}</div>
+        </div>
+        <p className={styles.result}>{detail}</p>
+      </div>
+    </div>
+  );
+}
+
+const customKindRelations = [
+  ['Kind hub', 'Every registered kind projects a hub node (concept:kind.adr). Each instance connects to it via references @kind, giving you one entry point for every ADR in the project.'],
+  ['Custom links', 'A ref field projects a labeled references edge. Here ADR 2 supersedes ADR 1 and implements intent SHOP::alice::1.'],
+  ['SHACL gate', 'atomic vault kind validate generates a SHACL NodeShape from _kind.md and checks every instance against it, catching invalid enums, unknown fields, and unresolved refs.'],
+] as const;
+
+export function CustomKindGraph() {
+  const [selected, select] = useState(0);
+  const accent = '#ff80b9';
+  function node(x: number, y: number, label: string, detail: string, groups: number[]) {
+    const active = groups.includes(selected);
+    return (
+      <g transform={`translate(${x} ${y})`}>
+        <rect x="-76" y="-23" width="152" height="46" fill={active ? '#372030' : '#1e1e27'}
+          stroke={active ? accent : '#545361'}/>
+        <text y="-3" fontWeight="bold" fill={active ? accent : '#f4f4f6'}>{label}</text>
+        <text y="13" fontSize="11">{detail}</text>
+      </g>
+    );
+  }
+  function edge(path: string, x: number, y: number, label: string, groups: number[]) {
+    const active = groups.includes(selected);
+    const color = active ? accent : '#aaa8ba';
+    return (
+      <g>
+        <path d={path} stroke={color} strokeWidth={active ? 2 : 1} fill="none"/>
+        <text x={x} y={y} fontSize="11" fill={color}>{label}</text>
+      </g>
+    );
+  }
+  return (
+    <div className={styles.lab}>
+      <strong>How a custom kind projects into the graph</strong>
+      <div className={styles.controls}>
+        {customKindRelations.map(([label], i) => (
+          <button key={label} type="button" aria-pressed={selected === i}
+            onClick={() => select(i)}>{label}</button>
+        ))}
+      </div>
+      <svg className={styles.overlap} style={{maxHeight: '22rem'}} viewBox="-12 0 456 284" role="img" fontSize="13"
+        aria-label="ADR 1 and ADR 2 both link to the kind hub via @kind. ADR 2 links to ADR 1 via supersedes and to intent SHOP::alice::1 via implements.">
+        {edge('M86 119V84H190V51m-4 6 4-6 4 6', 100, 76, 'references @kind', [0, 2])}
+        {edge('M334 119V84H230V51m-4 6 4-6 4 6', 322, 76, 'references @kind', [0, 2])}
+        {edge('M258 142H162m6 -4 -6 4 6 4', 210, 134, 'supersedes', [1, 2])}
+        {edge('M334 165V233m-4 -6 4 6 4-6', 384, 203, 'implements', [1, 2])}
+        {node(210, 28, 'Kind hub', 'concept:kind.adr', [0, 2])}
+        {node(86, 142, 'ADR 1', 'adr.01JD8Z...C3TR', [0, 1, 2])}
+        {node(334, 142, 'ADR 2', 'adr.01JD8Z...C3TS', [0, 1, 2])}
+        {node(334, 256, 'Feature intent', 'SHOP::alice::1', [1])}
+      </svg>
+      <p aria-live="polite" className={styles.result}>{customKindRelations[selected][1]}</p>
+    </div>
+  );
+}

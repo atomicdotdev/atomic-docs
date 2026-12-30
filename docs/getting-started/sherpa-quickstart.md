@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 pagination_next: scenarios/index
 title: Atomic Sherpa for VS Code
 description: Install the Atomic Sherpa VSIX in a compatible editor, then explore intent tickets, recorded changes, agent provenance, and the knowledge graph in a review.
