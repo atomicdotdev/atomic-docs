@@ -72,6 +72,8 @@ title: Your Page Title
 Content goes here...
 ```
 
+For a better link preview, add a one- or two-sentence `description` to the frontmatter. The production build uses the page’s title and description to create an Open Graph and X image. If no description is supplied, Docusaurus extracts one from the page. Set a frontmatter `image` only if the page needs its own artwork instead of the generated card.
+
 3. The page will automatically appear in the sidebar based on the directory structure
 
 ### Markdown Features
@@ -120,83 +122,13 @@ import TabItem from '@theme/TabItem';
 
 ## 🚢 Deployment
 
-### Deploy to Fly.io
+[docs.atomic.dev](https://docs.atomic.dev) is hosted on Netlify, separately from the `atomic.dev` marketing site. Netlify deploys the `release` branch from the repository root. [`netlify.toml`](netlify.toml) sets Node 22, runs `npm run build`, and publishes `build/`, including `llms-full.txt`.
 
-1. Install the Fly.io CLI:
-
-```bash
-curl -L https://fly.io/install.sh | sh
-```
-
-2. Login to Fly.io:
-
-```bash
-fly auth login
-```
-
-3. Launch your app (first time):
-
-```bash
-fly launch
-```
-
-This will:
-- Create a new Fly.io app
-- Set up the configuration
-- Deploy your app
-
-4. Deploy updates:
-
-```bash
-fly deploy
-```
-
-5. Open your deployed site:
-
-```bash
-fly open
-```
-
-### Deploy to Vercel
-
-```bash
-npm install -g vercel
-vercel
-```
-
-### Deploy to Netlify
-
-1. Build the site:
-
-```bash
-npm run build
-```
-
-2. Deploy the `build` directory to Netlify:
-
-```bash
-npm install -g netlify-cli
-netlify deploy --prod --dir=build
-```
-
-### Deploy to GitHub Pages
-
-1. Update `docusaurus.config.ts`:
-
-```typescript
-url: 'https://username.github.io',
-baseUrl: '/repo-name/',
-organizationName: 'username',
-projectName: 'repo-name',
-```
-
-2. Deploy:
-
-```bash
-GIT_USER=<your-username> npm run deploy
-```
+When checking a deploy, open `/getting-started/quick-start` directly, confirm a missing URL returns HTTP 404 with the branded page, and check `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/llms-full.txt`. Do not add a catch-all rewrite to `index.html`: Docusaurus generates static pages and a `404.html`.
 
 ## 🎨 Customization
+
+The docs and social cards use Inter and IBM Plex Mono via Fontsource. Both fonts are licensed under the SIL Open Font License 1.1: [Inter](static/licenses/inter.txt), [IBM Plex Mono](static/licenses/ibm-plex-mono.txt).
 
 ### Theme Configuration
 
@@ -246,23 +178,6 @@ npm run build
 The search-only API key is designed for browser use and is safe to include in the site configuration. Never provide an Algolia admin API key.
 
 The crawler must target `https://docs.atomic.dev/` and should use Algolia's recommended Docusaurus v3 crawler configuration. After changing crawler or index settings, trigger a new crawl in the Algolia dashboard.
-
-## Social link previews
-
-`npm run build` renders one 1200 × 630 PNG per doc under `build/assets/og/`.
-Open Graph and X metadata are present in the initial HTML. The generator uses
-the same GT America typography and Atomic mark as the main website. The font
-files in `scripts/og-assets` stay in the build environment.
-
-Set `description` in page front matter for a concise, complete summary. The
-title and description determine the image URL, so revising either creates a
-fresh image. Use `image` in front matter to supply an explicit override.
-After changing the design, bump the version in `src/theme/DocItem/Metadata`.
-
-The default origin is `https://docs.atomic.dev`. For a public staging build,
-set `DOCS_SITE_URL` to its HTTPS origin before building, or pass it as a Docker
-build argument. Preview crawlers need public access to the page and image.
-Use a full build to check cards because the development server skips postbuild.
 
 ## Cross-site navigation in Cloudflare
 

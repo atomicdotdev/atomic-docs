@@ -1,3 +1,7 @@
+---
+description: A delivery plan for agentic discussions, covering persistence, real-time APIs, workflow integration, agent tooling, and observability.
+---
+
 # Agentic Agile Discussions Delivery Plan
 
 | ID | Workstream | Objective | Key Tasks | Owner | Status | Exit Criteria |
@@ -26,5 +30,4 @@
 
 ### Completion Definition
 Project considered complete when all workstreams reach exit criteria, discussions are available to design partners, and monitoring dashboards show healthy operations under representative load.
-
 

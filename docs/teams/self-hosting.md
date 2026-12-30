@@ -58,4 +58,4 @@ Before connecting a remote or enabling an agent integration, document the bounda
 
 An agent can communicate with its model provider independently of the repository remote. Review that connection separately.
 
-[Contact the Founding Teams program](https://atomic.dev/founding/?utm_source=docs.atomic.dev&utm_medium=docs&utm_campaign=self-hosting) to discuss your requirements and confirm available deployment options before planning a rollout.
+[Contact the Founding Teams program](https://atomic.dev/founding/) to discuss your requirements and confirm available deployment options before planning a rollout.

@@ -72,7 +72,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: "/assets/og/docs.png",
+    image: "img/atomic-logo.png",
     colorMode: {
       defaultMode: "dark",
       disableSwitch: true,

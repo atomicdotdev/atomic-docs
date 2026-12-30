@@ -1,0 +1,8 @@
+# Connect this repository as a separate Netlify site with `release` as its
+# production branch. Keep docs at the root of docs.atomic.dev.
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "22"

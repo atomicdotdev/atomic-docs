@@ -1,3 +1,7 @@
+---
+description: A September 2026 audit comparing Atomic’s command reference with the shipped CLI and recording verified discrepancies.
+---
+
 # Commands Docs Audit
 
 **Date:** 2026-09-18

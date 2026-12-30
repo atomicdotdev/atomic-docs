@@ -1,0 +1,108 @@
+.hero {
+    padding: clamp(3rem, 8vw, 7rem) 1.5rem;
+    background-image:
+        linear-gradient(var(--color-border-subtle) 1px, transparent 1px),
+        linear-gradient(90deg, var(--color-border-subtle) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 6rem);
+    max-width: 72rem;
+    margin-inline: auto;
+}
+
+.code {
+    display: flex;
+    align-items: center;
+    gap: 0.025em;
+    margin-bottom: 1.5rem;
+    color: var(--color-text);
+    font-size: clamp(5rem, 15vw, 11rem);
+    font-weight: 300;
+    line-height: 0.9;
+}
+
+.code svg {
+    width: 0.76em;
+    height: 0.76em;
+    filter: drop-shadow(0 0 0.09em var(--color-accent-deep));
+}
+
+.status {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--color-accent-deep);
+    color: var(--ifm-color-primary-lightest);
+    font-family: var(--ifm-font-family-monospace);
+    font-size: var(--text-label);
+}
+
+.description,
+.terminalComment {
+    color: var(--color-text-secondary);
+}
+
+.grid ul {
+    margin: 1.5rem 0 0;
+    padding-inline-start: 1.25rem;
+}
+
+.terminal {
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.5rem;
+    background: var(--color-bg-inset);
+    font-family: var(--ifm-font-family-monospace);
+    font-size: var(--text-code);
+}
+
+.terminalBar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    background: var(--color-bg-raised);
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.dots {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.dots i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-border-strong);
+}
+
+.dots i:first-child,
+.terminalBody strong {
+    color: var(--color-accent-soft);
+}
+
+.dots i:first-child {
+    background: currentColor;
+}
+
+.terminalBody {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+}
+
+.prompt {
+    color: var(--color-poison-soft);
+}
+
+@media (max-width: 760px) {
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

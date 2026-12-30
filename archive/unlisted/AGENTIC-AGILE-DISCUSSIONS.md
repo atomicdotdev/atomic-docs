@@ -1,3 +1,7 @@
+---
+description: A proposal for planning in shared conversations where humans and agents connect intent, decisions, and Atomic changes across projects.
+---
+
 # Agentic Agile Discussions
 
 ## Overview
@@ -44,5 +48,4 @@ We are introducing a portfolio-level **discussion** model that treats planning a
 ## References
 
 - [Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)
-
 

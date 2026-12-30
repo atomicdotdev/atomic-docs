@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: Virtual Working Copies
+description: A proposal for running parallel AI agent sessions with in-memory edits instead of separate on-disk working directories.
 status: Enterprise Only
 ---
 
