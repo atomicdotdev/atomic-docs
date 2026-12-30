@@ -107,6 +107,8 @@ Read-only comparison of Git HEAD against the current Atomic view. Clean output p
 
 Start a draft from the imported view. A record on a draft can leave Git at a detached HEAD. Use [`atomic git shim branch`](#branch) to name a local Git branch for review. Push the named branch separately when ready.
 
+After the pull request merges, [pull and sync the shared view](/getting-started/using-git-shim#after-merge). **No manual draft insertion is required.** Use `atomic insert preview DRAFT --to main` to check original change IDs. If changes still appear, [inspect the merge evidence](/getting-started/using-git-shim#squash-merge-detection).
+
 ### Keeping both sides in sync
 
 | Command | What it does |

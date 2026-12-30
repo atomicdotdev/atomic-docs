@@ -173,9 +173,13 @@ Push the named branch even if HEAD is detached.
 git push -u origin review/free-shipping
 ```
 
-Open a pull request into `main` on your Git host. For later updates to this PR, review the new commits and run `git push origin review/free-shipping` after any contributing agent session has ended. Your team’s checks and approvals still apply.
+Open a pull request on GitHub or a merge request on GitLab targeting `main`. **Leave the Atomic draft separate while the request is open.** For updates, review the new commits and run `git push origin review/free-shipping` after any contributing agent session has ended.
 
-## Bring the merge back {#after-merge}
+**Before a squash merge**, keep the original commit messages in the squash message, including every `Atomic-View`, `Atomic-State`, and `Atomic-Changes` line. Replacing the messages with just the PR title removes the references the shim uses to find the original changes. Keep the draft and its records available through verification.
+
+## Do I need to insert the draft into the shared view? {#after-merge}
+
+**No. For both human and agent drafts, merge once on your Git host, then sync the shared view.** Pushing a review branch leaves `main` unchanged. After the merge, the shim brings the accepted work into your local Atomic `main` view. Running `atomic insert view` separately can reapply work that already landed.
 
 **For a manual sync**, start with a clean checkout. Switch both systems to `main` and fast-forward from the remote. If status shows `git-ahead`, Git has commits the view has yet to import.
 
@@ -195,7 +199,21 @@ git checkout main && git pull --ff-only origin main
 
 Start a fresh session after the pull succeeds. The session-start hook reconciles the clean checkout before the next turn. Check `atomic git shim verify` before assigning new work. If Git is busy or the checkout has pending edits, [resolve that first](#recovery).
 
-If the forge squashed or rebased the work, [inspect the rewrite](#squash-merge-detection) before inserting anything else. A second insertion of the original draft could repeat work that already arrived through Git.
+### Check whether the original changes landed {#check-originals}
+
+After either sync path, use this optional **read-only** check. Replace `shipping-trial` with the original draft name from `atomic view list` for agent work. Skip this check if you worked directly on a Git branch without a draft.
+
+```bash
+atomic insert preview shipping-trial --to main
+```
+
+When the shared view contains all the draft’s changes, the preview reports:
+
+```text
+✓ No changes to insert - target view is up to date.
+```
+
+You’re done. Start the next task from the updated `main`. If the preview still lists changes, [check the merge evidence](#squash-merge-detection) before taking further action.
 
 <details>
 <summary>What do hooks, bindings, and server checks protect?</summary>
@@ -206,30 +224,26 @@ See [Git Shim commands](/commands/git-shim) for trust, binding transfer, custom 
 
 </details>
 
-## What happens after a squash or rebase? {#squash-merge-detection}
+## Why can a merged draft still show pending changes? {#squash-merge-detection}
 
-A Git host may replace several commits with one new SHA. The final files can match even when the commit identities differ. Inspect the imported view after reconciliation.
+`atomic git shim verify` checks that the Git checkout and Atomic view agree. `atomic insert preview` asks which original change IDs are missing from the shared view. The files can match even when those IDs differ.
+
+For a squash merge, the shim reads the `Atomic-Changes` trailers from the combined commit message. Each trailer identifies original change records. When those records are available locally, the shim can insert them with their dependencies during sync and check that they reproduce the merged files. If the contents differ, it rolls back that insertion.
+
+| In a local trial with two draft changes | Result after sync |
+| --- | --- |
+| Squash retained both original commit messages | The shared view contained both original changes. The preview was empty. |
+| Squash replaced the messages with a title | The files matched, but both original changes still appeared in the preview. |
+
+**If changes are pending, keep the draft and do not insert it manually.** Check the merged revision and the review branch against the approved pull request. Replace `MERGED_SHA` with the revision that landed on `main`.
 
 ```bash
+git show -s --format=%B MERGED_SHA
+git log --format=%B main..review/free-shipping
 atomic git shim review --view main
 ```
 
-Compare the two branch tips. If you used an Atomic draft, preview it against `main`. For agent work, replace `shipping-trial` with the original session draft from `atomic view list`. Skip the insert preview for a Git-only branch.
-
-```bash
-git diff --stat main review/free-shipping
-atomic insert preview shipping-trial --to main
-```
-
-In the shop trial, Git squashed the review branch into one commit on `main`. Here's what the three checks showed immediately after reconciliation.
-
-| Check | Result | Meaning |
-| --- | --- | --- |
-| Git diff | No output | Both tips contain the same files. |
-| Shim review | One squash candidate and a message-based ReviewGate tag | Atomic recognized a possible rewrite from the commit message. |
-| Insert preview | One pending change, “Document free shipping” | The original Atomic change still has its own identity. |
-
-**Stop before inserting the draft again.** A matching tree establishes equal content at these tips. A message-based tag alone cannot prove the original change identity or approval. Compare the PR, source revisions, and review evidence. Check for a verified predecessor binding or use explicit review to resolve the relationship. Keep the draft until you have accounted for the original work.
+Look for missing trailers, unavailable original records, conflict resolutions, or later edits on the draft. A merge commit or rebase can also leave the original IDs pending. If the records are missing, retrieve them from the repository that holds them. A commit message alone cannot restore their provenance. Use the [binding and review commands](/commands/git-shim) to investigate any remaining mismatch.
 
 ## Troubleshoot the mapping {#recovery}
 

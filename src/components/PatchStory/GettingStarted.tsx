@@ -400,9 +400,9 @@ export function GitShimWorkflow() {
       'Compare the branch with main', 'No review branch yet',
       agent ? 'A turn can be complete while the session is still open. Check atomic agent attest --verbose before pushing.' : 'Review the diff and run tests. Record any corrections on the same draft.'],
     ['Push', 'The draft stays separate', 'The branch points to the reviewed commits', 'Open a pull request into main',
-      'Use git push -u origin review/free-shipping. Your Git host runs checks and collects approvals.'],
+      'Use git push -u origin review/free-shipping. Keep the draft separate. For a squash, preserve the Atomic trailers in the merge message.'],
     ['Sync', agent ? 'The next session reconciles clean main' : 'Sync the main view', 'Fast-forward main after the merge', 'main contains the reviewed edit',
-      agent ? 'Check out main and pull with --ff-only before starting a fresh OpenCode session.' : 'Run atomic git shim switch main, pull with --ff-only, then run atomic git shim sync and verify.'],
+      agent ? 'Check out main and pull with --ff-only before starting a fresh OpenCode session. No manual insert is needed.' : 'Run atomic git shim switch main, pull with --ff-only, then run atomic git shim sync and atomic git shim verify. No manual insert is needed.'],
   ];
   const [, view, branch, remote, action] = shimSteps[step];
   return (

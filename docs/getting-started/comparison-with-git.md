@@ -62,15 +62,14 @@ For the most control, give the agent one bounded task per turn and inspect what 
 
 ## Did the fix already land?
 
-In the [Git Shim walkthrough](/getting-started/using-git-shim#squash-merge-detection), we squash-merged the **README edit** into `main`. These are the results from that local trial.
+After a GitHub or GitLab merge, [sync the shared view](/getting-started/using-git-shim#after-merge). You don’t need a separate insertion. Two checks answer different questions.
 
-| Check | Result |
+| Question | Read-only check |
 | --- | --- |
-| Git branch tips | The review branch ended at `e384aa8`. The squash on `main` was `dc9fa96`. |
-| File comparison | `git diff --stat main review/free-shipping` printed nothing. Both tips had the same files. |
-| Atomic insert preview | The draft still offered `UUKOJBIZLCF6`, the original README change. |
+| Does the checkout match the current Atomic view? | `atomic git shim verify` |
+| Does the shared view contain the original draft changes? | `atomic insert preview shipping-trial --to main` |
 
-**The content had landed.** The squash created a new Git commit, and the original Atomic change still had its own identity. Before inserting it again, check the pull request and [rewrite evidence](/getting-started/using-git-shim#squash-merge-detection). Matching file contents alone cannot establish which recorded change was approved.
+A squash can preserve the files while losing the references to the original changes. If the preview still lists work, [inspect the merge evidence](/getting-started/using-git-shim#squash-merge-detection) and keep the draft.
 
 To answer the production question, follow the merged revision into your build and deployment records. Check which artifact the build produced and which environment received it. A merge into `main` alone tells you nothing about whether that build shipped.
 

@@ -60,6 +60,7 @@ For example, suppose a shopper qualifies for free shipping at $50. The intent sp
 - [How does Atomic compare with Git?](https://docs.atomic.dev/getting-started/comparison-with-git) — Git tracks snapshots and commit ancestry. Atomic tracks changes and their causal dependencies. Compare the evidence behind the same shipping rule in both workflows.
 - [Git Fundamentals and Import](https://docs.atomic.dev/getting-started/migrating-from-git) — Preview history with `atomic git import --dry-run`, select branches, verify imported files and revisions, and migrate to Atomic Storage. Manual import is optional for Git shim users.
 - [Using Git and Atomic together](https://docs.atomic.dev/getting-started/using-git-shim) — Requires Atomic CLI 0.25.0 or later. Enable the shim in a clean clone. Record a human edit, create a local branch with `atomic git shim branch NAME`, push it with Git, and sync after the pull request merges.
+- [Do I need to insert my draft after a Git merge?](https://docs.atomic.dev/getting-started/using-git-shim#after-merge) — No. Pull and sync the shared view. Preserve Atomic trailers on squash merges and check original change IDs with `atomic insert preview`.
 - [Git shim agent workflow](https://docs.atomic.dev/getting-started/using-git-shim#agent) — Requires Atomic CLI 0.25.0 or later. Inspect recorded OpenCode turns, update the same review branch and end the session for a signed attestation before pushing.
 
 ## Further reading
