@@ -88,6 +88,7 @@ const sidebars: SidebarsConfig = {
         { type: "doc", id: "scenarios/capture-intent", label: "How do I capture intent?" },
         { type: "doc", id: "scenarios/session-context", label: "How do I carry context forward?" },
         { type: "doc", id: "guides/multiple-ai-agents-without-merge-conflicts", label: "Can agents work in parallel?" },
+        { type: "doc", id: "guides/agent-rpc-async-coordination", label: "How do agents verify & sync via RPC?" },
       ],
     },
     {
@@ -142,6 +143,11 @@ const sidebars: SidebarsConfig = {
       type: "doc",
       id: "teams/self-hosting",
       label: "Self-Hosting",
+    },
+    {
+      type: "doc",
+      id: "teams/webhooks",
+      label: "Webhooks & CI",
     },
     {
       type: "html",
@@ -240,6 +246,7 @@ const sidebars: SidebarsConfig = {
         "commands/org",
         "commands/workspace",
         "commands/project",
+        "commands/hook",
         "commands/team",
         "commands/server",
         "commands/remote",

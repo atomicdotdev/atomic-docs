@@ -1,6 +1,7 @@
 import React, {type ComponentProps} from 'react';
 import MDXComponents from '@theme-original/MDXComponents';
 import MDXA from '@theme/MDXComponents/A';
+import {SequenceDiagram} from '@site/src/components/SequenceDiagram';
 
 // Docusaurus suppresses referrers on external links. For the main site,
 // send just the docs origin, even on pages with a search query.
@@ -19,4 +20,4 @@ function Table(props: ComponentProps<'table'>) {
   );
 }
 
-export default {...MDXComponents, a: Anchor, table: Table};
+export default {...MDXComponents, a: Anchor, table: Table, SequenceDiagram};

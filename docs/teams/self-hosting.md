@@ -59,3 +59,5 @@ Before connecting a remote or enabling an agent integration, document the bounda
 An agent can communicate with its model provider independently of the repository remote. Review that connection separately.
 
 [Contact the Founding Teams program](https://atomic.dev/founding/) to discuss your requirements and confirm available deployment options before planning a rollout.
+
+To connect Atomic Storage to CI runners with signed `views.landed` webhooks (including self-hosted environment configuration), see [Webhooks & CI](/teams/webhooks).

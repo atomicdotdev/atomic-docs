@@ -15,7 +15,7 @@ const categories: Record<string, string[]> = {
   'repository-management': ['init', 'repo', 'clone', 'restore', 'split', 'git', 'update'],
   'working-with-changes': ['status', 'add', 'stage', 'unstage', 'remove', 'move', 'conflicts', 'diff',
     'blame', 'compact', 'record', 'revise', 'unrecord', 'log', 'change', 'insert'],
-  'remote-operations': ['remote', 'server', 'clone', 'push', 'pull', 'org', 'workspace', 'project', 'team'],
+  'remote-operations': ['remote', 'server', 'clone', 'push', 'pull', 'org', 'workspace', 'project', 'hook', 'team'],
 };
 
 function helpSection(help: string, heading: string) {

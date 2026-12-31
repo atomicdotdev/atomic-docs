@@ -24,6 +24,7 @@ Commands for synchronizing your repository with remote servers and managing host
 | [`org`](org.md) | Manage Atomic Storage organizations and members |
 | [`workspace`](workspace.md) | Manage hosted workspaces |
 | [`project`](project.md) | Manage hosted projects and configure remotes |
+| [`hook`](hook.md) | Manage project webhook subscriptions for CI |
 | [`team`](team.md) | Manage organization teams and team members |
 
 ## How Remotes Work
@@ -114,6 +115,7 @@ The server reconstructs session timelines, usage dashboards, and code review dat
 - [org](org.md) — Managing organizations and members
 - [workspace](workspace.md) — Managing hosted workspaces
 - [project](project.md) — Managing hosted projects
+- [hook](hook.md) — Managing project webhook subscriptions for CI
 - [team](team.md) — Managing organization teams
 - [remote](remote.md) — Managing named remotes
 - [push](push.md) — Pushing changes

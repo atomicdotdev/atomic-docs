@@ -1,5 +1,5 @@
 {
-  "version": "0.24.0",
+  "version": "0.25.0",
   "channel": "dev",
   "commands": {
     "": {
@@ -40,6 +40,7 @@
         "server",
         "workspace",
         "project",
+        "hook",
         "repo",
         "org",
         "team",
@@ -56,7 +57,7 @@
         "review",
         "completions"
       ],
-      "help": "A mathematically sound distributed version control system\n\nusage: atomic [OPTIONS] <COMMAND>\n\nCommands:\n  agent        Manage AI agent integration\n  init         Initialize a new Atomic repository\n  status       Show the status of the working copy\n  conflicts    List files that are in a conflicted state\n  add          Add files to be tracked\n  stage        Stage worktree content into the Git index (colocated mode)\n  unstage      Move Git index entries back to the baseline without touching the worktree\n  remove       Remove files from tracking [alias: rm]\n  move         Move or rename tracked files [alias: mv]\n  restore      Restore the working copy to the last recorded state\n  sandbox      Provision concurrent agent sandboxes (copy-on-write working trees)\n  session      Inspect the Atomic-native agent session ledger\n  split        Split a view (create a new view from an existing one)\n  record       Record changes to the repository\n  revise       Revise a change in-place\n  log          Show change history\n  op           Inspect the immutable repository operation journal\n  change       Show details for a specific change\n  insert       Insert changes into a view\n  diff         Show differences in the working copy\n  blame        Show line-level ownership for a tracked text file\n  doctor       Diagnose and repair repository indexes\n  diagnostics  Print a read-only support report\n  compact      Reclaim unused space in the repository database\n  git          Git interoperability commands\n  view         Manage views (perspectives on the graph)\n  push         Push changes to a remote\n  pull         Pull changes from a remote\n  clone        Clone a remote repository\n  identity     Manage identities for signing changes\n  remote       Manage remote repositories\n  server       Manage server profiles (staging, production, etc.)\n  workspace    Manage remote workspaces [alias: ws]\n  project      Manage remote projects [alias: proj]\n  repo         Inspect local repository identity and metadata\n  org          Manage organizations and members\n  team         Manage teams within an organization\n  stash        Temporarily save uncommitted changes\n  tag          Manage tags (named state snapshots)\n  query        Query the knowledge graph\n  vault        Manage the vault (shared project knowledge store)\n  intent       Record the \"why\": lift, validate, attest, and render canonical intents\n  memory       Record the \"why\" for durable context: lift, validate, attest, and render canonical\n               memories\n  provenance   Project & trace W3C PROV over the provenance atomic already captures\n  unrecord     Remove the last change from the current view\n  update       Check for available updates and route to the correct upgrade path\n  triage       Project the code-review candidate set of a view against a target\n  review       Review recorded work, or attest native source-to-target readiness and accepted risk\n  completions  Generate a shell completion script\n  help         Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+      "help": "A mathematically sound distributed version control system\n\nusage: atomic [OPTIONS] <COMMAND>\n\nCommands:\n  agent        Manage AI agent integration\n  init         Initialize a new Atomic repository\n  status       Show the status of the working copy\n  conflicts    List files that are in a conflicted state\n  add          Add files to be tracked\n  stage        Stage worktree content into the Git index (colocated mode)\n  unstage      Move Git index entries back to the baseline without touching the worktree\n  remove       Remove files from tracking [alias: rm]\n  move         Move or rename tracked files [alias: mv]\n  restore      Restore the working copy to the last recorded state\n  sandbox      Provision concurrent agent sandboxes (copy-on-write working trees)\n  session      Inspect the Atomic-native agent session ledger\n  split        Split a view (create a new view from an existing one)\n  record       Record changes to the repository\n  revise       Revise a change in-place\n  log          Show change history\n  op           Inspect the immutable repository operation journal\n  change       Show details for a specific change\n  insert       Insert changes into a view\n  diff         Show differences in the working copy\n  blame        Show line-level ownership for a tracked text file\n  doctor       Diagnose and repair repository indexes\n  diagnostics  Print a read-only support report\n  compact      Reclaim unused space in the repository database\n  git          Git interoperability commands\n  view         Manage views (perspectives on the graph)\n  push         Push changes to a remote\n  pull         Pull changes from a remote\n  clone        Clone a remote repository\n  identity     Manage identities for signing changes\n  remote       Manage remote repositories\n  server       Manage server profiles (staging, production, etc.)\n  workspace    Manage remote workspaces [alias: ws]\n  project      Manage remote projects [alias: proj]\n  hook         Manage webhooks for the hosted project this repository is bound to [alias: hooks]\n  repo         Inspect local repository identity and metadata\n  org          Manage organizations and members\n  team         Manage teams within an organization\n  stash        Temporarily save uncommitted changes\n  tag          Manage tags (named state snapshots)\n  query        Query the knowledge graph\n  vault        Manage the vault (shared project knowledge store)\n  intent       Record the \"why\": lift, validate, attest, and render canonical intents\n  memory       Record the \"why\" for durable context: lift, validate, attest, and render canonical\n               memories\n  provenance   Project & trace W3C PROV over the provenance atomic already captures\n  unrecord     Remove the last change from the current view\n  update       Check for available updates and route to the correct upgrade path\n  triage       Project the code-review candidate set of a view against a target\n  review       Review recorded work, or attest native source-to-target readiness and accepted risk\n  completions  Generate a shell completion script\n  help         Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
     },
     "agent": {
       "summary": "Manage AI agent integration",
@@ -1171,6 +1172,55 @@
       "usage": "atomic project init [OPTIONS] <NAME>",
       "children": [],
       "help": "Initialize a local repo as a remote project\n\nusage: atomic project init [OPTIONS] <NAME>\n\nArguments:\n  <NAME>  Name of the project to create\n\nOptions:\n  -v, --verbose                    Emit extra diagnostic output\n  -w, --workspace <WORKSPACE>      Workspace slug to create the project in\n      --kind <KIND>                Project kind hint (rust, python, node, go, java, ruby, zig)\n      --no-color                   Disable ANSI color in output\n      --description <DESCRIPTION>  Optional description for the project\n      --visibility <VISIBILITY>    Visibility of the new project [default: private]\n      --org <ORG>                  Organization slug override (defaults to the configured org)\n  -h, --help                       Print help\n  -V, --version                    Print version"
+    },
+    "hook": {
+      "summary": "Manage webhooks for the hosted project this repository is bound to",
+      "usage": "atomic hook [OPTIONS] <COMMAND>",
+      "children": [
+        "add",
+        "list",
+        "rm",
+        "enable",
+        "disable",
+        "rotate-secret"
+      ],
+      "help": "Manage webhooks for the hosted project this repository is bound to\n\nusage: atomic hook [OPTIONS] <COMMAND>\n\nCommands:\n  add            Register a webhook subscription\n  list           List the project's webhook subscriptions\n  rm             Remove a webhook subscription by name [alias: remove]\n  enable         Resume event delivery for a webhook subscription\n  disable        Pause event delivery for a webhook subscription\n  rotate-secret  Replace a webhook's signing secret\n  help           Print this message or the help of the given subcommand(s)\n\nOptions:\n  -v, --verbose   Emit extra diagnostic output\n      --no-color  Disable ANSI color in output\n  -h, --help      Print help\n  -V, --version   Print version"
+    },
+    "hook add": {
+      "summary": "Register a webhook subscription",
+      "usage": "atomic hook add [OPTIONS] --url <URL> <NAME>",
+      "children": [],
+      "help": "Register a webhook subscription\n\nusage: atomic hook add [OPTIONS] --url <URL> <NAME>\n\nArguments:\n  <NAME>  URL-safe name for the subscription, unique within the project\n\nOptions:\n      --remote <REMOTE>  Remote name (e.g. `origin`) or URL. Defaults to the repository's default\n                         remote, else `origin`\n  -v, --verbose          Emit extra diagnostic output\n      --no-color         Disable ANSI color in output\n      --url <URL>        Absolute `http`/`https` URL the events are POSTed to\n      --events <EVENTS>  Comma-separated event types to subscribe to (default: `views.landed`)\n      --scopes <SCOPES>  Comma-separated view scopes (`draft`, `shared`, or both). Default: the\n                         server's default (`shared`)\n  -h, --help             Print help\n  -V, --version          Print version"
+    },
+    "hook list": {
+      "summary": "List the project's webhook subscriptions",
+      "usage": "atomic hook list [OPTIONS]",
+      "children": [],
+      "help": "List the project's webhook subscriptions\n\nusage: atomic hook list [OPTIONS]\n\nOptions:\n      --remote <REMOTE>  Remote name (e.g. `origin`) or URL. Defaults to the repository's default\n                         remote, else `origin`\n  -v, --verbose          Emit extra diagnostic output\n      --format <FORMAT>  Output format: `table` or `json` [default: table]\n      --no-color         Disable ANSI color in output\n  -h, --help             Print help\n  -V, --version          Print version"
+    },
+    "hook rm": {
+      "summary": "Remove a webhook subscription by name",
+      "usage": "atomic hook rm [OPTIONS] <NAME>",
+      "children": [],
+      "help": "Remove a webhook subscription by name\n\nusage: atomic hook rm [OPTIONS] <NAME>\n\nArguments:\n  <NAME>  Name of the subscription to remove (as shown by `atomic hook list`)\n\nOptions:\n      --remote <REMOTE>  Remote name (e.g. `origin`) or URL. Defaults to the repository's default\n                         remote, else `origin`\n  -v, --verbose          Emit extra diagnostic output\n      --no-color         Disable ANSI color in output\n  -h, --help             Print help\n  -V, --version          Print version"
+    },
+    "hook enable": {
+      "summary": "Resume event delivery for a webhook subscription",
+      "usage": "atomic hook enable [OPTIONS] <NAME>",
+      "children": [],
+      "help": "Resume event delivery for a webhook subscription\n\nusage: atomic hook enable [OPTIONS] <NAME>\n\nArguments:\n  <NAME>  Name of the subscription to enable\n\nOptions:\n      --remote <REMOTE>  Remote name (e.g. `origin`) or URL. Defaults to the repository's default\n                         remote, else `origin`\n  -v, --verbose          Emit extra diagnostic output\n      --no-color         Disable ANSI color in output\n  -h, --help             Print help\n  -V, --version          Print version"
+    },
+    "hook disable": {
+      "summary": "Pause event delivery for a webhook subscription",
+      "usage": "atomic hook disable [OPTIONS] <NAME>",
+      "children": [],
+      "help": "Pause event delivery for a webhook subscription\n\nusage: atomic hook disable [OPTIONS] <NAME>\n\nArguments:\n  <NAME>  Name of the subscription to disable\n\nOptions:\n      --remote <REMOTE>  Remote name (e.g. `origin`) or URL. Defaults to the repository's default\n                         remote, else `origin`\n  -v, --verbose          Emit extra diagnostic output\n      --no-color         Disable ANSI color in output\n  -h, --help             Print help\n  -V, --version          Print version"
+    },
+    "hook rotate-secret": {
+      "summary": "Replace a webhook's signing secret",
+      "usage": "atomic hook rotate-secret [OPTIONS] <NAME>",
+      "children": [],
+      "help": "Replace a webhook's signing secret\n\nusage: atomic hook rotate-secret [OPTIONS] <NAME>\n\nArguments:\n  <NAME>  Name of the subscription whose secret is rotated\n\nOptions:\n      --remote <REMOTE>  Remote name (e.g. `origin`) or URL. Defaults to the repository's default\n                         remote, else `origin`\n  -v, --verbose          Emit extra diagnostic output\n      --no-color         Disable ANSI color in output\n  -h, --help             Print help\n  -V, --version          Print version"
     },
     "repo": {
       "summary": "Inspect local repository identity and metadata",

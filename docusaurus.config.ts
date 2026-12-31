@@ -226,7 +226,7 @@ const config: Config = {
       options: {
         fontSize: 15,
         themeVariables: {
-          fontFamily: "var(--font-mono, ui-monospace, monospace)",
+          fontFamily: '"IBM Plex Mono", ui-monospace, monospace',
           // Surfaces
           background: "#07041a",
           primaryColor: "#130a36",

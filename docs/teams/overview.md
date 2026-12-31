@@ -147,3 +147,5 @@ The review shows the proposed work. The preview shows which changes and dependen
 | Bob can still access a workspace after a grant is removed | Check for another direct grant, team membership, or an organization administrator role. |
 
 Keep both the workspace and project private for this example. Changing visibility to public changes who can read the work and can expose it beyond the intended group.
+
+To trigger CI builds automatically when pushes land on hosted views, see [Webhooks & CI](/teams/webhooks).

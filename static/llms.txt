@@ -28,6 +28,7 @@ For example, suppose a shopper qualifies for free shipping at $50. The intent sp
 - [How do I capture developer intent before an agent edits code?](https://docs.atomic.dev/scenarios/capture-intent) — Turn the prompt into an intent with a testable boundary, a scoped task, and expected results. In the active agent session, sync the vault and run `atomic intent update <INTENT> --status in_progress`. Confirm the turn is linked before editing.
 - [How do I preserve context across coding sessions?](https://docs.atomic.dev/scenarios/session-context) — Save the decision and its rationale as a memory linked to the work. Start the next session with `atomic vault context --files <PATH>` and check the original criterion against later decisions before reusing it.
 - [How do I run multiple coding agents in parallel without merge conflicts?](https://docs.atomic.dev/guides/multiple-ai-agents-without-merge-conflicts) — Give each writer a separate working directory and draft view. Agree on shared interfaces, preview each insertion against the current shared view, and rerun integration tests after each insert. Isolation reduces interference. Overlapping edits can still conflict.
+- [How do agents coordinate work with RPC, async sync, and server intents?](https://docs.atomic.dev/guides/agent-rpc-async-coordination) — Query Atomic Storage's `/intents?all_views=true` API to see completed work, blockers, and peer drafts, verify changes and check conflicts locally via Atomic RPC (`PreviewMutation`, `ListTriageCandidates`, `GenerateReview`, `ValidateVaultEntity`) without pushing or pulling, sync drafts asynchronously, and validate exact landed states on the server via `views.landed` checkout pins.
 
 ## Scenarios — Trace agent work
 
@@ -85,7 +86,7 @@ For example, suppose a shopper qualifies for free shipping at $50. The intent sp
 - [Commands Overview](https://docs.atomic.dev/commands/overview) — Search by command, task, or flag. Select a subcommand for its exact usage and options.
 - [Repository Management](https://docs.atomic.dev/commands/repository-management) — `init`, `repo identity`, `clone`, `restore`, `split`, and Git interoperability.
 - [Working with Changes](https://docs.atomic.dev/commands/working-with-changes) — `add`, `stage`, `unstage`, `status`, `diff`, `record`, `log`, and `insert`.
-- [Remote Operations](https://docs.atomic.dev/commands/remote-operations) — `org`, `workspace`, `project`, `team`, `remote`, `push`, `pull`.
+- [Remote Operations](https://docs.atomic.dev/commands/remote-operations) — `org`, `workspace`, `project`, `hook`, `team`, `remote`, `push`, `pull`.
 - [Triage](https://docs.atomic.dev/commands/triage) — Compare the candidate changes and their dependencies against a target before insertion.
 - [Review](https://docs.atomic.dev/commands/review) — Inspect recorded evidence or open a review of a specific intent for approval.
 - [Diagnostics](https://docs.atomic.dev/commands/diagnostics) — Collect a read-only support report and identify the next check.
@@ -94,6 +95,7 @@ For example, suppose a shopper qualifies for free shipping at $50. The intent sp
 
 - [Team Collaboration](https://docs.atomic.dev/teams/overview) — Add a registered identity to the organization, grant access to the private workspace directly or through a team, and verify the shared change from the contributor's account.
 - [Can I self-host Atomic Storage?](https://docs.atomic.dev/teams/self-hosting) — Local recording works without a server. Self-hosting is available in Beta only to [Founding Teams](https://atomic.dev/founding/). A CLI server profile connects to an existing service.
+- [Webhooks & CI](https://docs.atomic.dev/teams/webhooks) — Subscribe CI runners to hosted `views.landed` events with `atomic hook`, verify `X-Atomic-Signature` HMAC-SHA256 headers, deduplicate on `X-Atomic-Event-Id`, and fetch immutable pinned checkouts from `/checkouts/{pin}/archive`.
 
 ## Optional
 

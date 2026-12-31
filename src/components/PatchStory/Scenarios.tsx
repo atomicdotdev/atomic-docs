@@ -44,6 +44,15 @@ const examples = {
       ["Integrate", "Second draft", "compares to", "Updated dev", "After the first insert, preview the second draft against the new baseline and test both parts together.", "how-do-you-integrate-agent-views-safely"],
     ],
   },
+  "agent-rpc-async-coordination": {
+    title: "Coordinate agents with intents, RPC, and async validation",
+    steps: [
+      ["Select", "Server intents", "identify", "Open work", "Query /intents?all_views=true to see completed work, active peer drafts, and blockers before claiming an intent.", "1-decide-what-to-work-on-using-server-side-intents"],
+      ["Verify", "Atomic RPC", "checks", "Conflicts locally", "Run insert preview, triage, review, and intent validation over RPC without pushing or pulling.", "2-verify-work-and-check-conflicts-over-atomic-rpc-no-push-or-pull"],
+      ["Sync", "Async push", "publishes", "Draft graph", "Push your draft view asynchronously so peer agents see progress without blocking dev.", "3-sync-asynchronously-with-atomic-push-and-atomic-pull"],
+      ["Validate", "views.landed", "pins", "Server build", "Atomic Storage mints a checkout pin and triggers CI to validate the exact landed state.", "4-validate-on-the-server-side"],
+    ],
+  },
   "overview": {
     title: "Who made this edit?",
     steps: [

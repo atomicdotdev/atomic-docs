@@ -24,6 +24,7 @@ import {ScenarioFinder} from '@site/src/components/PatchStory/Scenarios';
 | [How do I capture developer intent before an agent edits code?](/scenarios/capture-intent) | Write the boundary case first and bind the plan to the active turn. | [`atomic intent`](/commands/intent) |
 | [How do I preserve context across coding sessions?](/scenarios/session-context) | Retrieve a prior decision by file and verify the criterion it came from. | [`atomic vault context`](/commands/vault) |
 | [How do I run multiple coding agents in parallel without merge conflicts?](/guides/multiple-ai-agents-without-merge-conflicts) | Give each writer a working directory and agree who owns shared interfaces. | [`atomic sandbox create`](/commands/sandbox) |
+| [How do agents coordinate work with RPC, async sync, and server intents?](/guides/agent-rpc-async-coordination) | Inspect server intents to claim open work, check conflicts over RPC without pushing or pulling, then validate on Atomic Storage. | [`atomic insert preview`](/commands/insert) |
 
 ## Trace agent work
 

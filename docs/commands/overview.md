@@ -48,6 +48,7 @@ Run `atomic --version` to compare your installation with this reference. The exa
 | [`org`](org.md) | Manage Atomic Storage organizations and members |
 | [`workspace`](workspace.md) | Manage hosted workspaces [alias: `ws`] |
 | [`project`](project.md) | Manage hosted projects and project remotes [alias: `proj`] |
+| [`hook`](hook.md) | Manage webhook subscriptions for a hosted project [alias: `hooks`] |
 | [`team`](team.md) | Manage organization teams and team members |
 | [`identity`](identity.md) | Manage user identities and signing keys |
 | [`agent`](agent.md) | Manage AI agent integration |
@@ -168,6 +169,7 @@ Use [clone](clone.md) for an existing project. If you have a local repository an
 - **[`org`](org.md)** — Create organizations and manage members
 - **[`workspace`](workspace.md)** — Create, list, update, and delete hosted workspaces
 - **[`project`](project.md)** — Create hosted projects and configure local remotes
+- **[`hook`](hook.md)** — Manage webhook subscriptions for hosted CI and automation
 - **[`team`](team.md)** — Create teams and manage team members
 - **[`push`](push.md)** — Upload local changes to a remote
 - **[`pull`](pull.md)** — Download and insert changes from a remote

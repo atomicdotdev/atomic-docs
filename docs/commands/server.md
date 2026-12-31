@@ -288,3 +288,5 @@ atomic server show     # details for the active profile
 - [`atomic org`](./org.md) — set the default organization on the active profile
 - [`atomic workspace`](./workspace.md) — set the default workspace per org
 - [`atomic remote`](./remote.md) — per-repository remote URLs for push/pull/clone
+- [`atomic hook`](./hook.md) — manage project webhook subscriptions for CI
+- [Webhooks & CI](/teams/webhooks) — receive signed `views.landed` events and fetch pinned checkouts
